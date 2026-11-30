@@ -107,7 +107,7 @@
                 "domain": "依網域",
                 "cate": "依類別",
                 "group": "分頁群組",
-                "notMerge": "不合並"
+                "notMerge": "不合併"
             }
         },
         "cate": {
@@ -127,7 +127,12 @@
             }
         },
         "followBrowser": "跟隨瀏覽器",
-        "incorrectPassword": "密碼錯誤"
+        "incorrectPassword": "密碼錯誤",
+        "dataLock": {
+            "unlock": "解鎖",
+            "tip": "輸入資料密碼以檢視資料"
+        },
+        "allowUnblocking": "允許解除封鎖"
     },
     "pt_PT": {
         "merge": {
