@@ -8,7 +8,7 @@
 import { getOption } from "@api/sw/option"
 import { processAnimation, processAria, processFont, processRtl } from "@util/echarts"
 import type { AriaComponentOption, ComposeOption, SeriesOption, TitleComponentOption } from "echarts"
-import { type ECharts, init } from "echarts/core"
+import type { ECharts } from "echarts/core"
 import { type Ref, isRef, onMounted, ref, watch } from "vue"
 import { useElementSize } from './useElementSize'
 import { type RequestOption, useRequest } from './useRequest'
@@ -19,6 +19,18 @@ type BaseEchartsOption = ComposeOption<
     | TitleComponentOption
     | SeriesOption
 >
+
+type EchartsEntry = typeof import("@pages/util/echarts")
+let loading: Promise<void> | undefined
+let createChart: EchartsEntry["init"] | undefined
+
+const loadEcharts = (): Promise<void> => {
+    loading ??= import("@pages/util/echarts").then(({ registerEcharts, init }) => {
+        registerEcharts()
+        createChart = init
+    })
+    return loading
+}
 
 export abstract class EchartsWrapper<BizOption, EchartsOption> {
     public instance: ECharts | undefined
@@ -38,7 +50,8 @@ export abstract class EchartsWrapper<BizOption, EchartsOption> {
     private textFontFamily: string | undefined
 
     init(container: HTMLDivElement) {
-        this.instance = init(container)
+        if (!createChart) throw new Error("Echarts is not loaded yet, await loadEcharts() before initializing the wrapper")
+        this.instance = createChart(container)
         this.textFontFamily = getComputedStyle(container).fontFamily
     }
 
@@ -103,14 +116,20 @@ export const useEcharts = <
 
     const data = isRef(fetch) ? fetch : useRequest(fetch, { manual, deps, loadingTarget: elRef }).data
 
-    onMounted(() => {
-        const target = elRef.value
-        target && wrapper.init(target)
-        afterInit?.(wrapper)
+    onMounted(async () => {
+        // The wrapper cannot be initialized before echarts is loaded, including the delayed case
+        // where the element reference is filled after the mount
+        await loadEcharts()
 
-        watch(data, () => data.value && wrapper.render(data.value), { immediate: true })
-        // Rerender when dependencies change
-        isRef(fetch) && deps && watch(deps, () => data.value && wrapper.render(data.value))
+        const target = elRef.value
+        if (target) {
+            wrapper.init(target)
+            afterInit?.(wrapper)
+
+            watch(data, () => data.value && wrapper.render(data.value), { immediate: true })
+            // Rerender when dependencies change
+            isRef(fetch) && deps && watch(deps, () => data.value && wrapper.render(data.value))
+        }
         // The element reference perhaps change, reinitialize again
         watch(elRef, () => elRef.value && wrapper.init(elRef.value))
     })

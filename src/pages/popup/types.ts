@@ -11,3 +11,5 @@ export type FrameResponse = {
 
 export const isRequest = createObjectGuard<FrameRequest>({ stamp: isInt, data: isAny })
 export const isResponse = createObjectGuard<FrameResponse>({ stamp: isInt })
+
+export const FRAME_READY = 'frame_ready'

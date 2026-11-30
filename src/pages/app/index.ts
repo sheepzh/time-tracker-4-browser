@@ -9,7 +9,6 @@ import { initLocale } from "@app/locale"
 import { listenMediaSizeChange } from "@hooks"
 import { createElApp } from "@pages/element-ui/app"
 import { initDarkTheme } from "@pages/util/dark-mode"
-import { initEcharts } from "../util/echarts"
 import Main from "./Layout"
 import installRouter from "./router"
 import { injectAppCss } from './styles/index'
@@ -19,7 +18,6 @@ async function main() {
     initDarkTheme()
     listenMediaSizeChange()
     await initLocale()
-    initEcharts()
     const app = await createElApp(Main)
     installRouter(app)
 

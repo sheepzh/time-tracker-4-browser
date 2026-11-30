@@ -8,7 +8,9 @@ import {
 import { use } from "echarts/core"
 import { CanvasRenderer } from "echarts/renderers"
 
-export const initEcharts = () => {
+export { init } from "echarts/core"
+
+export const registerEcharts = () => {
     use([
         CanvasRenderer,
         ToolboxComponent, AriaComponent, GridComponent, TooltipComponent, TitleComponent, VisualMapComponent, LegendComponent,

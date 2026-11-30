@@ -1,19 +1,19 @@
 import { initDarkTheme } from "@pages/util/dark-mode"
-import { isRequest, type FrameResponse } from "@popup/types"
+import { FRAME_READY, isRequest, type FrameResponse } from "@popup/types"
 import { injectSkeletonCss } from './style/skeleton'
 
 function injectFrame() {
     const iframe = document.createElement('iframe')
     iframe.src = 'popup.html'
-    iframe.style.display = 'none'
+    iframe.style.display = 'block'
+    iframe.style.visibility = 'hidden'
     document.body.append(iframe)
 
     window.onmessage = ({ data: evData, source }: MessageEvent) => {
         if (!isRequest(evData)) return
         const { stamp, data } = evData
-        if (data !== 'themeInitialized') return
-
-        iframe.style.display = 'block'
+        if (data !== FRAME_READY) return
+        iframe.style.visibility = 'visible'
         source?.postMessage?.({ stamp } satisfies FrameResponse)
     }
 }
