@@ -53,6 +53,9 @@
         },
         "ranking": {
             "includingCount": "包含 {siteCount} 個網站"
+        },
+        "limit": {
+            "noData": "此網址的限制規則無效"
         }
     },
     "en": {

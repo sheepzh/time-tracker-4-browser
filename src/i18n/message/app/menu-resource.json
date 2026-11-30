@@ -12,10 +12,13 @@
         "about": "关于"
     },
     "zh_TW": {
+        "tracking": "數據及管理",
         "dashboard": "數據總覽",
         "record": "報表明細",
+        "analysis": "分析",
         "siteAnalysis": "網站分析",
         "habit": "習慣分析",
+        "productivity": "專注與限制",
         "other": "其他",
         "migration": "資料遷移",
         "about": "關於"
