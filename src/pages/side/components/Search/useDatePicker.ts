@@ -1,18 +1,17 @@
 import { listSiteStats } from '@api/sw/stat'
-import { useRequest, useState } from '@hooks'
-import { addDays, formatTimeYMD, getMonthTime } from '@pages/util/time'
-import { watch } from 'vue'
+import { useDayOffset, useRequest, useShadow } from '@hooks'
+import { StatDay } from '@util/day'
+import { computed } from 'vue'
 
-export const useDatePicker = (options: { onChange: ArgCallback<Date> }) => {
-    const { onChange } = options
-    const [date, setDate] = useState(new Date())
-
-    watch(date, val => onChange(val))
+export const useDatePicker = () => {
+    const { today } = useDayOffset()
+    const [date, setDate] = useShadow(() => today.value.toLabel())
+    const day = computed(() => StatDay.ofLabel(date.value))
 
     const { data: dataDates, refresh: refreshDates } = useRequest(async (dateInMonth: Date) => {
-        const [ms, me] = getMonthTime(dateInMonth)
-        const start = formatTimeYMD(addDays(ms, -ms.getDay() * 7))
-        const end = formatTimeYMD(addDays(me, (6 - me.getDay()) * 7))
+        const day = StatDay.ofLabel(dateInMonth)
+        const start = day.monthStart().addDays(-14).toString()
+        const end = day.monthEnd().addDays(14).toString()
 
         const stats = await listSiteStats({ date: [start, end], remote: false })
         const dateSet = new Set<string>()
@@ -27,11 +26,5 @@ export const useDatePicker = (options: { onChange: ArgCallback<Date> }) => {
         refreshDates(date)
     }
 
-    const disabledDate = (date: Date) => date.getTime() > Date.now()
-
-    return {
-        dataDates, date, setDate,
-        onPanelChange,
-        disabledDate,
-    }
+    return { dataDates, date, day, setDate, onPanelChange }
 }

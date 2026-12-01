@@ -6,7 +6,7 @@
  */
 
 import { sum } from "@util/array"
-import { after, compare, indexOf, keyOf, rowOf, startOfKey } from "@util/period"
+import { after, compare, indexOf, MINUTE_PER_PERIOD, rowOf } from "@util/period"
 
 /**
  * @param timestamp current ts
@@ -16,11 +16,19 @@ import { after, compare, indexOf, keyOf, rowOf, startOfKey } from "@util/period"
 export function calculate(timestamp: number, milliseconds: number): tt4b.period.Result[] {
     if (milliseconds <= 0) return []
 
-    const key = keyOf(timestamp)
-    const start = startOfKey(key)?.getTime()
+    const date = new Date(timestamp)
+    const order = Math.floor((date.getHours() * 60 + date.getMinutes()) / MINUTE_PER_PERIOD)
+    const key: tt4b.period.Key = {
+        year: date.getFullYear(),
+        month: date.getMonth() + 1,
+        date: date.getDate(),
+        order,
+    }
+    const start = new Date(date)
+    start.setHours(0, order * MINUTE_PER_PERIOD, 0, 0)
 
     const currentResult = { ...key, milliseconds: 0 }
-    const extraMill = timestamp - start
+    const extraMill = timestamp - start.getTime()
     const result: tt4b.period.Result[] = []
     if (extraMill < milliseconds) {
         // milliseconds including before period

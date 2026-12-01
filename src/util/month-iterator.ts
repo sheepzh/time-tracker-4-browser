@@ -5,6 +5,8 @@
  * https://opensource.org/licenses/MIT
  */
 
+import { pad, type StatRange } from '@util/day'
+
 /**
  * Iterate from the {@param start} to the {@param end}
  */
@@ -13,9 +15,10 @@ export default class MonthIterator implements IterableIterator<string> {
     #end: [number, number]
     #valid: boolean
 
-    constructor(start: Date, end: Date) {
-        this.#cursor = [start.getFullYear(), start.getMonth()]
-        this.#end = [end.getFullYear(), end.getMonth()]
+    constructor(range: StatRange) {
+        const { start, end } = range
+        this.#cursor = [start.y, start.m]
+        this.#end = [end.y, end.m]
         this.#valid = [...this.#cursor, ...this.#end].every(Number.isFinite)
     }
 
@@ -25,9 +28,8 @@ export default class MonthIterator implements IterableIterator<string> {
         if (year > this.#end[0] || (year === this.#end[0] && month > this.#end[1])) {
             return { done: true, value: undefined }
         }
-        const value = String(year).padStart(4, '0') + String(month + 1).padStart(2, '0')
-        const next = month + 1
-        this.#cursor = [year + (next >= 12 ? 1 : 0), next % 12]
+        const value = `${pad(year, 4)}${pad(month)}`
+        this.#cursor = month === 12 ? [year + 1, 1] : [year, month + 1]
         return { done: false, value }
     }
 

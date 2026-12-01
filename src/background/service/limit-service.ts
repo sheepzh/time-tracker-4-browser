@@ -8,20 +8,19 @@
 import { broadcast2Tabs } from "@api/chrome/tab"
 import db, { type LimitRecord } from "@db/limit-database"
 import { sum } from "@util/array"
+import type { StatDay } from '@util/day'
+import { MILL_PER_MINUTE, MILL_PER_SECOND } from "@util/day"
 import { hasLimited, isEffective, matches, meetTimeLimit } from "@util/limit"
-import { formatTimeYMD, getWeekDay, getWeekStartTime, MILL_PER_MINUTE, MILL_PER_SECOND } from "@util/time"
+import { getToday, getWeekStartDay } from './components/calendar'
 import optionHolder from "./components/option-holder"
-import { getWeekStartDay } from './components/week-helper'
 import siteHolder from './site-service/holder'
 
 export async function selectLimit(param?: tt4b.limit.Query): Promise<tt4b.limit.Item[]> {
     const { enabled, url, query, id, limited, effective } = param ?? {}
-    const now = new Date()
-    const today = formatTimeYMD(now)
+    const today = await getToday()
     const weekStart = await getWeekStartDay()
-    const startTime = getWeekStartTime(now, weekStart)
-    const startDate = formatTimeYMD(startTime)
-    const weekday = getWeekDay(now)
+    const startDate = today.weekStart(weekStart)
+    const weekday = today.weekday()
 
     let list = await db.all()
 
@@ -42,10 +41,12 @@ export async function selectLimit(param?: tt4b.limit.Query): Promise<tt4b.limit.
     return items
 }
 
-function cvtRecord2Item({ records, ...others }: LimitRecord, today: string, weekStartDate: string) {
-    const todayRec = records[today]
+function cvtRecord2Item({ records, ...others }: LimitRecord, today: StatDay, weekStart: StatDay) {
+    const todayStr = today.toString()
+    const weekStartStr = weekStart.toString()
+    const todayRec = records[todayStr]
     const thisWeekRec = Object.entries(records)
-        .filter(([k]) => k >= weekStartDate && k <= today)
+        .filter(([k]) => k >= weekStartStr && k <= todayStr)
         .map(([, v]) => v)
     const weeklyWaste = sum(thisWeekRec.map(r => r.mill ?? 0))
     const weeklyDelayCount = sum(thisWeekRec.map(r => r.delay ?? 0))
@@ -105,7 +106,8 @@ export async function addLimitFocusTime(host: string, url: string, focusTime: nu
             duration: limitReminderDuration,
         }
     }
-    await db.updateWaste(formatTimeYMD(new Date()), toUpdate)
+    const today = await getToday()
+    await db.updateWaste(today.toString(), toUpdate)
     return result
 }
 
@@ -155,7 +157,8 @@ export async function incLimitVisit(host: string, url: string): Promise<tt4b.lim
     const allEnabled = await selectLimit({ enabled: true, url })
     const { limitDelayDuration: delayDuration } = await optionHolder.get()
     const result: tt4b.limit.Item[] = []
-    await db.increaseVisit(formatTimeYMD(new Date()), allEnabled.map(item => item.id))
+    const today = await getToday()
+    await db.increaseVisit(today.toString(), allEnabled.map(item => item.id))
     allEnabled.forEach(item => {
         // Fast increase
         item.visit++
@@ -175,8 +178,8 @@ export async function delayLimit(url: string): Promise<void> {
             rule.weeklyDelayCount++
         })
 
-    const date = formatTimeYMD(new Date())
-    await db.updateDelayCount(date, limitedItems)
+    const today = await getToday()
+    await db.updateDelayCount(today.toString(), limitedItems)
     await noticeLimitChanged()
 }
 

@@ -10,8 +10,9 @@ import {
     type FileForm, type Gist, type GistForm
 } from "@api/gist"
 import { SOURCE_CODE_PAGE } from "@util/constant/url"
+import { BIRTHDAY, StatDay, StatRange } from '@util/day'
 import MonthIterator from "@util/month-iterator"
-import { BIRTHDAY, parseTime } from "@util/time"
+import type { Auth, Coordinator, CoordinatorContext } from '../types'
 import { divide2Buckets, gistData2Rows, type GistData } from "./compressor"
 
 const TIMER_META_GIST_DESC = "Used for timer to save meta info. Don't change this description :)"
@@ -62,7 +63,7 @@ function filterDate(row: tt4b.core.Row, start: string, end: string) {
     return true
 }
 
-function checkTokenExist(context: tt4b.backup.CoordinatorContext<Cache>): string {
+function checkTokenExist(context: CoordinatorContext<Cache>): string {
     const token = context.auth?.token
     if (!token) {
         throw new Error("Token must not be empty. This can't happen, please contact to the developer")
@@ -70,9 +71,9 @@ function checkTokenExist(context: tt4b.backup.CoordinatorContext<Cache>): string
     return token
 }
 
-export default class GistCoordinator implements tt4b.backup.Coordinator<Cache> {
+export default class GistCoordinator implements Coordinator<Cache> {
     async updateClients(
-        context: tt4b.backup.CoordinatorContext<Cache>,
+        context: CoordinatorContext<Cache>,
         clients: tt4b.backup.Client[],
     ): Promise<void> {
         const gist = await this.getMetaGist(context)
@@ -87,7 +88,7 @@ export default class GistCoordinator implements tt4b.backup.Coordinator<Cache> {
         await updateGist(checkTokenExist(context), gist.id, { description: gist.description, public: false, files })
     }
 
-    async listAllClients(context: tt4b.backup.CoordinatorContext<Cache>): Promise<tt4b.backup.Client[]> {
+    async listAllClients(context: CoordinatorContext<Cache>): Promise<tt4b.backup.Client[]> {
         const gist = await this.getMetaGist(context)
         if (!gist) {
             return []
@@ -96,8 +97,9 @@ export default class GistCoordinator implements tt4b.backup.Coordinator<Cache> {
         return file ? await getJsonFileContent(file) ?? [] : []
     }
 
-    async download(context: tt4b.backup.CoordinatorContext<Cache>, start: string, end: string, targetCid?: string): Promise<tt4b.core.Row[]> {
-        const monthIterator = new MonthIterator(parseTime(start), parseTime(end))
+    async download(context: CoordinatorContext<Cache>, range: StatRange, targetCid?: string): Promise<tt4b.core.Row[]> {
+        const monthIterator = new MonthIterator(range)
+        const [startStr, endStr] = range.toRangeStr()
         const result: tt4b.core.Row[] = []
         for (const yearMonth of monthIterator) {
             const filename = bucket2filename(yearMonth, targetCid || context.cid)
@@ -106,12 +108,12 @@ export default class GistCoordinator implements tt4b.backup.Coordinator<Cache> {
             if (!file) continue
             const gistData = await getJsonFileContent<GistData>(file)
             const rows = gistData ? gistData2Rows(yearMonth, gistData) : []
-            result.push(...rows.filter(row => filterDate(row, start, end)))
+            result.push(...rows.filter(row => filterDate(row, startStr, endStr)))
         }
         return result
     }
 
-    async upload(context: tt4b.backup.CoordinatorContext<Cache>, rows: tt4b.core.Row[]): Promise<void> {
+    async upload(context: CoordinatorContext<Cache>, rows: tt4b.core.Row[]): Promise<void> {
         const cid = context.cid
         const buckets = divide2Buckets(rows)
         const gist = await this.getStatGist(context)
@@ -138,7 +140,7 @@ export default class GistCoordinator implements tt4b.backup.Coordinator<Cache> {
         return gist.description === TIMER_DATA_GIST_DESC
     }
 
-    private async getMetaGist(context: tt4b.backup.CoordinatorContext<Cache>): Promise<Gist> {
+    private async getMetaGist(context: CoordinatorContext<Cache>): Promise<Gist> {
         const gistId = context.cache.metaGistId
         const token = checkTokenExist(context)
         // 1. Find by id
@@ -164,7 +166,7 @@ export default class GistCoordinator implements tt4b.backup.Coordinator<Cache> {
         return created
     }
 
-    private async getStatGist(context: tt4b.backup.CoordinatorContext<Cache>): Promise<Gist> {
+    private async getStatGist(context: CoordinatorContext<Cache>): Promise<Gist> {
         const gistId = context.cache.statGistId
         const token = checkTokenExist(context)
         // 1. Find by id
@@ -190,17 +192,17 @@ export default class GistCoordinator implements tt4b.backup.Coordinator<Cache> {
         return created
     }
 
-    async testAuth(auth: tt4b.backup.Auth): Promise<string | undefined> {
+    async testAuth(auth: Auth): Promise<string | undefined> {
         const { token } = auth
         if (!token) return 'Token is empty'
         return testToken(token)
     }
 
-    async clear(context: tt4b.backup.CoordinatorContext<Cache>, client: tt4b.backup.Client): Promise<void> {
+    async clear(context: CoordinatorContext<Cache>, client: tt4b.backup.Client): Promise<void> {
         // 1. Find the names of file to delete
         const { minDate, maxDate, id: cid } = client || {}
-        const allBuckets = new MonthIterator(parseTime(minDate) ?? BIRTHDAY, parseTime(maxDate) ?? new Date())
-        const allFileNames = [...allBuckets].map(bucket => bucket2filename(bucket, cid))
+        const range = StatRange.parse(minDate, maxDate) ?? StatRange.of(BIRTHDAY, StatDay.ofLabel(new Date()))
+        const allFileNames = [...new MonthIterator(range)].map(bucket => bucket2filename(bucket, cid))
         const gist = await this.getStatGist(context)
         const toDelete = Object.keys(gist?.files || {}).filter(fileName => allFileNames.includes(fileName))
         // 2. delete

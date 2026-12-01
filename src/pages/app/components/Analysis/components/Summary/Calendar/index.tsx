@@ -5,14 +5,20 @@
  * https://opensource.org/licenses/MIT
  */
 import { useAnalysisRows, useAnalysisTimeFormat } from '@app/components/Analysis/context'
-import { useEcharts } from '@hooks'
+import { useDayOffset, useEcharts } from '@hooks'
 import { computed, defineComponent } from "vue"
 import Wrapper, { type BizOption } from "./Wrapper"
 
 const _default = defineComponent(() => {
     const rows = useAnalysisRows()
     const timeFormat = useAnalysisTimeFormat()
-    const bizOption = computed<BizOption>(() => ({ rows: rows.value ?? [], timeFormat: timeFormat.value }))
+    const { today, weekStart } = useDayOffset()
+    const bizOption = computed<BizOption>(() => ({
+        today: today.value,
+        weekStart: weekStart.value,
+        rows: rows.value ?? [],
+        timeFormat: timeFormat.value,
+    }))
     const { elRef } = useEcharts(Wrapper, bizOption, { manual: false })
     return () => <div ref={elRef} style={{ height: '100%', minHeight: '280px' }} />
 })

@@ -1,7 +1,7 @@
 import { trySendMsg2Runtime } from '@api/sw/common'
 import locationWatcher from '@cs/location-watcher'
+import { MILL_PER_MINUTE } from '@util/day'
 import { isInPeriod } from '@util/limit'
-import { MILL_PER_MINUTE } from '@util/time'
 import DelayCoordinator from '../manager/delay-coordinator'
 import LimitState from '../manager/state'
 import type { Processor, Reason, SharedOption } from '../types'

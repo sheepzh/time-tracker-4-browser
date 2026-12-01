@@ -14,7 +14,6 @@ import { t } from '@app/locale'
 import { isOptionalIntArray } from '@app/util/types'
 import { localReactive, useRemoteValue, useRequest, useXsState } from '@hooks'
 import { Flex } from '@pages/components'
-import { cvtDateRange2Str, getDayLength } from '@pages/util/time'
 import { createObjectGuard } from 'typescript-guard'
 import { computed, defineComponent, ref } from "vue"
 import { useHabitFilter } from '../context'
@@ -32,8 +31,8 @@ const _default = defineComponent<{}>(() => {
     const globalFilter = useHabitFilter()
     const filter = localReactive<{ cateIds?: number[] }>('habit_site_filter', isFilter, {})
     const remote = useRemoteValue()
-    const date = computed(() => cvtDateRange2Str(globalFilter.dateRange))
-    const dateLength = computed(() => getDayLength(globalFilter.dateRange[0], globalFilter.dateRange[1]))
+    const date = computed(() => globalFilter.dateRange.toRangeStr())
+    const dateLength = computed(() => globalFilter.dateRange.days())
     const watchSource = [() => date.value, () => filter.cateIds, remote]
     const el = ref<HTMLElement>()
     const { data: rows } = useRequest(

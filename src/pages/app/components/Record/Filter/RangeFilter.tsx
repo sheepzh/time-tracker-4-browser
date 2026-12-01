@@ -2,7 +2,8 @@ import { t } from '@app/locale'
 import { ArrowDown, Filter } from '@element-plus/icons-vue'
 import { useShadow, useSwitch } from '@hooks'
 import { Flex } from '@pages/components'
-import { MILL_PER_HOUR, MILL_PER_MINUTE, MILL_PER_SECOND } from '@util/time'
+import { MILL_PER_HOUR, MILL_PER_MINUTE } from '@util/day'
+import { DURATION_CONFIG, type DurationUnit } from '@util/duration'
 import { ElBadge, ElButton, ElForm, ElFormItem, ElInput, ElPopover, ElSelect } from 'element-plus'
 import { computed, type CSSProperties, defineComponent, type FunctionalComponent, ref, watch } from 'vue'
 
@@ -14,23 +15,16 @@ type Props = {
     onChange?: (time?: Value, focus?: Value) => void
 }
 
-const ALL_UNITS = ['h', 'm', 's'] as const
-type Unit = typeof ALL_UNITS[number]
-const MULTIPLIERS: Record<Unit, number> = {
-    h: MILL_PER_HOUR,
-    m: MILL_PER_MINUTE,
-    s: MILL_PER_SECOND,
-}
-const PRECISIONS: Record<Unit, number> = {
+const PRECISIONS: Record<DurationUnit, number> = {
     h: 2,
     m: 1,
     s: 0,
 }
 
-const mill2Str = (unit: Unit, mill: number | undefined): string => {
+const mill2Str = (unit: DurationUnit, mill: number | undefined): string => {
     if (mill === undefined) return ''
     const precision = PRECISIONS[unit]
-    return (mill / MULTIPLIERS[unit]).toFixed(precision).replace(/\.?0+$/, '')
+    return String(Number((mill / DURATION_CONFIG[unit].cvt2Mill).toFixed(precision)))
 }
 
 const cleanInput = (val: string, precision: number = 0): string => {
@@ -56,28 +50,27 @@ const str2Int = (str: string): number | undefined => {
 type Initial = {
     start: string
     end: string
-    unit: Unit
+    unit: DurationUnit
 }
 
 const parseInitial = (defaultValue?: Value): Initial => {
     const [start, end] = defaultValue ?? []
     if ((start ?? end) === undefined) return { start: '', end: '', unit: 'm' }
     const min = Math.min(start ?? Infinity, end ?? Infinity)
-    let unit: Unit
+    let unit: DurationUnit = 's'
     if (min >= MILL_PER_HOUR) unit = 'h'
     else if (min >= MILL_PER_MINUTE) unit = 'm'
-    else unit = 's'
     return { start: mill2Str(unit, start), end: mill2Str(unit, end), unit }
 }
 
-const INPUT_STYLE: CSSProperties = { width: '60px' }
+const INPUT_STYLE: CSSProperties = { width: '70px' }
 type FocusRangeInputInstance = { clear: NoArgCallback }
 
 const FocusRangeInput = defineComponent<ModelValue<Value | undefined>>((props, { expose }) => {
     const initial = parseInitial(props.modelValue)
     const start = ref<string>(initial.start)
     const end = ref<string>(initial.end)
-    const unit = ref<Unit>(initial.unit)
+    const unit = ref<DurationUnit>(initial.unit)
 
     const clear = () => {
         start.value = ''
@@ -91,7 +84,7 @@ const FocusRangeInput = defineComponent<ModelValue<Value | undefined>>((props, {
         if (s !== undefined && (!isFinite(s) || isNaN(s))) return
         if (e !== undefined && (!isFinite(e) || isNaN(e))) return
 
-        const multiplier = MULTIPLIERS[unit.value]
+        const multiplier = DURATION_CONFIG[unit.value].cvt2Mill
         // Round to integers
         s !== undefined && (s = Math.round(s * multiplier))
         e !== undefined && (e = Math.round(e * multiplier))
@@ -117,10 +110,10 @@ const FocusRangeInput = defineComponent<ModelValue<Value | undefined>>((props, {
         &ensp;
         <ElSelect
             size='small'
-            options={ALL_UNITS.map(u => ({ label: u, value: u }))}
+            options={Object.entries(DURATION_CONFIG).map(([value, { unit: label }]) => ({ label, value }))}
             modelValue={unit.value}
             onChange={v => unit.value = v}
-            style={{ width: '50px' }}
+            style={{ width: '60px' }}
         />
     </>
 }, { props: ['modelValue', 'onChange'] })
@@ -182,7 +175,7 @@ const RangeFilter = defineComponent<Props>(props => {
         <ElPopover
             visible={visible.value}
             trigger='click'
-            width={300}
+            width={320}
             persistent={false}
             v-slots={{
                 default: () => (

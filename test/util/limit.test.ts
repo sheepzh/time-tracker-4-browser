@@ -1,4 +1,3 @@
-import { rstest } from '@rstest/core'
 import {
     dateMinute2Idx, hasLimited, hasWeeklyLimited, isEffective, isInPeriod, matchCond, matches, meetLimit,
     meetTimeLimit,
@@ -76,19 +75,10 @@ describe('util/limit', () => {
     })
 
     test('isEffective', () => {
-        expect(isEffective(undefined)).toBe(true)
-        expect(isEffective([])).toBe(true)
-
-        rstest.useFakeTimers({})
-        const monday = new Date()
-        monday.setFullYear(2025)
-        monday.setMonth(0)
-        monday.setDate(20)
-        rstest.setSystemTime(monday)
-
-        expect(isEffective([1, 2])).toBe(false)
-        expect(isEffective([0, 1, 2])).toBe(true)
-        rstest.useRealTimers()
+        expect(isEffective(undefined, 1)).toBe(true)
+        expect(isEffective([], 1)).toBe(true)
+        expect(isEffective([1, 2], 1)).toBe(false)
+        expect(isEffective([0, 1, 2], 1)).toBe(true)
     })
 
     test('hasWeeklyLimited', () => {

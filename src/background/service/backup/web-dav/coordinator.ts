@@ -3,9 +3,10 @@ import {
     type WebDAVAuth, type WebDAVContext,
 } from "@api/web-dav"
 import DateIterator from "@util/date-iterator"
-import { formatTimeYMD, parseTime } from '@util/time'
+import { StatRange } from '@util/day'
 import { processDir } from "../common"
 import { CLIENT_FILE_NAME, convertClients2Markdown, divideByDate, parseData } from "../markdown"
+import type { Auth, Coordinator, CoordinatorContext } from '../types'
 
 function getEndpoint(ext: tt4b.backup.TypeExt | undefined): string | undefined {
     let { endpoint } = ext || {}
@@ -15,7 +16,7 @@ function getEndpoint(ext: tt4b.backup.TypeExt | undefined): string | undefined {
     return endpoint
 }
 
-function prepareContext(context: tt4b.backup.CoordinatorContext<never>): WebDAVContext {
+function prepareContext(context: CoordinatorContext<never>): WebDAVContext {
     const { auth, ext } = context
     const endpoint = getEndpoint(ext)
     if (!endpoint) {
@@ -29,8 +30,8 @@ function prepareContext(context: tt4b.backup.CoordinatorContext<never>): WebDAVC
     return { auth: webDavAuth, endpoint }
 }
 
-export default class WebDAVCoordinator implements tt4b.backup.Coordinator<never> {
-    async updateClients(context: tt4b.backup.CoordinatorContext<never>, clients: tt4b.backup.Client[]): Promise<void> {
+export default class WebDAVCoordinator implements Coordinator<never> {
+    async updateClients(context: CoordinatorContext<never>, clients: tt4b.backup.Client[]): Promise<void> {
         const dirPath = processDir(context?.ext?.dirPath)
         const clientFilePath = `${dirPath}${CLIENT_FILE_NAME}`
         const content = convertClients2Markdown(clients)
@@ -38,7 +39,7 @@ export default class WebDAVCoordinator implements tt4b.backup.Coordinator<never>
         await writeFile(davContext, clientFilePath, content)
     }
 
-    async listAllClients(context: tt4b.backup.CoordinatorContext<never>): Promise<tt4b.backup.Client[]> {
+    async listAllClients(context: CoordinatorContext<never>): Promise<tt4b.backup.Client[]> {
         const dirPath = processDir(context?.ext?.dirPath)
         const clientFilePath = `${dirPath}${CLIENT_FILE_NAME}`
         const davContext = prepareContext(context)
@@ -51,23 +52,20 @@ export default class WebDAVCoordinator implements tt4b.backup.Coordinator<never>
         }
     }
 
-    async download(context: tt4b.backup.CoordinatorContext<never>, start: string, end: string, targetCid?: string): Promise<tt4b.core.Row[]> {
+    async download(context: CoordinatorContext<never>, range: StatRange, targetCid?: string): Promise<tt4b.core.Row[]> {
         const dirPath = processDir(context?.ext?.dirPath)
         const davContext = prepareContext(context)
-        targetCid = targetCid || context?.cid
+        targetCid ||= context?.cid
 
-        const dateIterator = DateIterator.of(parseTime(start), parseTime(end), formatTimeYMD)
-        const result: tt4b.core.Row[] = []
-        await Promise.all([...dateIterator].map(async date => {
+        const groupByDay = await Promise.all([...DateIterator.of(range)].map(async date => {
             const filePath = `${dirPath}${targetCid}/${date}.md`
             const fileContent = await readFile(davContext, filePath)
-            const rows = parseData<tt4b.core.Row[]>(fileContent)
-            rows?.forEach?.(row => result.push(row))
+            return parseData<tt4b.core.Row[]>(fileContent) ?? []
         }))
-        return result
+        return groupByDay.flatMap(group => group)
     }
 
-    async upload(context: tt4b.backup.CoordinatorContext<never>, rows: tt4b.core.Row[]): Promise<void> {
+    async upload(context: CoordinatorContext<never>, rows: tt4b.core.Row[]): Promise<void> {
         const dateAndContents = divideByDate(rows)
         const dirPath = processDir(context?.ext?.dirPath)
         const cid = context?.cid
@@ -89,7 +87,7 @@ export default class WebDAVCoordinator implements tt4b.backup.Coordinator<never>
         return clientDirPath
     }
 
-    async testAuth(auth: tt4b.backup.Auth, ext: tt4b.backup.TypeExt): Promise<string | undefined> {
+    async testAuth(auth: Auth, ext: tt4b.backup.TypeExt): Promise<string | undefined> {
         const endpoint = getEndpoint(ext)
         if (!endpoint) {
             return "The endpoint is blank"
@@ -119,7 +117,7 @@ export default class WebDAVCoordinator implements tt4b.backup.Coordinator<never>
         }
     }
 
-    async clear(context: tt4b.backup.CoordinatorContext<never>, client: tt4b.backup.Client): Promise<void> {
+    async clear(context: CoordinatorContext<never>, client: tt4b.backup.Client): Promise<void> {
         const cid = client.id
         const dirPath = processDir(context.ext?.dirPath)
         const davContext = prepareContext(context)

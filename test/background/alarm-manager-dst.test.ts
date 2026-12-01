@@ -11,7 +11,7 @@
  * It is skipped in other timezones.
  */
 import { rstest } from '@rstest/core'
-import { MILL_PER_MINUTE, MILL_PER_SECOND } from '@util/time'
+import { MILL_PER_MINUTE, MILL_PER_SECOND } from '@util/day'
 
 const IS_FALL_BACK_TZ = new Date(2026, 9, 24, 12).getTimezoneOffset() === -120
     && new Date(2026, 9, 25, 12).getTimezoneOffset() === -60

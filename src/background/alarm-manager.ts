@@ -1,11 +1,11 @@
 import { clearAlarm, createAlarm, getAlarm, onAlarm } from "@api/chrome/alarm"
 import { getRuntimeId } from "@api/chrome/runtime"
-import { MILL_PER_SECOND } from "@util/time"
+import { MILL_PER_SECOND } from "@util/day"
 
 type _AlarmConfig = {
     handler: _Handler,
     interval?: number,
-    when?: () => number | null,
+    when?: () => Awaitable<number | null>,
 }
 
 type _Handler = (alarm: ChromeAlarm) => Awaitable<void>
@@ -25,11 +25,11 @@ const getOuterName = (innerName: string) => innerName.substring(ALARM_PREFIX_LEN
  */
 const MIN_RESCHEDULE_DELAY = MILL_PER_SECOND
 
-const calcNextTs = (config: _AlarmConfig): number | null => {
+const calcNextTs = async (config: _AlarmConfig): Promise<number | null> => {
     const { interval, when } = config
     if (interval) return Date.now() + interval
     if (when) {
-        const next = when()
+        const next = await when()
         return next === null ? null : Math.max(next, Date.now() + MIN_RESCHEDULE_DELAY)
     }
     return Date.now() + MIN_RESCHEDULE_DELAY
@@ -68,7 +68,7 @@ class AlarmManager {
             } finally {
                 // Clear this one
                 await clearAlarm(name)
-                const nextTs = calcNextTs(config)
+                const nextTs = await calcNextTs(config)
                 nextTs && await createAlarm(name, nextTs)
             }
         })
@@ -98,7 +98,7 @@ class AlarmManager {
     /**
      * Set a alarm to do sth if the time arrives
      */
-    async setWhen(outerName: string, when: () => number | null, handler: _Handler): Promise<void> {
+    async setWhen(outerName: string, when: () => Awaitable<number | null>, handler: _Handler): Promise<void> {
         if (!when || !handler) {
             return
         }
@@ -111,7 +111,7 @@ class AlarmManager {
         // Initialize config
         this.alarms[outerName] = config
         // Create new one alarm
-        const next = calcNextTs(config)
+        const next = await calcNextTs(config)
         next && await createAlarm(getInnerName(outerName), next)
     }
 

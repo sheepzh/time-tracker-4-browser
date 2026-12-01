@@ -7,10 +7,10 @@
 
 import { listPeriods } from '@api/sw/period'
 import { localReactive, useProvide, useProvider, useRequest } from '@hooks'
-import { addDays, getDayLength } from "@pages/util/time"
-import { keyOf, MAX_PERIOD_ORDER } from "@util/period"
+import type { StatRange } from '@util/day'
+import { MAX_PERIOD_ORDER } from "@util/period"
 import { createObjectGuard } from 'typescript-guard'
-import { computed, type Ref } from "vue"
+import { computed, type ComputedRef, type Ref } from "vue"
 import { useHabitFilter } from "../context"
 import { isChartType, isPeriodSize, type ChartType, type PeriodRange, type PeriodSize } from './types'
 
@@ -24,24 +24,23 @@ const isFilterOption = createObjectGuard<FilterOption>({
     chartType: isChartType,
 })
 
-type Value = {
+type Data = {
     curr: tt4b.period.Row[]
     prev: tt4b.period.Row[]
 }
 
 type Context = {
-    value: Ref<Value>
+    data: Ref<Data>
     filter: FilterOption
+    range: ComputedRef<PeriodRange>
 }
 
-const computeRange = (dateRange: [number, number]): PeriodRange => {
-    const [startDate, endDate] = dateRange
-    const dateLength = getDayLength(startDate, endDate)
-    const prevStartDate = addDays(startDate, -dateLength)
-    const prevEndDate = addDays(startDate, -1)
+const computeRange = (range: StatRange): PeriodRange => {
+    const dateLength = range.days()
+    const { start, end } = range
     return {
-        curr: [keyOf(startDate, 0), keyOf(endDate, MAX_PERIOD_ORDER)],
-        prev: [keyOf(prevStartDate, 0), keyOf(prevEndDate, MAX_PERIOD_ORDER)],
+        curr: [start.toPeriodKey(0), end.toPeriodKey(MAX_PERIOD_ORDER)],
+        prev: [start.addDays(-dateLength).toPeriodKey(0), start.prev().toPeriodKey(MAX_PERIOD_ORDER)],
     }
 }
 
@@ -54,7 +53,7 @@ export const initProvider = () => {
         'habit_period_filter', isFilterOption, { periodSize: 1, chartType: 'average' }
     )
 
-    const { data: value } = useRequest(async () => {
+    const { data } = useRequest(async () => {
         const { curr: currRange, prev: prevRange } = periodRange.value || {}
         const periodSize = filter.periodSize
         const [curr, prev] = await Promise.all([
@@ -67,11 +66,9 @@ export const initProvider = () => {
         defaultValue: { curr: [], prev: [] },
     })
 
-    useProvide<Context>(NAMESPACE, { value, filter })
+    useProvide<Context>(NAMESPACE, { data, filter, range: periodRange })
 
     return { filter, periodRange }
 }
 
-export const usePeriodValue = () => useProvider<Context, 'value'>(NAMESPACE, "value").value
-
-export const usePeriodFilter = () => useProvider<Context, 'filter'>(NAMESPACE, "filter").filter
+export const usePeriod = () => useProvider<Context, 'data' | 'filter' | 'range'>(NAMESPACE, 'data', 'range', 'filter')

@@ -1,8 +1,8 @@
 import { fmtDuration, t } from "@cs/locale"
 import { Flex } from "@pages/components"
 import { period2Str } from '@pages/util/limit'
+import { MILL_PER_SECOND } from "@util/day"
 import { matchCond, meetLimit, meetTimeLimit } from "@util/limit"
-import { MILL_PER_SECOND } from "@util/time"
 import { ElDescriptions, ElDescriptionsItem, ElTag } from 'element-plus'
 import { computed, defineComponent } from "vue"
 import { useApp, useRule } from '../../context'

@@ -8,11 +8,12 @@
 import { setBadgeBgColor, setBadgeText } from "@api/chrome/action"
 import { listTabs, onTabUpdated } from "@api/chrome/tab"
 import { getLastFocusedId, isNoneWindowId, onWindowFocusChanged } from "@api/chrome/window"
+import { getToday } from '@service/components/calendar'
 import focusHolder from '@service/focus/holder'
 import siteHolder from '@service/site-service/holder'
 import { IS_MOBILE, isNotTrackable } from "@util/constant/environment"
+import { MILL_PER_HOUR, MILL_PER_MINUTE, MILL_PER_SECOND } from "@util/day"
 import { extractHostname } from "@util/pattern"
-import { MILL_PER_HOUR, MILL_PER_MINUTE, MILL_PER_SECOND } from "@util/time"
 import statDatabase from "./database/stat-database"
 import type MessageDispatcher from './message-dispatcher'
 import optionHolder from "./service/components/option-holder"
@@ -138,7 +139,8 @@ class BadgeManager {
         if (protocol === 'file' && !this.#countLocalFiles) return '∅'
         if (await siteHolder.isWhitelist(host, url)) return 'W'
         if (this.#pausedTabId === tabId) return 'P'
-        const { focus } = await statDatabase.get(host, new Date())
+        const today = await getToday()
+        const { focus } = await statDatabase.get(host, today)
         return mill2Str(focus)
     }
 }

@@ -1,6 +1,6 @@
 import { mountStyle } from '@cs/limit/style'
 import { fmtDuration, t, type I18nKey } from '@cs/locale'
-import { MILL_PER_MINUTE, MILL_PER_SECOND } from '@util/time'
+import { MILL_PER_MINUTE, MILL_PER_SECOND } from '@util/day'
 import type { CountdownData, Dimension, RemainingData } from '../types'
 import { getEdge, getViewportSize, HALF_SIZE, ICON_SIZE, StatefulNode, type Edge, type Position } from './common'
 

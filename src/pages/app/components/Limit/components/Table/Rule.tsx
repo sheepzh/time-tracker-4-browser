@@ -1,7 +1,8 @@
 import { t } from '@app/locale'
 import { Flex } from '@pages/components'
 import { period2Str } from '@pages/util/limit'
-import { fmtDur, MILL_PER_SECOND } from '@pages/util/time'
+import { fmtDur } from '@pages/util/time'
+import { MILL_PER_SECOND } from '@util/day'
 import { truthy } from '@util/lang'
 import { ElTag, TagProps } from 'element-plus'
 import { type FunctionalComponent } from "vue"

@@ -1,15 +1,16 @@
 import { getVersion } from "@api/chrome/runtime"
 import db from "@db/stat-database"
 import { cvtOption2Locale } from "@i18n"
-import { addDays, cvtDateRange2Str, formatTimeYMD } from "@util/time"
+import { getToday } from '@service/components/calendar'
+import type { StatDay, StatRange } from '@util/day'
 import optionHolder from "../components/option-holder"
 import BrowserNotifier from "./browser/notifier"
 import CallbackNotifier from "./callback/notifier"
 import type { NotificationData, NotificationRequest, Notifier } from "./types"
 
-const DATE_RANGE_CALCULATORS: Record<NotificationRequest['cycle'], (now: number) => Date | [Date, Date]> = {
-    daily: now => addDays(now, -1),
-    weekly: now => [addDays(now, -7), addDays(now, -1)],
+const DATE_RANGE_CALCULATORS: Record<NotificationRequest['cycle'], Converter<StatDay, StatRange>> = {
+    daily: today => today.prev().rangeTo(0),
+    weekly: today => today.prev().rangeTo(-6),
 }
 
 class Processor {
@@ -34,7 +35,8 @@ class Processor {
 
         const notifier = this.notifiers[method]
         const req: NotificationRequest = { cycle, method, endpoint, authToken }
-        const data = await this.buildData(req)
+        const locale = cvtOption2Locale(option.locale)
+        const data = await this.buildData(req, locale)
 
         try {
             return await notifier.send(req, data)
@@ -44,12 +46,12 @@ class Processor {
         }
     }
 
-    private async buildData(req: NotificationRequest): Promise<NotificationData> {
-        const now = Date.now()
-        const date = DATE_RANGE_CALCULATORS[req.cycle](now)
+    private async buildData(req: NotificationRequest, locale: tt4b.Locale): Promise<NotificationData> {
+        const today = await getToday()
+        const date = DATE_RANGE_CALCULATORS[req.cycle](today)
 
         // Query rows
-        const rows = await db.select({ date: cvtDateRange2Str(date) })
+        const rows = await db.select({ date: date.toRangeStr() })
 
         // Calculate summary
         let totalFocus = 0
@@ -62,11 +64,6 @@ class Processor {
             uniqueHosts.add(row.host)
         })
 
-        const option = await optionHolder.get()
-        const locale = cvtOption2Locale(option.locale)
-
-        const [dateStart, dateEnd] = Array.isArray(date) ? date : [date, date]
-
         return {
             cycle: req.cycle,
             meta: {
@@ -78,8 +75,8 @@ class Processor {
                 focus: totalFocus,
                 visit: totalVisit,
                 siteCount: uniqueHosts.size,
-                dateStart: formatTimeYMD(dateStart),
-                dateEnd: formatTimeYMD(dateEnd),
+                dateStart: date.start.toString(),
+                dateEnd: date.end.toString(),
             },
             row: rows,
         }

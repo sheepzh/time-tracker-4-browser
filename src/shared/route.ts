@@ -28,7 +28,7 @@ export type AppRecordQuery = {
     /**
      * Merge date
      */
-    md?: string
+    md?: "1" | "true"
     /**
      * Date start
      */

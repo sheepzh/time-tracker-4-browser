@@ -1,5 +1,5 @@
 import { IS_FIREFOX } from '@util/constant/environment'
-import { MILL_PER_SECOND } from '@util/time'
+import { MILL_PER_SECOND } from '@util/day'
 
 const DEFAULT_INTERVAL = 30
 

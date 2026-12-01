@@ -1,6 +1,7 @@
 import { Flex } from '@pages/components'
-import { fmtDur, MILL_PER_SECOND } from '@pages/util/time'
+import { fmtDur } from '@pages/util/time'
 import { t } from '@popup/locale'
+import { MILL_PER_SECOND } from '@util/day'
 import { ElProgress, ElTag, ElText, type TagProps } from 'element-plus'
 import { computed, defineComponent, type StyleValue } from 'vue'
 

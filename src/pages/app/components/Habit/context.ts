@@ -6,13 +6,14 @@
  */
 
 import { isTimeFormat } from '@app/util/types'
-import { localReactive, useProvide, useProvider } from '@hooks'
-import { daysAgo } from '@pages/util/time'
+import { localReactive, useDayOffset, useProvide, useProvider } from '@hooks'
+import type { StatRange } from '@util/day'
 import { createObjectGuard } from 'typescript-guard'
+import { watch } from 'vue'
 
 type FilterOption = {
     timeFormat: tt4b.ui.TimeFormat
-    dateRange: [number, number]
+    dateRange: StatRange
 }
 
 type Context = {
@@ -22,11 +23,11 @@ type Context = {
 const NAMESPACE = 'habit'
 
 export const initHabit = () => {
-    const [defaultStart, defaultEnd] = daysAgo(7, 0)
-    const dateRange: [number, number] = [defaultStart.getTime(), defaultEnd.getTime()]
+    const { today } = useDayOffset()
     const filter = localReactive<FilterOption, 'timeFormat'>(`${NAMESPACE}_filter`,
-        createObjectGuard({ timeFormat: isTimeFormat }), { timeFormat: "default" }, { dateRange }
+        createObjectGuard({ timeFormat: isTimeFormat }), { timeFormat: "default" }, { dateRange: today.value.rangeTo(-7) }
     )
+    watch(today, val => filter.dateRange = val.rangeTo(-7), { once: true })
     useProvide<Context>(NAMESPACE, { filter })
 }
 

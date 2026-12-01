@@ -6,6 +6,7 @@
  */
 
 import statDatabase from "@db/stat-database"
+import { StatDay } from '@util/day'
 import { mergeWith } from '@util/stat'
 import backupProcessor from "../backup/processor"
 
@@ -31,7 +32,8 @@ async function processAcc(data: tt4b.imported.Data): Promise<void> {
     const { rows } = data
     await Promise.all(rows.map(async row => {
         const { host, date, focus = 0, time = 0 } = row
-        await statDatabase.accumulate(host, date, { focus, time })
+        const day = StatDay.parse(date)
+        day && await statDatabase.accumulate(host, day, { focus, time })
     }))
 }
 

@@ -8,7 +8,8 @@ import { dateFmt, t } from "@app/locale"
 import { getCompareColor, tooltipDot, tooltipFlexLine, tooltipSpaceLine } from "@app/util/echarts"
 import { EchartsWrapper } from "@hooks"
 import { getPrimaryTextColor, getSecondaryTextColor } from '@pages/util/style'
-import { fmtDur, MILL_PER_MINUTE } from '@pages/util/time'
+import { fmtDur } from '@pages/util/time'
+import { MILL_PER_MINUTE } from '@util/day'
 import { MINUTE_PER_PERIOD } from "@util/period"
 import type {
     BarSeriesOption, ComposeOption, EChartsType, ElementEvent, GridComponentOption, MarkLineComponentOption,
@@ -75,10 +76,10 @@ const LABEL_COLOR = getPrimaryTextColor()
 
 const generateOption = (biz: BizOption): EcOption => {
     const fmt = dateFmt({ timeStyle: "short", hourCycle: "h23" })
-    let { curr, prev, periodSize } = biz
+    let { curr, prev, periodSize, currRange, prevRange } = biz
 
-    curr = averageByDay(curr, periodSize)
-    prev = averageByDay(prev, periodSize)
+    curr = averageByDay(curr, periodSize, currRange)
+    prev = averageByDay(prev, periodSize, prevRange)
 
     const currData = curr.map(r => r.milliseconds)
     const prevData = prev.map(r => -r.milliseconds)

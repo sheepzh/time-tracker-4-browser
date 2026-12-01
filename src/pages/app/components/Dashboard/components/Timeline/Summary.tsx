@@ -2,7 +2,7 @@ import { t } from '@app/locale'
 import { InfoFilled } from '@element-plus/icons-vue'
 import { Flex } from '@pages/components'
 import { groupBy } from '@util/array'
-import { MILL_PER_HOUR, MILL_PER_MINUTE } from '@util/time'
+import { MILL_PER_HOUR, MILL_PER_MINUTE } from '@util/day'
 import { ElIcon, ElRate, ElText, ElTooltip } from 'element-plus'
 import { computed, defineComponent, type FunctionalComponent } from 'vue'
 import { useTimelineContext } from './context'
@@ -88,8 +88,8 @@ const Score: FunctionalComponent<{ score: number, label: string, desc: string }>
 )
 
 const Summary = defineComponent<{}>(() => {
-    const { activities } = useTimelineContext()
-    const scores = computed(() => analyze(activities.value))
+    const { data } = useTimelineContext()
+    const scores = computed(() => analyze(data.value.activities))
 
     return () => (
         <Flex column justify='center' gap={30} height='100%'>

@@ -6,7 +6,7 @@
  */
 
 import { css, injectGlobal } from '@emotion/css'
-import { initRemote } from '@hooks'
+import { initDayOffset, initRemote } from '@hooks'
 import { DataLock } from '@pages/components'
 import { ElAside, ElContainer, ElHeader, useNamespace } from "element-plus"
 import { defineComponent, type StyleValue } from "vue"
@@ -43,6 +43,7 @@ const injectCss = () => {
 const _default = defineComponent(() => {
     const { layout } = initAppContext()
     initRemote()
+    initDayOffset()
     injectCss()
 
     return () => (

@@ -5,8 +5,8 @@
  * https://opensource.org/licenses/MIT
  */
 
+import { StatDay } from '@util/day'
 import { isRecord, isVector2 } from '@util/guard'
-import { addDays, formatTimeYMD } from "@util/time"
 import { createArrayGuard, createGuard, createObjectGuard, createOptionalGuard, isInt, isOptionalBoolean, isOptionalInt, isString } from 'typescript-guard'
 import BaseDatabase from "./common/base-database"
 import { REMAIN_WORD_PREFIX } from "./common/constant"
@@ -184,13 +184,12 @@ class LimitDatabase extends BaseDatabase implements BrowserMigratable<'__limit__
     }
 
     private update(items: Items): Promise<void> {
-        const days10Ago = addDays(new Date(), -10)
-        const days10AgoStr = formatTimeYMD(days10Ago)
+        const boundaryApprox = StatDay.ofLabel(new Date()).addDays(-10).toString()
         // Clear early date
         Object.values(items).forEach(item => {
             const records = item.r
             if (!records) return
-            const keys2Del = Object.keys(records).filter(k => k <= days10AgoStr)
+            const keys2Del = Object.keys(records).filter(k => k <= boundaryApprox)
             keys2Del.forEach(k => delete records[k])
         })
         return this.setByKey(KEY, items)

@@ -6,6 +6,7 @@ import type { LimitQuery } from '@app/router/constants'
 import { useDocumentVisibility, useOperation, useProvide, useProvider, useRequest } from '@hooks'
 import { judgeVerificationRequired, processVerification } from '@pages/util/limit'
 import { queryInt, queryStr, type MakeRouteQuery } from '@pages/util/route'
+import { StatDay } from '@util/day'
 import { ElMessage, ElMessageBox } from "element-plus"
 import { createStringUnionGuard } from 'typescript-guard'
 import { computed, onMounted, reactive, ref, shallowRef, toRaw, watch, type ShallowRef } from "vue"
@@ -47,10 +48,11 @@ const initialQuery = () => {
 
 const batchJudge = async (items: tt4b.limit.Item[]): Promise<boolean> => {
     if (!items?.length) return false
-    const { limitDelayDuration, limitLevel } = await getOption()
+    const { limitDelayDuration, limitLevel, dayStart } = await getOption()
+    const today = StatDay.today(dayStart)
     for (const item of items) {
         if (!item) continue
-        let needVerify = await judgeVerificationRequired(item, limitDelayDuration)
+        let needVerify = await judgeVerificationRequired(item, limitDelayDuration, today)
         // If locked and the level is not strict, verification is also required to modify the rule
         if (limitLevel !== 'strict') needVerify ||= item.locked
         if (needVerify) return true

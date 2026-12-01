@@ -1,7 +1,8 @@
 import { EchartsWrapper } from '@hooks'
 import { getColor, getInfoColor, getRegularTextColor, getSecondaryTextColor } from '@pages/util/style'
-import { fmtDur, MILL_PER_SECOND } from '@pages/util/time'
+import { fmtDur } from '@pages/util/time'
 import { dateFmt, t } from '@popup/locale'
+import { MILL_PER_SECOND } from '@util/day'
 import { clamp } from '@util/number'
 import type { ComposeOption, GaugeSeriesOption, LegendComponentOption, PieSeriesOption, TitleComponentOption, TooltipComponentOption } from 'echarts'
 
