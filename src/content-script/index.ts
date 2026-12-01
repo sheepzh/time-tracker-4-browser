@@ -32,6 +32,14 @@ function getOrSetFlag(): boolean {
     return false
 }
 
+async function reportInjected() {
+    if ('prerendering' in document && document.prerendering) {
+        return document.addEventListener('prerenderingchange', () => void reportInjected(), { once: true })
+    }
+    await trySendMsg2Runtime('cs.injected')
+    await locationWatcher.sync()
+}
+
 async function main() {
     const dispatcher = new Dispatcher()
     await audible.init(dispatcher)
@@ -58,7 +66,7 @@ async function main() {
     new TimelineCollector().init()
 
     // Increase visit count at the end
-    await trySendMsg2Runtime('cs.injected')
+    void reportInjected()
 }
 
 void main()

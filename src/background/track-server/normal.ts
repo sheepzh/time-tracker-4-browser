@@ -7,7 +7,7 @@ import {
 import { addLimitFocusTime, incLimitVisit } from '@service/limit-service'
 import siteHolder from '@service/site-service/holder'
 import periodThrottler from '@service/throttler/period-throttler'
-import { IS_MOBILE } from "@util/constant/environment"
+import { IS_MOBILE, isNotTrackable } from "@util/constant/environment"
 import { extractHostname } from "@util/pattern"
 import badgeManager from "../badge-manager"
 
@@ -87,10 +87,11 @@ async function handleVisit(context: ItemIncContext) {
     metLimits.length && await sendLimitedMessage(metLimits)
 }
 
-export async function incVisitCount(tab: ChromeTab | undefined): Promise<void> {
-    const { groupId, url } = tab ?? {}
-    if (!url) return
+export async function incVisitCount(tab: ChromeTab, url: string): Promise<void> {
+    if (isNotTrackable(url)) return
+    const { groupId } = tab ?? {}
     const { protocol, host } = extractHostname(url)
+    if (!host) return
     const option = await optionHolder.get()
     if (protocol === "file" && !option.countLocalFiles) return
     await handleVisit({ host, url, groupId })

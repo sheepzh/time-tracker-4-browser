@@ -42,11 +42,11 @@ const collectIconAndAlias = async (tab: ChromeTab) => {
 
 const handleInjected = async (sender: ChromeMessageSender) => {
     const { tab, url } = sender
-    if (!tab) return
-    await incVisitCount(tab)
+    if (!tab || !url) return
+    await incVisitCount(tab, url)
     await collectIconAndAlias(tab)
     const tabId = tab.id
-    await badgeManager.updateFocus(tabId && url ? { tabId, url } : undefined)
+    await badgeManager.updateFocus(tabId ? { tabId, url } : undefined)
 }
 
 /**

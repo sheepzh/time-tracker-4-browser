@@ -33,11 +33,11 @@ class LocationWatcher {
     }
 
     async init(dispatcher: Dispatcher) {
-        await this.#syncCurrent()
-        dispatcher.register('siteChanged', () => void this.#syncCurrent())
+        await this.sync()
+        dispatcher.register('siteChanged', () => void this.sync())
     }
 
-    async #syncCurrent() {
+    async sync() {
         this.current = await trySendMsg2Runtime('site.current', this.url)
         this.#currHandlers.forEach(h => h())
     }
@@ -47,7 +47,7 @@ class LocationWatcher {
         if (!nextUrl || nextUrl === this.url) return
         this.url = nextUrl
         this.host = getHost()
-        await this.#syncCurrent()
+        await this.sync()
     }
 
     onCurrChange(handler: NoArgCallback) {
