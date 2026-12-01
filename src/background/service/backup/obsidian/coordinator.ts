@@ -1,13 +1,14 @@
 import { deleteFile, getFileContent, listAllFiles, OBSIDIAN_DEFAULTS, type ObsidianRequestContext, updateFile } from "@api/obsidian"
 import DateIterator from "@util/date-iterator"
-import { formatTimeYMD, parseTime } from '@util/time'
+import { StatRange } from '@util/day'
 import { processDir } from "../common"
 import { CLIENT_FILE_NAME, convertClients2Markdown, divideByDate, parseData } from "../markdown"
+import type { Auth, Coordinator, CoordinatorContext } from '../types'
 
 const INVALID_AUTH_CODE = 40101
 const NOT_FOUND_CODE = 40400
 
-function prepareContext(auth: tt4b.backup.Auth | undefined, ext: tt4b.backup.TypeExt | undefined) {
+function prepareContext(auth: Auth | undefined, ext: tt4b.backup.TypeExt | undefined) {
     const { token } = auth ?? {}
     if (!token) throw new Error("Token must not be empty")
     let { endpoint, dirPath, bucket: vault } = ext ?? {}
@@ -18,16 +19,16 @@ function prepareContext(auth: tt4b.backup.Auth | undefined, ext: tt4b.backup.Typ
     return { ctx, dirPath }
 }
 
-export default class ObsidianCoordinator implements tt4b.backup.Coordinator<never> {
+export default class ObsidianCoordinator implements Coordinator<never> {
 
-    async updateClients({ auth, ext }: tt4b.backup.CoordinatorContext<never>, clients: tt4b.backup.Client[]): Promise<void> {
+    async updateClients({ auth, ext }: CoordinatorContext<never>, clients: tt4b.backup.Client[]): Promise<void> {
         const { ctx, dirPath } = prepareContext(auth, ext)
         const clientFilePath = `${dirPath}${CLIENT_FILE_NAME}`
         const content = convertClients2Markdown(clients)
         await updateFile(ctx, clientFilePath, content)
     }
 
-    async listAllClients({ auth, ext }: tt4b.backup.CoordinatorContext<never>): Promise<tt4b.backup.Client[]> {
+    async listAllClients({ auth, ext }: CoordinatorContext<never>): Promise<tt4b.backup.Client[]> {
         const { ctx, dirPath } = prepareContext(auth, ext)
         const clientFilePath = `${dirPath}${CLIENT_FILE_NAME}`
         try {
@@ -39,21 +40,17 @@ export default class ObsidianCoordinator implements tt4b.backup.Coordinator<neve
         }
     }
 
-    async download({ auth, ext, cid }: tt4b.backup.CoordinatorContext<never>, start: string, end: string, targetCid?: string): Promise<tt4b.core.Row[]> {
+    async download({ auth, ext, cid }: CoordinatorContext<never>, range: StatRange, targetCid?: string): Promise<tt4b.core.Row[]> {
         const { ctx, dirPath } = prepareContext(auth, ext)
-
-        const dateIterator = DateIterator.of(parseTime(start), parseTime(end), formatTimeYMD)
-        const result: tt4b.core.Row[] = []
-        await Promise.all([...dateIterator].map(async date => {
+        const groupByDate = await Promise.all([...DateIterator.of(range)].map(async date => {
             const filePath = `${dirPath}${targetCid || cid}/${date}.md`
             const fileContent = await getFileContent(ctx, filePath)
-            const rows = parseData<tt4b.core.Row[]>(fileContent)
-            rows?.forEach?.(row => result.push(row))
+            return parseData<tt4b.core.Row[]>(fileContent) ?? []
         }))
-        return result
+        return groupByDate.flatMap(g => g)
     }
 
-    async upload({ auth, ext, cid }: tt4b.backup.CoordinatorContext<never>, rows: tt4b.core.Row[]): Promise<void> {
+    async upload({ auth, ext, cid }: CoordinatorContext<never>, rows: tt4b.core.Row[]): Promise<void> {
         const { ctx, dirPath } = prepareContext(auth, ext)
 
         const dateAndContents = divideByDate(rows)
@@ -65,7 +62,7 @@ export default class ObsidianCoordinator implements tt4b.backup.Coordinator<neve
         )
     }
 
-    async testAuth(auth: tt4b.backup.Auth, ext: tt4b.backup.TypeExt): Promise<string | undefined> {
+    async testAuth(auth: Auth, ext: tt4b.backup.TypeExt): Promise<string | undefined> {
         try {
             const { ctx, dirPath } = prepareContext(auth, ext)
             const result = await listAllFiles(ctx, dirPath)
@@ -89,7 +86,7 @@ export default class ObsidianCoordinator implements tt4b.backup.Coordinator<neve
         }
     }
 
-    async clear({ auth, ext }: tt4b.backup.CoordinatorContext<never>, client: tt4b.backup.Client): Promise<void> {
+    async clear({ auth, ext }: CoordinatorContext<never>, client: tt4b.backup.Client): Promise<void> {
         const cid = client.id
         const { ctx, dirPath } = prepareContext(auth, ext)
         const clientDirPath = `${dirPath}${cid}/`

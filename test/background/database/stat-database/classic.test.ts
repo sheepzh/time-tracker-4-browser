@@ -1,14 +1,15 @@
 import { ClassicStatDatabase, parseImportData } from "@db/stat-database/classic"
 import type { StatCondition } from '@db/stat-database/types'
+import { StatDay } from '@util/day'
 import { resultOf } from "@util/stat"
-import { addDays, formatTimeYMD } from "@util/time"
 import { mockStorage } from '../../../__mock__/storage'
 
 let db: ClassicStatDatabase
-const nowTs = Date.now()
-const now = formatTimeYMD(nowTs)
-const yesterday = formatTimeYMD(addDays(nowTs, -1))
-const beforeYesterday = formatTimeYMD(addDays(nowTs, -2))
+const now = StatDay.ofLabel(new Date())
+const nowStr = now.toString()
+const yesterday = now.prev()
+const yesterdayStr = yesterday.toString()
+const beforeYesterday = yesterday.prev()
 const baidu = 'www.baidu.com'
 const google = 'www.google.com.hk'
 
@@ -30,17 +31,17 @@ describe('stat-database/classic', () => {
         await db.accumulate(baidu, now, resultOf(200, 0))
         await db.accumulate(baidu, now, resultOf(200, 0))
         let data = await db.get(baidu, now)
-        expect(data).toEqual({ host: baidu, date: now, focus: 400, time: 0 } satisfies tt4b.core.Row)
+        expect(data).toEqual({ host: baidu, date: nowStr, focus: 400, time: 0 } satisfies tt4b.core.Row)
         await db.accumulate(baidu, now, resultOf(0, 1))
         data = await db.get(baidu, now)
-        expect(data).toEqual({ host: baidu, date: now, focus: 400, time: 1 } satisfies tt4b.core.Row)
+        expect(data).toEqual({ host: baidu, date: nowStr, focus: 400, time: 1 } satisfies tt4b.core.Row)
     })
 
     test('accumulate merges run and media', async () => {
         await db.accumulate(baidu, now, { focus: 0, time: 0, run: 2, media: 3 })
         await db.accumulate(baidu, now, { focus: 0, time: 0, run: 5, media: 7 })
         const data = await db.get(baidu, now)
-        expect(data).toEqual({ host: baidu, date: now, focus: 0, time: 0, run: 7, media: 10 } satisfies tt4b.core.Row)
+        expect(data).toEqual({ host: baidu, date: nowStr, focus: 0, time: 0, run: 7, media: 10 } satisfies tt4b.core.Row)
     })
 
     test('batchAccumulate and select with condition/date range', async () => {
@@ -73,21 +74,21 @@ describe('stat-database/classic', () => {
         expect(list.length).toEqual(3)
 
         // By date range
-        cond = { date: [now, now] }
+        cond = { date: [nowStr, nowStr] }
         const expectedResult: tt4b.core.Row[] = [
-            { date: now, focus: 11, host: google, time: 0 },
-            { date: now, focus: 1, host: baidu, time: 0 },
+            { date: nowStr, focus: 11, host: google, time: 0 },
+            { date: nowStr, focus: 1, host: baidu, time: 0 },
         ]
         expect(await db.select(cond)).toEqual(expectedResult)
         // Only use start
-        cond.date = [now]
+        cond.date = [nowStr]
         expect(await db.select(cond)).toEqual(expectedResult)
         // Use extra date
-        cond.date = now
+        cond.date = nowStr
         expect(await db.select(cond)).toEqual(expectedResult)
 
         // If start is after end, nothing returned
-        cond.date = [now, yesterday]
+        cond.date = [nowStr, yesterdayStr]
         expect(await db.select(cond)).toEqual([])
     })
 
@@ -96,10 +97,10 @@ describe('stat-database/classic', () => {
         await db.accumulate(baidu, yesterday, resultOf(12, 0))
         expect((await db.select()).length).toEqual(2)
         // Delete yesterday's data
-        await db.delete({ host: baidu, date: yesterday })
+        await db.delete({ host: baidu, date: yesterdayStr })
         expect((await db.select()).length).toEqual(1)
         // Delete yesterday's data again, nothing changed
-        await db.delete({ host: baidu, date: yesterday })
+        await db.delete({ host: baidu, date: yesterdayStr })
         expect((await db.get(baidu, now)).focus).toEqual(10)
         // Add one again, and another
         await db.accumulate(baidu, beforeYesterday, resultOf(1, 1))
@@ -134,10 +135,10 @@ describe('stat-database/classic', () => {
         await db.accumulate(baidu, now, foo)
         await db.accumulate(baidu, yesterday, foo)
         await db.accumulate(baidu, beforeYesterday, foo)
-        await db.delete({ host: baidu, date: now })
+        await db.delete({ host: baidu, date: nowStr })
         expect((await db.select()).length).toEqual(2)
 
-        await db.deleteByHost(baidu, [now, beforeYesterday]) // Invalid
+        await db.deleteByHost(baidu, [nowStr, beforeYesterday.toString()]) // Invalid
         expect((await db.select()).length).toEqual(2)
     })
 
@@ -151,7 +152,7 @@ describe('stat-database/classic', () => {
         const data = parseImportData(data2Import)
         expect(data.length).toEqual(1)
         const item = data[0]
-        expect(item?.date).toEqual(now)
+        expect(item?.date).toEqual(nowStr)
         expect(item?.host).toEqual(baidu)
         expect(item?.focus).toEqual(1)
         expect(item?.time).toEqual(1)

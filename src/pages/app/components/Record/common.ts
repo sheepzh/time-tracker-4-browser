@@ -3,9 +3,15 @@ import {
     listGroupStats, listSiteStats,
 } from "@api/sw/stat"
 import { t } from '@app/locale'
-import { BIRTHDAY, cvt2LocaleDate, cvtDateRange2Str } from '@pages/util/time'
+import { cvt2LocaleDate } from '@pages/util/time'
+import type { StatRange } from '@util/day'
 import { getGroupName, isGroup, isSite } from "@util/stat"
 import type { RecordFilterOption, RecordSort } from "./types"
+
+type DeleteScope = StatRange | 'all' | 'row'
+
+export const detectScope = ({ mergeDate, dateRange }: RecordFilterOption): DeleteScope =>
+    mergeDate ? (dateRange ?? 'all') : 'row'
 
 export function computeDeleteConfirmMsg(row: tt4b.stat.Row, filterOption: RecordFilterOption, groupMap: Record<number, chrome.tabGroups.TabGroup>): string {
     let url: string
@@ -16,34 +22,25 @@ export function computeDeleteConfirmMsg(row: tt4b.stat.Row, filterOption: Record
     } else {
         url = 'NaN'
     }
-    const { mergeDate, dateRange } = filterOption
-    const [start, end] = mergeDate ? dateRange : [row.date]
-    if (start === undefined && end === undefined) return t(msg => msg.item.operation.deleteConfirmMsgAll, { url })
-    const date = cvt2LocaleDate(start ?? BIRTHDAY, end ?? new Date())
+    const scope = detectScope(filterOption)
+    if (scope === 'all') return t(msg => msg.item.operation.deleteConfirmMsgAll, { url })
+    const date = cvt2LocaleDate(scope === 'row' ? row.date : scope)
     return t(msg => msg.item.operation.deleteConfirmMsg, { url, date })
 }
 
 export async function handleDelete(row: tt4b.stat.Row, filterOption: RecordFilterOption) {
-    const { date } = row
-    const { mergeDate, dateRange } = filterOption
-    if (!mergeDate) {
+    const scope = detectScope(filterOption)
+    if (scope === 'row') {
         // Delete one day
+        const { date } = row
         isSite(row) && date && await deleteSiteStatByHost(row.siteKey.host, date)
         isGroup(row) && date && await deleteSiteStatByGroup(row.groupKey, date)
         return
     }
-    const strRange = cvtDateRange2Str(dateRange)
-    const [start, end] = strRange ?? []
-    if (!start && !end) {
-        // Delete all
-        isSite(row) && await deleteSiteStatByHost(row.siteKey.host)
-        isGroup(row) && await deleteSiteStatByGroup(row.groupKey)
-        return
-    }
-
-    // Delete by range
-    isSite(row) && await deleteSiteStatByHost(row.siteKey.host, strRange)
-    isGroup(row) && await deleteSiteStatByGroup(row.groupKey, strRange)
+    // Delete by range or all
+    const range = scope === 'all' ? undefined : scope.toRangeStr()
+    isSite(row) && await deleteSiteStatByHost(row.siteKey.host, range)
+    isGroup(row) && await deleteSiteStatByGroup(row.groupKey, range)
 }
 
 const cvtOrderDir = (order: RecordSort['order']): tt4b.common.SortDirection | undefined => {
@@ -56,7 +53,7 @@ const cvt2GroupQuery = (
     { query, mergeDate, dateRange: date, focusRange, timeRange }: RecordFilterOption,
     { prop, order }: RecordSort,
 ): tt4b.stat.GroupQuery => ({
-    date: cvtDateRange2Str(date), mergeDate, query,
+    date: date?.toRangeStr(), mergeDate, query,
     sortKey: prop !== 'host' ? prop : undefined,
     sortDirection: cvtOrderDir(order),
     focusRange, timeRange,
@@ -66,7 +63,7 @@ const cvt2SiteQuery = (
     { dateRange: date, mergeDate, siteMerge, query, cateIds, focusRange, timeRange }: RecordFilterOption,
     { prop, order }: RecordSort,
 ): Omit<tt4b.stat.SiteQuery, 'remote'> => ({
-    date: cvtDateRange2Str(date), mergeDate,
+    date: date?.toRangeStr(), mergeDate,
     mergeHost: siteMerge === 'domain',
     query, cateIds,
     virtual: true,
@@ -79,7 +76,7 @@ const cvt2CateQuery = (
     { dateRange: date, mergeDate, query, cateIds, focusRange, timeRange }: RecordFilterOption,
     { prop, order }: RecordSort,
 ): Omit<tt4b.stat.CateQuery, 'remote'> => ({
-    date: cvtDateRange2Str(date), mergeDate, query, cateIds,
+    date: date?.toRangeStr(), mergeDate, query, cateIds,
     sortKey: prop !== 'host' ? prop : undefined,
     sortDirection: cvtOrderDir(order),
     focusRange, timeRange,

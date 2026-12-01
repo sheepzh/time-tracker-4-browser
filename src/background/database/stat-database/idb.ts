@@ -1,5 +1,6 @@
+import type { StatDay } from '@util/day'
 import { BaseIDBStorage, closedRangeKey, IndexResult, iterateCursor, type Key, req2Promise, type Table } from '../common/indexed-storage'
-import { cvtGroupId2Host, formatDateStr, increase, zeroRow } from './common'
+import { cvtGroupId2Host, increase, zeroRow } from './common'
 import { filterDate, filterHost, processCondition, type ProcessedCondition } from './condition'
 import type { StatCondition, StatDatabase } from './types'
 
@@ -40,10 +41,10 @@ export class IDBStatDatabase extends BaseIDBStorage<StoredRow> implements StatDa
     key: StatIndex = ['date', 'host']
     indexes: StatIndex[] = INDEXES
 
-    get(host: string, date: Date | string): Promise<tt4b.core.Row> {
+    get(host: string, date: StatDay): Promise<tt4b.core.Row> {
         return this.withStore(async store => {
             const index = super.assertIndex(store, ['date', 'host'])
-            const dateStr = formatDateStr(date)
+            const dateStr = date.toString()
             const req = index.get([dateStr, host])
             return await req2Promise<StoredRow>(req) ?? zeroRow(host, dateStr)
         }, 'readonly')
@@ -133,10 +134,10 @@ export class IDBStatDatabase extends BaseIDBStorage<StoredRow> implements StatDa
         }, 'readonly')
     }
 
-    accumulate(host: string, date: Date | string, item: tt4b.core.Result): Promise<tt4b.core.Result> {
+    accumulate(host: string, date: StatDay, item: tt4b.core.Result): Promise<tt4b.core.Result> {
         return this.withStore(async store => {
             const index = super.assertIndex(store, ['date', 'host'])
-            const dateStr = formatDateStr(date)
+            const dateStr = date.toString()
             const req = index.get([dateStr, host])
             const existing = await req2Promise<StoredRow>(req)
             const newVal = increase(item, existing)
@@ -146,9 +147,9 @@ export class IDBStatDatabase extends BaseIDBStorage<StoredRow> implements StatDa
         }, 'readwrite')
     }
 
-    batchAccumulate(data: Record<string, tt4b.core.Result>, date: Date | string): Promise<Record<string, tt4b.core.Row>> {
+    batchAccumulate(data: Record<string, tt4b.core.Result>, date: StatDay): Promise<Record<string, tt4b.core.Row>> {
         return this.withStore(async store => {
-            const dateStr = formatDateStr(date)
+            const dateStr = date.toString()
             const cursorReq = super.assertIndexCursor(store, 'date', IDBKeyRange.only(dateStr))
             const toUpdate: Record<string, tt4b.core.Row> = {}
 
@@ -243,10 +244,10 @@ export class IDBStatDatabase extends BaseIDBStorage<StoredRow> implements StatDa
         }, 'readwrite')
     }
 
-    accumulateGroup(groupId: number, date: Date | string, item: tt4b.core.Result): Promise<tt4b.core.Result> {
+    accumulateGroup(groupId: number, date: StatDay, item: tt4b.core.Result): Promise<tt4b.core.Result> {
         return this.withStore(async store => {
             const index = super.assertIndex(store, ['date', 'host'])
-            const dateStr = formatDateStr(date)
+            const dateStr = date.toString()
             const host = cvtGroupId2Host(groupId)
             const req = index.get([dateStr, host])
             const existing = await req2Promise<StoredRow>(req)
@@ -269,8 +270,7 @@ export class IDBStatDatabase extends BaseIDBStorage<StoredRow> implements StatDa
             const index = super.assertIndex(store, ['date', 'host'])
             for (const [groupId, date] of rows) {
                 const host = cvtGroupId2Host(groupId)
-                const dateStr = formatDateStr(date)
-                const req = index.getKey([dateStr, host])
+                const req = index.getKey([date, host])
                 const key = await req2Promise(req)
                 if (key) {
                     await req2Promise(store.delete(key))

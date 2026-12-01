@@ -3,15 +3,17 @@ import { getPieBorderColor, getSeriesPalette } from "@app/util/echarts"
 import { EchartsWrapper } from '@hooks'
 import { getPrimaryTextColor, getRegularTextColor } from '@pages/util/style'
 import { groupBy, sum } from "@util/array"
+import { type StatDay, type StatRange } from '@util/day'
+import { DURATION_CONFIG, type DurationUnit } from '@util/duration'
 import { getHost } from "@util/stat"
-import { MILL_PER_HOUR, MILL_PER_MINUTE, MILL_PER_SECOND } from "@util/time"
 import type { ComposeOption, LegendComponentOption, PieSeriesOption, TitleComponentOption } from "echarts"
 import type { GridOption, TooltipOption, TopLevelFormatterParams } from "echarts/types/dist/shared"
 import { computeAverageLen, generateTitleOption } from "../common"
 
 export type BizOption = {
     rows: tt4b.stat.Row[]
-    dateRange: [number, number]
+    dateRange: StatRange
+    today: StatDay
 }
 
 type EcOption = ComposeOption<
@@ -21,15 +23,9 @@ type EcOption = ComposeOption<
     | LegendComponentOption
 >
 
-type FocusUnit = 'm' | 'h' | 's'
-const UNIT_CHANGE: { [unit in FocusUnit]: number } = {
-    m: MILL_PER_MINUTE,
-    s: MILL_PER_SECOND,
-    h: MILL_PER_HOUR,
-}
-type FocusBound = [val: number, unit: FocusUnit]
+type FocusBound = [val: number, unit: DurationUnit]
 
-const focusBoundMill = ([val, unit]: FocusBound) => (val ?? 0) * (UNIT_CHANGE[unit] ?? 0)
+const focusBoundMill = ([val, unit]: FocusBound) => (val ?? 0) * (DURATION_CONFIG[unit].cvt2Mill ?? 0)
 
 const FOCUS_COUNT_CATEGORIES: Tuple<FocusBound | undefined, 2>[] = [
     [, [5, 's']],
@@ -55,16 +51,15 @@ const VISIT_COUNT_CATEGORIES: Tuple<number | undefined, 2>[] = [
 
 const PALETTE_COLOR = getSeriesPalette()
 
-const formatFocusLegend = (range: Tuple<FocusBound | undefined, 2>): string => {
-    const [start, end] = range || []
-    if (start && !end) {
-        return `>=${start[0]}${start[1]}`
-    } else if (!start && end) {
-        return `<${end[0]}${end[1]}`
-    } else if (start && end) {
-        return start[1] === end[1]
-            ? `${start[0]}-${end[0]}${start[1]}`
-            : `${start[0]}${start[1]}-${end[0]}${end[1]}`
+const formatFocusLegend = ([s, e]: Tuple<FocusBound | undefined, 2>): string => {
+    if (s && !e) {
+        return `>=${s[0]}${DURATION_CONFIG[s[1]].unit}`
+    } else if (!s && e) {
+        return `<${e[0]}${DURATION_CONFIG[e[1]].unit}`
+    } else if (s && e) {
+        return s[1] === e[1]
+            ? `${s[0]}-${e[0]}${DURATION_CONFIG[s[1]].unit}`
+            : `${s[0]}${DURATION_CONFIG[s[1]].unit}-${e[0]}${DURATION_CONFIG[e[1]].unit}`
     } else {
         return 'NaN'
     }
@@ -128,8 +123,8 @@ const baseLegendTitle = (): TitleComponentOption => ({
 })
 
 function generateOption(bizOption: BizOption): EcOption {
-    let { rows = [], dateRange } = bizOption || {}
-    const [averageLen, _, exclusiveDate] = computeAverageLen(dateRange)
+    let { rows, dateRange, today } = bizOption || {}
+    const [averageLen, _, exclusiveDate] = computeAverageLen(dateRange, today)
     if (exclusiveDate) {
         rows = rows.filter(r => r.date !== exclusiveDate)
     }

@@ -1,5 +1,5 @@
+import { MILL_PER_MINUTE } from "@util/day"
 import { anyChanged } from '@util/lang'
-import { MILL_PER_MINUTE } from "@util/time"
 import alarmManager from "./alarm-manager"
 import backupProcessor from "./service/backup/processor"
 import optionHolder from './service/components/option-holder'

@@ -24,6 +24,4 @@ export const getGroupStatPage = (param?: tt4b.stat.GroupPageQuery) => sendMsg2Ru
 
 export const batchDeleteStats = (targets: tt4b.stat.Row[]) => sendMsg2Runtime('stat.batchDelete', targets)
 
-export function countGroupStatsByIds(groupIds: number[], date: string | [string?, string?]) {
-    return sendMsg2Runtime('stat.countGroup', { groupIds, date })
-}
+export const countGroupStatsByIds = (param?: tt4b.stat.GroupQuery) => sendMsg2Runtime('stat.countGroup', param)

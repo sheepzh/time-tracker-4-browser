@@ -1,4 +1,4 @@
-import { formatTimeYMD, MILL_PER_SECOND } from '@util/time'
+import { MILL_PER_SECOND, StatDay } from '@util/day'
 import type { Page } from 'puppeteer'
 import { useLaunchContext } from '../common/base'
 import { assertOverlayHidden, assertOverlayVisible } from '../common/overlay'
@@ -32,7 +32,7 @@ async function findRuleId(page: Page): Promise<number> {
 }
 
 async function setTodayWaste(page: Page, ruleId: number, mill: number) {
-    const today = formatTimeYMD(new Date())
+    const today = StatDay.ofLabel(new Date())
     await page.evaluate(
         async (id, m, date) => {
             const key = '__timer__LIMIT'
@@ -45,7 +45,7 @@ async function setTodayWaste(page: Page, ruleId: number, mill: number) {
             row.r[date] = { ...prev, m }
             await chrome.storage.local.set({ [key]: items })
         },
-        ruleId, mill, today,
+        ruleId, mill, today.toString(),
     )
 }
 

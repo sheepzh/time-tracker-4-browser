@@ -1,8 +1,8 @@
 import alarmManager from '@bg/alarm-manager'
 import db from "@db/focus-record-database"
 import metaDatabase from '@db/meta-database'
+import { MILL_PER_SECOND } from '@util/day'
 import { calcPhaseDuration, isAlive } from '@util/focus'
-import { MILL_PER_SECOND } from '@util/time'
 
 async function stop(record: tt4b.focus.Session): Promise<void> {
     const now = Date.now()

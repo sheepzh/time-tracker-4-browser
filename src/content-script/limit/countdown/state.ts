@@ -1,5 +1,5 @@
+import { MILL_PER_SECOND } from '@util/day'
 import { calcRealLimit } from '@util/limit'
-import { MILL_PER_SECOND } from '@util/time'
 import type { SharedOption, VisitData } from '../types'
 import type { CountdownData, Dimension, RemainingData, RemainingItem } from './types'
 

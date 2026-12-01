@@ -7,6 +7,7 @@
 
 import { getUrl, getVersion } from "@api/chrome/runtime"
 import { locale } from "@i18n"
+import { truthy } from '@util/lang'
 import { BROWSER_MAJOR_VERSION, BROWSER_NAME, IS_ANDROID, IS_IOS, IS_LINUX, IS_MAC, IS_WINDOWS } from "./environment"
 
 export const FIREFOX_HOMEPAGE = 'https://addons.mozilla.org/firefox/addon/besttimetracker'
@@ -62,9 +63,11 @@ export const UNINSTALL_QUESTIONNAIRE: { [locale in tt4b.RequiredLocale]: string 
 export function getAppPageUrl(route?: string, query?: any): string {
     let url = getUrl('static/app.html')
     route && (url += '#' + route)
-    const queries = query ? Object.entries(query).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&') : ''
-    queries && (url += '?' + queries)
-    return url
+    const queries = Array<string>()
+    Object.entries(query ?? {})
+        .forEach(([k, v]) => v !== undefined && queries.push(`${k}=${encodeURIComponent(String(v))}`))
+    const queryStr = truthy(...queries).join('&')
+    return truthy(url, queryStr).join('?')
 }
 
 export const HOMEPAGE = "https://time-tracker-4-browser.app"

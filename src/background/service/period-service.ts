@@ -6,16 +6,13 @@
  */
 
 import db from "@db/period-database"
-import { after, compare, getDateString } from "@util/period"
+import DateIterator from '@util/date-iterator'
+import { StatDay, StatRange } from '@util/day'
 import { merge } from "./components/period-calculator"
 
-function dateStrBetween(startDate: tt4b.period.Key, endDate: tt4b.period.Key): string[] {
-    const result: string[] = []
-    while (compare(startDate, endDate) <= 0) {
-        result.push(getDateString(startDate))
-        startDate = after(startDate, 1)
-    }
-    return result
+function dateStrBetween([start, end]: tt4b.period.KeyRange): string[] {
+    const dayRange = StatRange.of(StatDay.ofPeriod(start), StatDay.ofPeriod(end))
+    return [...DateIterator.of(dayRange)]
 }
 
 export async function selectPeriods(param: tt4b.period.Query): Promise<tt4b.period.Row[]> {
@@ -26,13 +23,12 @@ export async function selectPeriods(param: tt4b.period.Query): Promise<tt4b.peri
         const results = await db.getAll()
         return merge(results, size)
     }
-    const [start, end] = range
-    const allDates = dateStrBetween(start, end)
+    const allDates = dateStrBetween(range)
     const results = await db.getBatch(allDates)
     return merge(results, size)
 }
 
 export async function batchDeletePeriods(start: tt4b.period.Key, end: tt4b.period.Key): Promise<void> {
-    const allDates = dateStrBetween(start, end)
+    const allDates = dateStrBetween([start, end])
     await db.batchDelete(allDates)
 }

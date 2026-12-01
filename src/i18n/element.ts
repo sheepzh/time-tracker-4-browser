@@ -1,4 +1,4 @@
-import { type Language } from "element-plus/es/locale"
+import type { Language } from "element-plus/es/locale"
 import { locale } from "."
 
 const LOCALES: Record<tt4b.Locale, () => Promise<{ default: Language }>> = {
@@ -18,6 +18,4 @@ const LOCALES: Record<tt4b.Locale, () => Promise<{ default: Language }>> = {
     it: () => import('element-plus/es/locale/lang/it'),
 }
 
-export async function initElementLocale(): Promise<Language> {
-    return (await LOCALES[locale]()).default
-}
+export const initElementLocale = () => LOCALES[locale]().then(mod => mod.default)

@@ -1,6 +1,6 @@
 import { getOption } from '@api/sw/option'
 import { processDarkMode } from '@pages/util/dark-mode'
-import { MILL_PER_MINUTE } from "@util/time"
+import { MILL_PER_MINUTE } from "@util/day"
 import { exitFullscreen } from "../common"
 import { createComponent } from "./component"
 

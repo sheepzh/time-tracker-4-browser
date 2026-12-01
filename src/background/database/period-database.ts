@@ -5,7 +5,7 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { getDateString, keyOf } from "@util/period"
+import { getDateString } from "@util/period"
 import BaseDatabase from "./common/base-database"
 import { REMAIN_WORD_PREFIX } from "./common/constant"
 
@@ -33,14 +33,12 @@ function db2PeriodInfos(data: { [dateKey: string]: DailyResult }): tt4b.period.R
     const result: tt4b.period.Result[] = []
     Object.entries(data).forEach((([dateKey, val]) => {
         const dateStr = dateKey.substring(KEY_PREFIX_LENGTH)
-        const date = new Date(
-            Number.parseInt(dateStr.substring(0, 4)),
-            Number.parseInt(dateStr.substring(4, 6)) - 1,
-            Number.parseInt(dateStr.substring(6, 8))
-        )
+        const year = Number.parseInt(dateStr.substring(0, 4))
+        const month = Number.parseInt(dateStr.substring(4, 6))
+        const date = Number.parseInt(dateStr.substring(6, 8))
         Object.entries(val).forEach(([order, milliseconds]) => result.push({
-            ...keyOf(date, Number.parseInt(order)),
-            milliseconds,
+            year, month, date, milliseconds,
+            order: Number.parseInt(order),
         }))
     }))
     return result

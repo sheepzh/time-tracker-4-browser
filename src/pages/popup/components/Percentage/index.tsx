@@ -1,20 +1,53 @@
-import { useRequest } from "@hooks"
+import { listAllGroups } from '@api/chrome/tabGroups'
+import { useDayOffset, useRequest } from "@hooks"
 import { useCateNameMap } from '@popup/context'
 import { HEADER_OPTION_SLOT, TOOLBAR_SLOT } from '@popup/slot'
+import { StatRange } from '@util/day'
 import { ElCard } from "element-plus"
-import { defineComponent, Teleport } from "vue"
+import { computed, defineComponent, Teleport } from "vue"
+import { queryRows } from '../stat/common'
 import { initStatContext } from '../stat/context'
 import StatToolbar from '../stat/StatToolbar'
 import Cate from "./Cate"
 import PercentageOption from './Option'
-import { doQuery } from "./query"
 import Site from "./Site"
+import type { PercentageResult } from './types'
+
+const findAllDates = (row: tt4b.stat.Row): string[] => {
+    const set = new Set<string>()
+    const { date, mergedDates } = row
+    date && set.add(date)
+    mergedDates?.forEach(d => set.add(d))
+    'mergedRows' in row && row.mergedRows?.flatMap(findAllDates).forEach(d => set.add(d))
+    return Array.from(set)
+}
+
+const findDateRange = (dates: Set<string>): StatRange | undefined => {
+    const sorted = [...dates].toSorted((a, b) => a.localeCompare(b))
+    return StatRange.parse(sorted[0], sorted.at(-1))
+}
 
 const Percentage = defineComponent(() => {
     const { query, option } = initStatContext()
     const cateNameMap = useCateNameMap()
-    const { data } = useRequest(() => doQuery(query, option, cateNameMap.value), {
-        deps: [cateNameMap, () => ({ ...query, ...option })],
+    const { today, weekStart } = useDayOffset()
+
+    const { data: rowData } = useRequest(
+        () => queryRows({ ...query, today: today.value, weekStart: weekStart.value }),
+        { deps: [today, weekStart, () => ({ ...query })] },
+    )
+    const { data: groups } = useRequest(listAllGroups)
+    const data = computed(() => {
+        const [rows = [], date] = rowData.value ?? []
+        const allDates = new Set<string>()
+        rows.flatMap(findAllDates).forEach(d => allDates.add(d))
+        return {
+            query: { ...query }, option: { ...option }, rows, date,
+            groups: groups.value ?? [],
+            cateNameMap: cateNameMap.value,
+            dataDate: findDateRange(allDates),
+            dateLength: allDates.size || date?.days() || 1,
+        } satisfies PercentageResult
     })
 
     return () => <>

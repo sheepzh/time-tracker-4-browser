@@ -1,6 +1,8 @@
 import { isValidGroup } from "@api/chrome/tabGroups"
 import db from "@db/stat-database"
+import type { StatMap } from '@util/day'
 import { resultOf } from "@util/stat"
+import { getToday } from './components/calendar'
 import optionHolder from "./components/option-holder"
 import siteHolder from './site-service/holder'
 
@@ -17,7 +19,7 @@ export async function addFocusTime(context: ItemIncContext, focusTime: number): 
     const virtualSites = await siteHolder.matchVirtual(url)
     virtualSites.forEach(({ host }) => resultSet[host] = resultOf(focusTime, 0))
 
-    const now = new Date()
+    const now = await getToday()
 
     await db.batchAccumulate(resultSet, now)
 
@@ -25,14 +27,14 @@ export async function addFocusTime(context: ItemIncContext, focusTime: number): 
     countTabGroup && isValidGroup(groupId) && db.accumulateGroup(groupId, now, resultOf(focusTime, 0))
 }
 
-export async function addRunTime(host: string, dateTime: Record<string, number>) {
-    for (const [date, run] of Object.entries(dateTime)) {
+export async function addRunTime(host: string, dateTime: StatMap<number>) {
+    for (const [date, run] of dateTime) {
         await db.accumulate(host, date, { focus: 0, time: 0, run })
     }
 }
 
-export async function addMediaTime(host: string, dateTime: Record<string, number>) {
-    for (const [date, media] of Object.entries(dateTime)) {
+export async function addMediaTime(host: string, dateTime: StatMap<number>) {
+    for (const [date, media] of dateTime) {
         await db.accumulate(host, date, { focus: 0, time: 0, media })
     }
 }
@@ -43,16 +45,17 @@ export async function increaseVisit(context: ItemIncContext) {
     const virtualSites = await siteHolder.matchVirtual(url)
     virtualSites.forEach(({ host }) => resultSet[host] = resultOf(0, 1))
 
-    const now = new Date()
+    const today = await getToday()
 
-    await db.batchAccumulate(resultSet, now)
+    await db.batchAccumulate(resultSet, today)
 
     const { countTabGroup } = await optionHolder.get()
-    countTabGroup && isValidGroup(groupId) && await db.accumulateGroup(groupId, now, resultOf(0, 1))
+    countTabGroup && isValidGroup(groupId) && await db.accumulateGroup(groupId, today, resultOf(0, 1))
 }
 
 export async function getTodayResult(host: string) {
     const option = await optionHolder.get()
     if (!option.printInConsole) return undefined
-    return await db.get(host, new Date())
+    const today = await getToday()
+    return await db.get(host, today)
 }

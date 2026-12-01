@@ -2,13 +2,10 @@ import { focusAction, getCurrentSession, listFocusPresets } from '@api/sw/focus'
 import { localReactive, localRef, useManualRequest, usePermissionCheck, useProvide, useProvider, useRequest } from '@hooks'
 import { FOCUS_METHOD_DEFAULTS } from '@pages/util/focus'
 import { t } from '@popup/locale'
+import { MILL_PER_SECOND } from '@util/day'
 import { calcPhaseDuration, isMethod, isPolicy } from '@util/focus'
-import { MILL_PER_SECOND } from '@util/time'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import {
-    createArrayGuard, createObjectGuard,
-    isOptionalBoolean, isOptionalInt, isString
-} from 'typescript-guard'
+import { createArrayGuard, createObjectGuard, isOptionalBoolean, isOptionalInt, isString } from 'typescript-guard'
 import { computed, onScopeDispose, ref, toRaw, type Ref, type ShallowRef } from 'vue'
 
 type FormData = Omit<tt4b.focus.Config, 'method'> & { presetId: number | undefined }

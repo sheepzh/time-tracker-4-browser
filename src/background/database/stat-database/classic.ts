@@ -1,9 +1,10 @@
+import type { StatDay } from '@util/day'
 import { escapeRegExp } from '@util/pattern'
 import { isNotZeroResult } from '@util/stat'
 import { createObjectGuard, isOptionalInt } from 'typescript-guard'
 import BaseDatabase from '../common/base-database'
 import { REMAIN_WORD_PREFIX } from '../common/constant'
-import { cvtGroupId2Host, formatDateStr, GROUP_PREFIX, increase, zeroResult } from './common'
+import { cvtGroupId2Host, GROUP_PREFIX, increase, zeroResult } from './common'
 import { filterDate, filterHost, processCondition, type ProcessedCondition } from './condition'
 import type { StatCondition, StatDatabase } from './types'
 
@@ -13,10 +14,10 @@ import type { StatCondition, StatDatabase } from './types'
  * @param host host
  * @param date date
  */
-const generateKey = (host: string, date: Date | string) => formatDateStr(date) + host
+const generateKey = (host: string, date: StatDay | string) => String(date) + host
 const generateHostReg = (host: string): RegExp => RegExp(`^\\d{8}${escapeRegExp(host)}$`)
 
-const generateGroupKey = (groupId: number, date: Date | string) => formatDateStr(date) + cvtGroupId2Host(groupId)
+const generateGroupKey = (groupId: number, date: StatDay | string) => String(date) + cvtGroupId2Host(groupId)
 const generateGroupReg = (groupId: number): RegExp => RegExp(`^\\d{8}${escapeRegExp(cvtGroupId2Host(groupId))}$`)
 
 const isPartialResult = createObjectGuard<Partial<Record<tt4b.core.Dimension, number>>>({
@@ -47,7 +48,7 @@ export class ClassicStatDatabase extends BaseDatabase implements StatDatabase {
      * @param host host
      * @since 0.1.3
      */
-    accumulate(host: string, date: Date | string, item: tt4b.core.Result): Promise<tt4b.core.Result> {
+    accumulate(host: string, date: StatDay, item: tt4b.core.Result): Promise<tt4b.core.Result> {
         const key = generateKey(host, date)
         return this.accumulateInner(key, item)
     }
@@ -56,7 +57,7 @@ export class ClassicStatDatabase extends BaseDatabase implements StatDatabase {
      * @param host host
      * @since 0.1.3
      */
-    accumulateGroup(groupId: number, date: Date | string, item: tt4b.core.Result): Promise<tt4b.core.Result> {
+    accumulateGroup(groupId: number, date: StatDay, item: tt4b.core.Result): Promise<tt4b.core.Result> {
         const key = generateGroupKey(groupId, date)
         return this.accumulateInner(key, item)
     }
@@ -75,12 +76,11 @@ export class ClassicStatDatabase extends BaseDatabase implements StatDatabase {
      * @param date date
      * @since 0.1.8
      */
-    async batchAccumulate(data: Record<string, tt4b.core.Result>, date: Date | string): Promise<Record<string, tt4b.core.Result>> {
+    async batchAccumulate(data: Record<string, tt4b.core.Result>, date: StatDay): Promise<Record<string, tt4b.core.Result>> {
         const hosts = Object.keys(data)
         if (!hosts.length) return {}
-        const dateStr = formatDateStr(date)
-        const keys: { [host: string]: string } = {}
-        hosts.forEach(host => keys[host] = generateKey(host, dateStr))
+        const dateStr = date.toString()
+        const keys = Object.fromEntries(hosts.map(host => [host, generateKey(host, dateStr)]))
 
         const items = await this.storage.get(Object.values(keys))
 
@@ -140,11 +140,11 @@ export class ClassicStatDatabase extends BaseDatabase implements StatDatabase {
      *
      * @since 0.0.5
      */
-    async get(host: string, date: Date | string): Promise<tt4b.core.Row> {
+    async get(host: string, date: StatDay): Promise<tt4b.core.Row> {
         const key = generateKey(host, date)
         const exist = await this.storage.getOne<tt4b.core.Result>(key)
         const result = exist ?? zeroResult()
-        return { host, date: formatDateStr(date), ...result }
+        return { host, date: date.toString(), ...result }
     }
 
     async batchSelect(keys: tt4b.core.RowKey[]): Promise<tt4b.core.Row[]> {
@@ -228,9 +228,7 @@ export class ClassicStatDatabase extends BaseDatabase implements StatDatabase {
 
     async deleteByGroup(groupId: number, range?: string | [string, string]): Promise<void> {
         const [start, end] = Array.isArray(range) ? range : [range, range]
-        const startStr = start && formatDateStr(start)
-        const endStr = end && formatDateStr(end)
-        const dateFilter = (date: string) => (startStr ? startStr <= date : true) && (endStr ? date <= endStr : true)
+        const dateFilter = (date: string) => (!start || start <= date) && (!end || date <= end)
         const items = await this.refresh()
 
         const keyReg = generateGroupReg(groupId)

@@ -12,8 +12,8 @@ import { useState, useSwitch, useXsState } from '@hooks'
 import { Flex } from '@pages/components'
 import { Forbidden } from '@pages/icons'
 import { period2Str } from '@pages/util/limit'
+import { MILL_PER_HOUR } from '@util/day'
 import { dateMinute2Idx, FULL_PERIOD, isInPeriod } from "@util/limit"
-import { MILL_PER_HOUR } from "@util/time"
 import { ElButton, ElTag, ElTimePicker, ElTooltip, useNamespace } from "element-plus"
 import { type StyleValue, computed, defineComponent } from "vue"
 

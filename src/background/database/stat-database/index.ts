@@ -5,6 +5,7 @@
  * https://opensource.org/licenses/MIT
  */
 
+import type { StatDay } from '@util/day'
 import { isNotZeroResult } from '@util/stat'
 import { createArrayGuard, createObjectGuard, isOptionalInt, isString } from 'typescript-guard'
 import { extractNamespace, isLegacyVersion } from '../common/migratable'
@@ -44,7 +45,7 @@ class StatDatabaseWrapper implements StateDatabaseComposite {
         return this.holder.current
     }
 
-    get(host: string, date: Date): Promise<tt4b.core.Row> {
+    get(host: string, date: StatDay): Promise<tt4b.core.Row> {
         return this.#current.get(host, date)
     }
 
@@ -56,15 +57,15 @@ class StatDatabaseWrapper implements StateDatabaseComposite {
         return this.#current.select(condition)
     }
 
-    accumulate(host: string, date: Date | string, item: tt4b.core.Result): Promise<tt4b.core.Result> {
+    accumulate(host: string, date: StatDay, item: tt4b.core.Result): Promise<tt4b.core.Result> {
         return this.#current.accumulate(host, date, item)
     }
 
-    batchAccumulate(data: Record<string, tt4b.core.Result>, date: Date | string): Promise<Record<string, tt4b.core.Result>> {
+    batchAccumulate(data: Record<string, tt4b.core.Result>, date: StatDay): Promise<Record<string, tt4b.core.Result>> {
         return this.#current.batchAccumulate(data, date)
     }
 
-    accumulateGroup(groupId: number, date: Date | string, item: tt4b.core.Result): Promise<tt4b.core.Result> {
+    accumulateGroup(groupId: number, date: StatDay, item: tt4b.core.Result): Promise<tt4b.core.Result> {
         return this.#current.accumulateGroup(groupId, date, item)
     }
 

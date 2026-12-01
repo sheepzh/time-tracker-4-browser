@@ -8,8 +8,8 @@ import { Flex } from '@pages/components'
 import { Trend } from "@pages/icons"
 import { processVerification } from '@pages/util/limit'
 import { getAppPageUrl } from '@util/constant/url'
+import { MILL_PER_SECOND } from '@util/day'
 import { meetTimeLimit } from '@util/limit'
-import { MILL_PER_SECOND } from '@util/time'
 import { ElButton } from "element-plus"
 import { computed, defineComponent, toRaw } from "vue"
 import { useApp, useRule } from '../../context'

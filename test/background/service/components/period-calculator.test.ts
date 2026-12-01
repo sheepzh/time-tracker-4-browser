@@ -1,19 +1,13 @@
 import { calculate, merge } from "@service/components/period-calculator"
-import { keyOf, MINUTE_PER_PERIOD } from '@util/period'
-import { addDays } from '@util/time'
+import { StatDay } from '@util/day'
+import { MINUTE_PER_PERIOD } from '@util/period'
+import { resultOf } from '../../helper'
 
 const PERIOD_PER_DATE = 24 * 60 / MINUTE_PER_PERIOD
 
-function resultOf(date: Date | number, orderNum: number, milliseconds: number): tt4b.period.Result {
-    return { ...keyOf(date, orderNum), milliseconds }
-}
-
-function timestampOf(base: Date, hour: number, minute: number, second: number, mill: number) {
-    const date = new Date(base)
-    date.setHours(hour)
-    date.setMinutes(minute)
-    date.setSeconds(second)
-    date.setMilliseconds(mill)
+function timestampOf(day: StatDay, hour: number, minute: number, second: number, mill: number) {
+    const date = new Date(day.y, day.m - 1, day.d)
+    date.setHours(hour, minute, second, mill)
     return date.getTime()
 }
 
@@ -21,7 +15,7 @@ function timestampOf(base: Date, hour: number, minute: number, second: number, m
  * Cross one minute or not
  */
 test('', () => {
-    const base = new Date()
+    const base = StatDay.ofLabel(new Date())
     // 13:22:56 876
     const ts1 = timestampOf(base, 13, 22, 56, 876)
     let result = calculate(ts1, 877)
@@ -44,11 +38,11 @@ test('', () => {
  * Cross one day
  */
 test('', () => {
-    const base = new Date()
+    const base = StatDay.ofLabel(new Date())
 
     // 00:00:02 876
     const ts1 = timestampOf(base, 0, 0, 2, 876)
-    const yesterday = addDays(ts1, -1)
+    const yesterday = base.prev()
 
     let result = calculate(ts1, 3000)
 
@@ -62,12 +56,12 @@ test('', () => {
 })
 
 test.skip('merge', () => {
-    const d20200506 = new Date(2020, 4, 6)
+    const d20200506 = StatDay.ofLabel(new Date(2020, 4, 6))
     const toMerge: tt4b.period.Result[] = [
         resultOf(d20200506, 19, 20),
         resultOf(d20200506, 18, 20),
         resultOf(d20200506, 20, 20),
-        resultOf(new Date(2020, 4, 20), 20, 20),
+        resultOf(StatDay.ofLabel(new Date(2020, 4, 20)), 20, 20),
     ]
 
     let result = merge(toMerge, 1)

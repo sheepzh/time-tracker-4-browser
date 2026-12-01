@@ -3,12 +3,13 @@ import {
     batchDeleteStats, countGroupStatsByIds, countSiteStats, deleteSiteStatByGroup, deleteSiteStatByHost,
 } from "@api/sw/stat"
 import { t } from '@app/locale'
-import { BIRTHDAY, cvt2LocaleDate, cvtDateRange2Str } from '@pages/util/time'
 import { DeleteFilled } from "@element-plus/icons-vue"
 import { useRemoteValue } from '@hooks'
+import { cvt2LocaleDate } from '@pages/util/time'
 import { isGroup, isNormalSite, isSite } from "@util/stat"
 import { ElButton, ElMessage, ElMessageBox } from "element-plus"
 import { computed, defineComponent } from "vue"
+import { detectScope } from '../common'
 import { useRecordComponent, useRecordFilter } from "../context"
 import type { DisplayComponent, RecordFilterOption } from "../types"
 
@@ -22,7 +23,7 @@ async function extractExample(hostExample: string | undefined, groupIdExample: n
     return 'NaN'
 }
 
-async function computeBatchDeleteMsg(selected: tt4b.stat.Row[], mergeDate: boolean, dateRange: [number?, number?]): Promise<string> {
+async function computeBatchDeleteMsg(selected: tt4b.stat.Row[], filter: RecordFilterOption): Promise<string> {
     const host: string[] = []
     const groupIds: number[] = []
     selected.forEach(row => {
@@ -30,21 +31,19 @@ async function computeBatchDeleteMsg(selected: tt4b.stat.Row[], mergeDate: boole
         isGroup(row) && groupIds.push(row.groupKey)
     })
     const example = await extractExample(host[0], groupIds[0])
-    let count = selected.length
-    if (mergeDate) {
-        // All the items
-        const date = cvtDateRange2Str(dateRange) ?? []
-        const siteCount = host.length ? await countSiteStats({ host, date }) : 0
-        const groupCount = groupIds.length ? await countGroupStatsByIds(groupIds, date) : 0
-        count = siteCount + groupCount
+    const scope = detectScope(filter)
+    if (scope === 'row') {
+        return t(msg => msg.record.batchDelete.confirmMsgAll, { count: selected.length, example })
     }
 
-    let [startDate, endDate] = dateRange
-    if (startDate === undefined && endDate === undefined) {
-        return t(msg => msg.record.batchDelete.confirmMsgAll, { count, example })
-    }
-    const date = cvt2LocaleDate(startDate ?? BIRTHDAY, endDate ?? new Date())
-    return t(msg => msg.record.batchDelete.confirmMsg, { count, example, date })
+    const date = scope === 'all' ? undefined : scope.toRangeStr()
+    const siteCount = host.length ? await countSiteStats({ host, date }) : 0
+    const groupCount = groupIds.length ? await countGroupStatsByIds({ groupIds, date }) : 0
+    const count = siteCount + groupCount
+
+    return scope === 'all'
+        ? t(msg => msg.record.batchDelete.confirmMsgAll, { count, example })
+        : t(msg => msg.record.batchDelete.confirmMsg, { count, example, date: cvt2LocaleDate(scope) })
 }
 
 async function handleBatchDelete(displayComp: DisplayComponent | undefined, filter: RecordFilterOption) {
@@ -52,9 +51,8 @@ async function handleBatchDelete(displayComp: DisplayComponent | undefined, filt
 
     const selected = displayComp?.getSelected?.()
     if (!selected?.length) return ElMessage.info("No item selected")
-    const { dateRange, mergeDate } = filter
     ElMessageBox({
-        message: await computeBatchDeleteMsg(selected, mergeDate, dateRange),
+        message: await computeBatchDeleteMsg(selected, filter),
         type: "warning",
         confirmButtonText: t(msg => msg.button.okay),
         showCancelButton: true,
@@ -65,7 +63,7 @@ async function handleBatchDelete(displayComp: DisplayComponent | undefined, filt
         closeOnClickModal: false
     }).then(async () => {
         // Delete
-        await deleteBatch(selected, mergeDate, dateRange)
+        await deleteBatch(selected, filter)
         ElMessage.success(t(msg => msg.operation.successMsg))
         displayComp?.refresh?.()
     }).catch(() => {
@@ -73,17 +71,16 @@ async function handleBatchDelete(displayComp: DisplayComponent | undefined, filt
     })
 }
 
-async function deleteBatch(selected: tt4b.stat.Row[], mergeDate: boolean, dateRange: [number?, number?]) {
-    if (mergeDate) {
-        // Delete according to the date range
-        const date = cvtDateRange2Str(dateRange)
-        for (const row of selected) {
-            isNormalSite(row) && await deleteSiteStatByHost(row.siteKey.host, date)
-            isGroup(row) && await deleteSiteStatByGroup(row.groupKey, date)
-        }
-    } else {
-        // If not merge date, batch delete
+async function deleteBatch(selected: tt4b.stat.Row[], filter: RecordFilterOption) {
+    const scope = detectScope(filter)
+    if (scope === "row") {
         await batchDeleteStats(selected)
+        return
+    }
+    const date = scope === 'all' ? undefined : scope.toRangeStr()
+    for (const row of selected) {
+        isNormalSite(row) && await deleteSiteStatByHost(row.siteKey.host, date)
+        isGroup(row) && await deleteSiteStatByGroup(row.groupKey, date)
     }
 }
 
