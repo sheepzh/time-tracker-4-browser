@@ -16,10 +16,12 @@ export type DashboardMessage = {
         title: string
     }
     indicator: {
-        installedDays: string
-        visitCount: string
-        browsingTime: string
-        mostUse: string
+        totalBrowsing: string
+        busiestDay: string
+        dailyAverage: string
+        siteVisited: string
+        pageVisits: string
+        mostActive: string
     }
     monthOnMonth: {
         title: string

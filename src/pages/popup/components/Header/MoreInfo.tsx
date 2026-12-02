@@ -2,8 +2,8 @@ import { createTab } from "@api/chrome/tab"
 import { Collection, MagicStick, MoreFilled } from '@element-plus/icons-vue'
 import { Flex } from '@pages/components'
 import { Bug, Discord, GitHub, Heart } from '@pages/icons'
+import { getColor, type ColorVariant } from '@pages/styles/variable'
 import { rateClicked } from '@pages/util/rate'
-import { getColor, type ColorVariant } from '@pages/util/style'
 import { t, type I18nKey } from '@popup/locale'
 import {
     CHANGE_LOG_PAGE, GITHUB_ISSUE_BUG, GITHUB_ISSUE_FEATURE, REVIEW_PAGE, SOURCE_CODE_PAGE,

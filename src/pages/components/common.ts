@@ -1,5 +1,7 @@
 import type { CSSProperties, HTMLAttributes } from "vue"
 
+type FontSize = 'extra-small' | 'small' | 'base' | 'medium' | 'large' | 'extra-large' | CSSProperties['fontSize']
+
 export type BaseProps = Pick<
     CSSProperties,
     | 'position'
@@ -7,10 +9,11 @@ export type BaseProps = Pick<
     | 'boxSizing' | 'cursor'
     | 'padding' | 'paddingTop' | 'paddingBlock' | 'paddingInline'
     | 'margin' | 'marginTop' | 'marginBottom' | 'marginBlock' | 'marginInline'
-    | 'fontSize' | 'fontWeight'
+    | 'fontWeight'
 >
     & Pick<HTMLAttributes, 'class' | 'id'>
     & {
+        fontSize?: FontSize
         inline?: boolean
         color?: 'text-primary' | 'text-secondary' | 'text-regular' | CSSProperties['color']
         bgColor?: CSSProperties['backgroundColor']
@@ -28,6 +31,16 @@ export const ALL_BASE_PROPS: (keyof BaseProps)[] = [
 ]
 
 export const cvtPxScale = (val: number | string | undefined): string | undefined => typeof val === 'number' ? `${val}px` : val
+
+const cvtFontSize = (v?: FontSize): CSSProperties['fontSize'] => {
+    if (v === 'extra-small' || v === 'small'
+        || v === 'base' || v === 'medium'
+        || v === 'large' || v === 'extra-large'
+    ) {
+        return `var(--el-font-size-${v})`
+    }
+    return cvtPxScale(v)
+}
 
 const cvtColor = (color: BaseProps['color']): CSSProperties['color'] => {
     if (color === 'text-primary') return 'var(--el-text-color-primary)'
@@ -61,7 +74,7 @@ export const wrapStyle = (props: BaseProps, others: CSSProperties): CSSPropertie
         paddingInline: cvtPxScale(props.paddingInline),
         color: cvtColor(props.color),
         backgroundColor: props.bgColor,
-        fontSize: cvtPxScale(props.fontSize),
+        fontSize: cvtFontSize(props.fontSize),
         fontWeight: props.fontWeight,
     })
     mergeStyle(style, others)

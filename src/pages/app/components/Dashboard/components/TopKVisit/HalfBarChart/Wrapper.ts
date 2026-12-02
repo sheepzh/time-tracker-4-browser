@@ -1,6 +1,6 @@
 import { getSeriesPalette } from '@app/util/echarts'
 import { EchartsWrapper } from "@hooks"
-import { getPrimaryTextColor } from '@pages/util/style'
+import { getPrimaryTextColor } from '@pages/styles/variable'
 import type { ComposeOption, GridComponentOption, PieSeriesOption, TooltipComponentOption } from "echarts"
 import { tooltipOption } from '../chart'
 import type { BizOption } from '../context'

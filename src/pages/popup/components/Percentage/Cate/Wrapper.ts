@@ -1,5 +1,5 @@
 import { EchartsWrapper } from '@hooks'
-import { CONFINE_TOOLTIP_OPTION, getInfoColor, getPrimaryTextColor } from "@pages/util/style"
+import { CONFINE_TOOLTIP_OPTION, getInfoColor, getPrimaryTextColor } from "@pages/styles/variable"
 import { CATE_NOT_SET_ID } from "@util/site"
 import { isCate } from "@util/stat"
 import type {

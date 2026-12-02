@@ -1,7 +1,7 @@
 import { CircleClose, Clock } from "@element-plus/icons-vue"
 import { useDebounceFn, useState, useXsState } from '@hooks'
 import { durFmt } from '@i18n'
-import { getStyle } from '@pages/util/style'
+import { getStyle } from '@pages/styles/variable'
 import { range } from "@util/array"
 import { stopPropagationAfter } from '@util/document'
 import {
