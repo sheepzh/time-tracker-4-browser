@@ -93,7 +93,7 @@ const TotalPart: FunctionalComponent<Intl.DurationFormatPart> = ({ unit, type, v
             {value}
         </Box>
     )
-    const color = indicatorColor(unit === 'hour' ? 1 : 2)
+    const color = `var(${indicatorColor(unit === 'hour' ? 1 : 2)})`
     return <span style={{ color }}>{value}</span>
 }
 
