@@ -7,9 +7,8 @@
 
 import { listPeriods } from "@api/sw/period"
 import { listSiteStats } from "@api/sw/stat"
-import { dateFmt, t } from "@app/locale"
+import { dateFmt, durFmt, t, tNum } from "@app/locale"
 import { useDayOffset, useRequest, useWindowSize } from "@hooks"
-import { durFmt, tNum } from '@i18n'
 import type { DashboardMessage } from '@i18n/message/app/dashboard'
 import { Box, Flex } from '@pages/components'
 import { indicatorColor } from '@pages/styles/variable'
