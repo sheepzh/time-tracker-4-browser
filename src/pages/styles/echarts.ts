@@ -16,7 +16,7 @@ export const injectEchartsCss = () => {
             --echarts-step-color-2: var(--echarts-series-color-2);
 
             --echarts-compare-color-1: var(--echarts-series-color-2);
-            --echarts-compare-color-2: #var(--echarts-series-color-1);
+            --echarts-compare-color-2: var(--echarts-series-color-1);
 
             --echarts-increase-color: #059669;
             --echarts-decrease-color: #dc2626;
