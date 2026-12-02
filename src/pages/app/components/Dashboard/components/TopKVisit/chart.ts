@@ -1,5 +1,5 @@
 import { tooltipDot } from '@app/util/echarts'
-import { CONFINE_TOOLTIP_OPTION } from '@pages/util/style'
+import { CONFINE_TOOLTIP_OPTION } from '@pages/styles/variable'
 import { generateSiteLabel } from '@util/site'
 import type { BarSeriesOption, ComposeOption, PieSeriesOption, TooltipComponentOption } from 'echarts'
 import { isBizOption } from './context'

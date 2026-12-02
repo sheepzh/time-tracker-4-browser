@@ -99,3 +99,5 @@ export const CONFINE_TOOLTIP_OPTION: Pick<TooltipComponentOption, 'confine' | 'e
     confine: true,
     extraCssText: 'max-width: 100%; white-space: normal; overflow-wrap: anywhere; box-sizing: border-box;',
 }
+
+export const indicatorColor = (idx: 1 | 2) => `--el-indicator-value-${idx}`

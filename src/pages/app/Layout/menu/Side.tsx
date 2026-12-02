@@ -11,7 +11,7 @@ import { Expand, Fold } from '@element-plus/icons-vue'
 import { css } from '@emotion/css'
 import { localRef, useShadow } from '@hooks'
 import { Flex } from '@pages/components'
-import { colorVariant } from '@pages/util/style'
+import { colorVariant } from '@pages/styles/variable'
 import { ElCollapseTransition, ElIcon, ElMenu, ElMenuItem, ElMenuItemGroup, ElScrollbar, ElText, ElTooltip, useNamespace } from "element-plus"
 import { isBoolean } from 'typescript-guard'
 import { defineComponent, h, nextTick, onMounted, type Ref, ref, type StyleValue } from "vue"
