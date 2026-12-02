@@ -1,7 +1,7 @@
 import { css } from '@emotion/css'
 import { useXsState } from '@hooks'
 import { Flex } from '@pages/components'
-import { colorUsage, colorVariant } from '@pages/util/style'
+import { colorUsage, colorVariant } from '@pages/styles/variable'
 import { computed, defineComponent, type StyleValue, useSlots } from "vue"
 
 type Props = { name: string, href: string }

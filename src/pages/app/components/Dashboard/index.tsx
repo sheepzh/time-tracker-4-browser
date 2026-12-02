@@ -8,20 +8,21 @@
 import RemoteFloat from '@app/Layout/RemoteFloat'
 import { isTranslatingLocale, locale, t } from "@app/locale"
 import { HELP_ROUTE } from '@app/router/constants'
-import { MediaSize, useMediaSize, useRequest, useXsState } from "@hooks"
+import { MediaSize, useMediaSize, useRequest } from "@hooks"
 import { Flex } from '@pages/components'
 import { rateClicked, recommendRate } from '@pages/util/rate'
 import { REVIEW_PAGE } from "@util/constant/url"
-import { ElRow, ElScrollbar } from "element-plus"
-import { computed, defineComponent, type FunctionalComponent } from "vue"
+import { ElScrollbar } from "element-plus"
+import { defineComponent, type FunctionalComponent } from "vue"
 import { useRouter } from "vue-router"
 import ContentContainer from '../common/ContentContainer'
 import Calendar from "./components/Calendar"
+import Header from './components/Header'
 import Indicator from "./components/Indicator"
 import MonthOnMonth from "./components/MonthOnMonth"
 import Timeline from './components/Timeline'
 import TopKVisit from "./components/TopKVisit"
-import DashboardCard, { type DashboardCardProps } from './DashboardCard'
+import DashboardCard from './DashboardCard'
 
 const ROW_GUTTER = 15
 
@@ -49,49 +50,38 @@ const _default = defineComponent<{}>(() => {
         refresh()
     }
 
-    const mediaSize = useMediaSize()
-    const isXs = useXsState()
-
-    const indicatorCardProps = computed<DashboardCardProps>(() => isXs.value ? {
-        span: 24,
-        height: 'fit-content',
-        bodyHeight: 'fit-content',
-    } : { span: 8 })
+    const ms = useMediaSize()
 
     return () => (
         <ElScrollbar>
             <ContentContainer class="dashboard-container">
-                <ElRow gutter={ROW_GUTTER}>
-                    {mediaSize.value <= MediaSize.md
-                        ? <>
-                            <DashboardCard {...indicatorCardProps.value}>
-                                <Indicator />
-                            </DashboardCard>
-                            <DashboardCard span={isXs.value ? 24 : 16}>
-                                <TopKVisit />
-                            </DashboardCard>
-                            <DashboardCard span={24}>
-                                <MonthOnMonth />
-                            </DashboardCard>
-                        </>
-                        : <>
-                            <DashboardCard span={4}>
-                                <Indicator />
-                            </DashboardCard>
-                            <DashboardCard span={12}>
-                                <MonthOnMonth />
-                            </DashboardCard>
-                            <DashboardCard span={8}>
-                                <TopKVisit />
-                            </DashboardCard>
-                        </>}
-                    {mediaSize.value >= MediaSize.lg && <>
-                        <DashboardCard span={24} height={290}>
-                            <Calendar />
-                        </DashboardCard>
-                        <Timeline height={260} />
-                    </>}
-                </ElRow>
+                <Header onShare={() => {/* todo */ }} />
+                <Flex wrap gap={ROW_GUTTER} shrink={0} style={{ containerType: 'inline-size' }}>
+                    <DashboardCard
+                        order={1}
+                        flex={ms.value === MediaSize.xs ? '1 1 100%' : '4 1 300px'}
+                    >
+                        <Indicator />
+                    </DashboardCard>
+                    <DashboardCard
+                        order={ms.value <= MediaSize.md ? 3 : 2}
+                        flex={ms.value <= MediaSize.md ? '1 1 100%' : '14 1 520px'}
+                    >
+                        <MonthOnMonth />
+                    </DashboardCard>
+                    <DashboardCard
+                        order={ms.value <= MediaSize.md ? 2 : 3}
+                        flex={ms.value === MediaSize.xs ? '1 1 100%' : '6 1 300px'}
+                    >
+                        <TopKVisit />
+                    </DashboardCard>
+                </Flex>
+                <Flex wrap gap={ROW_GUTTER} shrink={0}>
+                    <DashboardCard flex='1 1 100%' height={290}>
+                        <Calendar />
+                    </DashboardCard>
+                    <Timeline height={260} />
+                </Flex>
                 <Flex v-show={showHelp || showRate.value}>
                     {showRate.value ? (
                         <Link>

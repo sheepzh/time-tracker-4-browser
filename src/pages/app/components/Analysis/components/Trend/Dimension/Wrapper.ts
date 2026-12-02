@@ -10,7 +10,7 @@ import { formatValue } from '@app/components/Analysis/util'
 import type { ValueFormatter } from '@app/components/common/kanban/types'
 import { getLineSeriesPalette, tooltipDot, tooltipFlexLine } from '@app/util/echarts'
 import { EchartsWrapper } from '@hooks'
-import { getRegularTextColor } from '@pages/util/style'
+import { getRegularTextColor } from '@pages/styles/variable'
 import { cvt2LocaleDate } from '@pages/util/time'
 import type { BarSeriesOption, ComposeOption, GridComponentOption, LineSeriesOption, TitleComponentOption, TooltipComponentOption } from 'echarts'
 import type { CallbackDataParams } from "echarts/types/dist/shared"

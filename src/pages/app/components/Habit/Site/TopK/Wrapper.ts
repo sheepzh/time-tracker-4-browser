@@ -8,7 +8,7 @@
 import { t } from '@app/locale'
 import { getStepColors } from "@app/util/echarts"
 import { EchartsWrapper } from '@hooks'
-import { CONFINE_TOOLTIP_OPTION } from '@pages/util/style'
+import { CONFINE_TOOLTIP_OPTION } from '@pages/styles/variable'
 import { fmtDur } from '@pages/util/time'
 import { generateSiteLabel } from "@util/site"
 import { identifyTargetKey, isSite } from "@util/stat"

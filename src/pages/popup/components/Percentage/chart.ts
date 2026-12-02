@@ -1,7 +1,7 @@
 import { getIconUrl, getRuntimeName } from "@api/chrome/runtime"
 import { createTab } from "@api/chrome/tab"
+import { getCssVariable, getInfoColor, getPrimaryTextColor, getSecondaryTextColor } from "@pages/styles/variable"
 import { generateQrCanvas } from "@pages/util/qrcode"
-import { getCssVariable, getInfoColor, getPrimaryTextColor, getSecondaryTextColor } from "@pages/util/style"
 import { fmtDur } from '@pages/util/time'
 import { calJumpUrl } from "@popup/components/stat/common"
 import { dateFmt, ptFmt, t } from '@popup/locale'

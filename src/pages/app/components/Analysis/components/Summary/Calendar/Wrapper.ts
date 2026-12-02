@@ -7,7 +7,7 @@
 import { dateFmt, t } from '@app/locale'
 import { isCalendarValue, parseValueOfFormatter, type CalendarValue } from "@app/util/echarts"
 import { EchartsWrapper } from '@hooks'
-import { getCssVariable, getRegularTextColor, getSecondaryTextColor } from '@pages/util/style'
+import { getCssVariable, getRegularTextColor, getSecondaryTextColor } from '@pages/styles/variable'
 import { cvt2LocaleDate, fmtDur, getWeekDays } from '@pages/util/time'
 import { groupBy, toMap } from "@util/array"
 import DateIterator from '@util/date-iterator'

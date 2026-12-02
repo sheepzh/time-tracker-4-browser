@@ -1,4 +1,4 @@
-import { getCssVariable } from "@pages/util/style"
+import { getCssVariable } from "@pages/styles/variable"
 import { range } from "@util/array"
 import { isRecord } from '@util/guard'
 import { truthy } from '@util/lang'

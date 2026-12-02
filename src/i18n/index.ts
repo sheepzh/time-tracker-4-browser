@@ -215,7 +215,7 @@ export const ptFmt = (fraction: number, options?: PtFmtOptions) => new Intl.Numb
     signDisplay: options?.displaySign ? 'always' : 'auto',
 })
 
-export const durFmt = () => new Intl.DurationFormat(jsLocale(), { style: "narrow" })
+export const durFmt = (opt?: Intl.DurationFormatOptions) => new Intl.DurationFormat(jsLocale(), opt ?? { style: "narrow" })
 
 export const unitFmt = (unit: "minute" | "second" | "hour" | "millisecond", fraction?: number) =>
     new Intl.NumberFormat(

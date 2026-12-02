@@ -9,7 +9,7 @@ import { Search } from "@element-plus/icons-vue"
 import { useHotKey, useKeyPressed, useState } from "@hooks"
 import { Flex, cvtPxScale } from '@pages/components'
 import { Enter } from '@pages/icons'
-import { colorUsage, colorVariant, textColor } from '@pages/util/style'
+import { colorUsage, colorVariant, textColor } from '@pages/styles/variable'
 import { IS_MAC, IS_MOBILE } from '@util/constant/environment'
 import { ElIcon, ElInput, type InputInstance } from "element-plus"
 import { defineComponent, nextTick, ref, type FunctionalComponent, type StyleValue } from "vue"
