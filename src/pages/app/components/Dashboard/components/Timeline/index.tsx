@@ -8,10 +8,10 @@ const Timeline = defineComponent<{ height: number }>(({ height }) => {
     initTimelineContext()
 
     return () => <>
-        <DashboardCard span={20} height={height}>
+        <DashboardCard flex='3 1 420px' height={height}>
             <TimelineChart />
         </DashboardCard>
-        <DashboardCard span={4} height={height}>
+        <DashboardCard flex='1 1 420px' height={height}>
             <Summary />
         </DashboardCard>
     </>

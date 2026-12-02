@@ -1,5 +1,5 @@
 import { EchartsWrapper } from '@hooks'
-import { CONFINE_TOOLTIP_OPTION, getInfoColor, getPrimaryTextColor } from "@pages/util/style"
+import { CONFINE_TOOLTIP_OPTION, getInfoColor, getPrimaryTextColor } from "@pages/styles/variable"
 import type {
     ComposeOption, LegendComponentOption, PieSeriesOption, TitleComponentOption, ToolboxComponentOption,
     TooltipComponentOption,

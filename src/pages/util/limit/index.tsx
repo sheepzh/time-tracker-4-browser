@@ -6,7 +6,7 @@ import limitMessages, { type LimitMessage } from "@i18n/message/app/limit"
 import buttonMessages from "@i18n/message/common/button"
 import calendarMessages from "@i18n/message/common/calendar"
 import sharedMessages from "@i18n/message/common/shared"
-import { getCssVariable } from "@pages/util/style"
+import { getCssVariable } from "@pages/styles/variable"
 import { type StatDay } from '@util/day'
 import { dateMinute2Idx, FULL_PERIOD, hasLimited, isEffective, isInPeriod } from "@util/limit"
 import { ElMessage, ElMessageBox, type InputType, useId, useNamespace } from "element-plus"

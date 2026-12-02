@@ -2,7 +2,7 @@ import { createTab } from "@api/chrome/tab"
 import { Mouse, Timer } from "@element-plus/icons-vue"
 import { useTabGroups } from "@hooks"
 import { Flex, TooltipWrapper } from '@pages/components'
-import { cvtGroupColor } from '@pages/util/style'
+import { cvtGroupColor } from '@pages/styles/variable'
 import { fmtDur } from '@pages/util/time'
 import { calJumpUrl } from "@popup/components/stat/common"
 import { useCateNameMap } from "@popup/context"

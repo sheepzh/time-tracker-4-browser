@@ -8,6 +8,7 @@ import { useRequest } from './useRequest'
 const NAMESPACE = "day_offset_provider"
 
 type Context = {
+    dayStart: Ref<number>
     weekStart: Ref<tt4b.WeekStart>
     today: Ref<StatDay>
     refresh: NoArgCallback
@@ -19,21 +20,23 @@ export const initDayOffset = () => {
     })
     const today = ref(StatDay.today(0))
     let timer: ReturnType<typeof setTimeout> | undefined
-    const { refresh: refreshDs } = useRequest(() => getOption().then(o => o.dayStart), {
+    const { data: dayStart, refresh: refreshDs } = useRequest(() => getOption().then(o => o.dayStart), {
         onSuccess: dayStart => {
             const curr = StatDay.today(dayStart)
             today.value = curr
             const delay = curr.next().startTime(dayStart) - Date.now() + 1
             timer && clearTimeout(timer)
             timer = setTimeout(refreshDs, Math.max(1, delay))
-        }
+        },
+        defaultValue: 0,
     })
     const refresh = () => {
         refreshWs()
         refreshDs()
     }
-    useProvide<Context>(NAMESPACE, { weekStart, today, refresh })
+    useProvide<Context>(NAMESPACE, { dayStart, weekStart, today, refresh })
     return today
 }
 
-export const useDayOffset = () => useProvider<Context, "weekStart" | "today" | "refresh">(NAMESPACE, "weekStart", "today", "refresh")
+export const useDayOffset = () => useProvider<Context, 'dayStart' | 'weekStart' | 'today' | 'refresh'>(NAMESPACE,
+    'dayStart', 'weekStart', 'today', 'refresh')
