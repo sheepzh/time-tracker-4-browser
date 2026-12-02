@@ -23,7 +23,7 @@ export function tWith(key: I18nKey, specLocale: tt4b.Locale, param?: TParam) {
 export const tN = (key: I18nKey, param?: TnParam) => _tN<AppMessage>(messages, { key, param })
 
 export {
-    ALL_LOCALES, dateFmt, dateTimeFmt, initLocale, isTranslatingLocale, localeSameAsBrowser, ptFmt,
+    ALL_LOCALES, dateFmt, dateTimeFmt, durFmt, initLocale, isTranslatingLocale, localeSameAsBrowser, ptFmt,
     tDateRangeSeparator, tNum, tWeekDays, tYMD, unitFmt
 } from "@i18n"
 
