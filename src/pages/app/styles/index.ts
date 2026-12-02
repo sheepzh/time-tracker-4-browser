@@ -14,6 +14,12 @@ export const injectAppCss = () => {
             --el-menu-bg-color: #1d222d;
             --el-menu-text-color: #c1c6c8;
             --el-menu-hover-bg-color: #262f3e;
+            --el-indicator-value-1: var(--echarts-series-color-2);
+            --el-indicator-value-2: #a93cbc;
+        }
+
+        html[data-theme='dark'] {
+            --el-indicator-value-2: #b36bff;
         }
 
         body {
