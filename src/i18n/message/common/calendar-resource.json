@@ -48,6 +48,7 @@
             "thisMonth": "This month",
             "lastWeek": "Last week",
             "lastDays": "Last {n} days",
+            "priorDays": "Prior {n} days",
             "tillYesterday": "Through yesterday",
             "tillDaysAgo": "Through {n} days ago",
             "allTime": "All time"
