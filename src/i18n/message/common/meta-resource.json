@@ -20,8 +20,8 @@
         "description": "Free screen time tracker & website blocker with focus timer — open-source, no account, all data stays local."
     },
     "pt_PT": {
-        "name": "Rastreador de Tempo",
-        "marketName": "Rastreador de Tempo - Construtor de Hábitos na Web & Bloqueador de Sites",
+        "name": "Tempo em sites",
+        "marketName": "Tempo em sites - Construtor de Hábitos na Web & Bloqueador de Sites",
         "description": "Rastreador de tempo de tela e bloqueador de sites grátis com temporizador de foco — código aberto, sem conta, dados locais."
     },
     "uk": {
@@ -30,18 +30,18 @@
         "description": "Безкоштовний трекер екранного часу та блокувальник сайтів з таймером фокусу — відкритий код, без акаунта, дані локально."
     },
     "es": {
-        "name": "Rastreador de tiempo web",
-        "marketName": "Rastreador de tiempo web - Creador de hábitos & Bloqueador de sitios",
+        "name": "Tiempo en sitios web",
+        "marketName": "Tiempo en sitios web - Creador de hábitos & Bloqueador de sitios",
         "description": "Rastreador de pantalla y bloqueador de sitios gratis con timer de concentración — código abierto, sin cuenta, datos locales."
     },
     "de": {
-        "name": "Zeiterfassung",
-        "marketName": "Zeiterfassung - Web-Gewohnheitstrainer & Website-Blocker",
+        "name": "Zeit auf Websites",
+        "marketName": "Zeit auf Websites - Web-Gewohnheitstrainer & Website-Blocker",
         "description": "Kostenloser Bildschirmzeit-Tracker & Website-Blocker mit Fokus-Timer — Open Source, kein Konto, alle Daten bleiben lokal."
     },
     "fr": {
-        "name": "Suivi du temps Web",
-        "marketName": "Suivi du temps Web - Créateur d'habitudes & Bloqueur de sites",
+        "name": "Temps passé sur un site",
+        "marketName": "Temps passé sur un site - Créateur d'habitudes & Bloqueur de sites",
         "description": "Traqueur de temps d'écran & bloqueur de sites gratuit avec minuteur de concentration — open source, sans compte, données locales."
     },
     "ru": {
