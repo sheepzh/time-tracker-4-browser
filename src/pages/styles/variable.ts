@@ -101,3 +101,5 @@ export const CONFINE_TOOLTIP_OPTION: Pick<TooltipComponentOption, 'confine' | 'e
 }
 
 export const indicatorColor = (idx: 1 | 2) => `--el-indicator-value-${idx}`
+
+export const trendColor = (rising: boolean) => `--echarts-${rising ? 'increase' : 'decrease'}-color`
