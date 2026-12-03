@@ -26,6 +26,9 @@ export type DashboardMessage = {
     monthOnMonth: {
         title: string
     }
+    browsing: {
+        title: string
+    }
     timeline: {
         title: string
         busyScore: string

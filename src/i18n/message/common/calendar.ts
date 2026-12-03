@@ -20,6 +20,7 @@ export type CalendarMessage = {
         thisMonth: string
         lastWeek: string
         lastDays: string
+        priorDays: string
         tillYesterday: string
         tillDaysAgo: string
         allTime: string

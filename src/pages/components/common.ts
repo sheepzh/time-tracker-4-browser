@@ -9,7 +9,7 @@ export type BaseProps = Pick<
     | 'boxSizing' | 'cursor'
     | 'padding' | 'paddingTop' | 'paddingBlock' | 'paddingInline'
     | 'margin' | 'marginTop' | 'marginBottom' | 'marginBlock' | 'marginInline'
-    | 'fontWeight'
+    | 'fontWeight' | 'textTransform'
 >
     & Pick<HTMLAttributes, 'class' | 'id'>
     & {
@@ -27,7 +27,7 @@ export const ALL_BASE_PROPS: (keyof BaseProps)[] = [
     'padding', 'paddingTop', 'paddingBlock', 'paddingInline',
     'position', 'boxSizing', 'cursor',
     'color', 'fontSize', 'fontWeight', 'bgColor',
-    'inline', 'onClick', 'style',
+    'inline', 'onClick', 'style', 'textTransform',
 ]
 
 export const cvtPxScale = (val: number | string | undefined): string | undefined => typeof val === 'number' ? `${val}px` : val
@@ -76,6 +76,7 @@ export const wrapStyle = (props: BaseProps, others: CSSProperties): CSSPropertie
         backgroundColor: props.bgColor,
         fontSize: cvtFontSize(props.fontSize),
         fontWeight: props.fontWeight,
+        textTransform: props.textTransform,
     })
     mergeStyle(style, others)
     mergeStyle(style, props.style ?? {})

@@ -16,10 +16,10 @@ import { ElScrollbar } from "element-plus"
 import { defineComponent, type FunctionalComponent } from "vue"
 import { useRouter } from "vue-router"
 import ContentContainer from '../common/ContentContainer'
+import BrowsingTrend from './components/BrowsingTrend'
 import Calendar from "./components/Calendar"
 import Header from './components/Header'
 import Indicator from "./components/Indicator"
-import MonthOnMonth from "./components/MonthOnMonth"
 import Timeline from './components/Timeline'
 import TopKVisit from "./components/TopKVisit"
 import DashboardCard from './DashboardCard'
@@ -67,7 +67,7 @@ const _default = defineComponent<{}>(() => {
                         order={ms.value <= MediaSize.md ? 3 : 2}
                         flex={ms.value <= MediaSize.md ? '1 1 100%' : '14 1 520px'}
                     >
-                        <MonthOnMonth />
+                        <BrowsingTrend />
                     </DashboardCard>
                     <DashboardCard
                         order={ms.value <= MediaSize.md ? 2 : 3}

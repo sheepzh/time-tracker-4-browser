@@ -58,6 +58,9 @@
         "monthOnMonth": {
             "title": "Browsing time month-on-month trend"
         },
+        "browsing": {
+            "title": "Browsing time"
+        },
         "timeline": {
             "title": "Timeline of the recent {n} days",
             "busyScore": "Busyness",
