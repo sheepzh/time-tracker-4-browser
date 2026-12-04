@@ -16,12 +16,12 @@ import { Flex } from '@pages/components'
 import { groupBy, sum } from "@util/array"
 import { getAppPageUrl } from "@util/constant/url"
 import { MILL_PER_HOUR, StatDay } from '@util/day'
-import { defineComponent } from "vue"
+import { computed, defineComponent } from "vue"
 import Wrapper, { type BizOption } from "./Wrapper"
 
-const titleText = (option: Result | undefined) => {
-    const { value, yearAgo } = option || {}
-    const start = yearAgo?.toString()
+const titleText = (option: BizOption | undefined, yearAgo: StatDay) => {
+    const { value } = option || {}
+    const start = yearAgo.toString()
     const totalMills = Object.entries(value ?? {})
         .reduce((sum, [date, v]) => !start || date.localeCompare(start) >= 0 ? sum + v : sum, 0)
     const totalHours = Math.floor(totalMills / MILL_PER_HOUR)
@@ -31,8 +31,6 @@ const titleText = (option: Result | undefined) => {
         { hour: totalHours }
     )
 }
-
-type Result = BizOption & { yearAgo: StatDay }
 
 /**
  * Click to jump to the record page
@@ -49,23 +47,22 @@ function handleClick(value: unknown): void {
 const _default = defineComponent<{}>(() => {
     const remote = useRemoteValue()
     const { today, weekStart } = useDayOffset()
+    const yearAgo = computed(() => today.value.addDays(-365))
     const { elRef, data } = useEcharts(Wrapper, async () => {
-        const yearAgo = today.value.addDays(-365)
-        const dateRange = yearAgo.weekStart(weekStart.value).rangeTo(today.value)
+        const dateRange = yearAgo.value.weekStart(weekStart.value).rangeTo(today.value)
         const items = await listSiteStats({ date: dateRange.toRangeStr(), sortKey: 'date', remote: remote.value })
         const value = groupBy(items, i => i.date, list => sum(list.map(i => i.focus)))
-        return { value, dateRange, yearAgo, weekStart: weekStart.value } satisfies Result
+        return { value, dateRange, weekStart: weekStart.value }
     }, {
         afterInit(ew) {
             const supportClick = !window.matchMedia("(any-pointer:coarse)").matches
             supportClick && ew.instance?.on("click", params => handleClick(params.value))
         },
-        deps: [remote, today, weekStart],
     })
 
     return () => (
         <Flex height="100%" gap={4} column>
-            <ChartTitle text={titleText(data.value)} remote={remote.value} />
+            <ChartTitle text={titleText(data.value, yearAgo.value)} remote={remote.value} />
             <div ref={elRef} style={{ flex: 1 }} />
         </Flex>
     )

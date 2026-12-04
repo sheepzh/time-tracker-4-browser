@@ -34,7 +34,7 @@ const _default = defineComponent((_props, ctx) => {
     const [url, setUrl, clearUrl] = useState<string>()
     const debouncedUrl = useDebounce(url)
     const [visible, open, close] = useSwitch()
-    const { data: result } = useRequest(() => fetchResult(debouncedUrl.value), { deps: debouncedUrl })
+    const { data: result } = useRequest(() => fetchResult(debouncedUrl.value))
     const isXs = useXsState()
 
     ctx.expose({

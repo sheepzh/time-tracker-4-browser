@@ -1,16 +1,15 @@
 import { listCateStats, listGroupStats, listSiteStats } from '@api/sw/stat'
 import type { RecordQuery } from '@app/router/constants'
 import { isOptionalIntArray, isTimeFormat } from '@app/util/types'
-import { localReactive, useDayOffset, useManualRequest, useProvide, useProvider, useRemoteValue } from '@hooks'
+import { localReactive, useDayOffset, useProvide, useProvider, useRemoteValue, useRequest } from '@hooks'
 import { queryStr, type MakeRouteQuery } from '@pages/util/route'
 import { fmtDur } from '@pages/util/time'
 import { sum } from '@util/array'
 import { StatRange } from '@util/day'
-import { truthy } from '@util/lang'
 import {
     createObjectGuard, createOptionalGuard, createStringUnionGuard, isBoolean, isOptionalString,
 } from 'typescript-guard'
-import { ref, watch, type ShallowRef, type WatchSource } from "vue"
+import { ref, watch, type ShallowRef } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import type { DisplayComponent, RecordFilterOption, RecordSort } from "./types"
 
@@ -85,11 +84,11 @@ export const useRecordSort = (): ShallowRef<RecordSort> => useProvider<Context, 
 
 export const useRecordComponent = () => useProvider<Context, 'comp'>(NAMESPACE, 'comp').comp
 
-export const useSummary = (watchFilter?: boolean) => {
+export const useSummary = () => {
     const filter = useRecordFilter()
     const remote = useRemoteValue()
-    const { data, refresh, loading } = useManualRequest(async () => {
-        const { siteMerge, dateRange, query, cateIds } = filter
+    const { data, refresh, loading } = useRequest(async () => {
+        const { siteMerge, dateRange, query, cateIds, timeFormat } = filter
         const date = dateRange?.toRangeStr()
         let rows: tt4b.stat.Row[] = []
         if (siteMerge === 'group') {
@@ -102,10 +101,7 @@ export const useSummary = (watchFilter?: boolean) => {
         }
         const visit = sum(rows.map(e => e.time))
         const focus = sum(rows.map(e => e.focus))
-        return { visit, focus: fmtDur(focus, { format: filter.timeFormat }) }
-    }, {
-        defaultValue: { visit: 0, focus: '0s' },
-        deps: truthy<WatchSource>(remote, watchFilter && (() => ({ ...filter }))),
-    })
+        return { visit, focus: fmtDur(focus, { format: timeFormat }) }
+    }, { defaultValue: { visit: 0, focus: '0s' } })
     return { data, refresh, loading }
 }

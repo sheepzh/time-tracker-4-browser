@@ -9,12 +9,12 @@ import { formatValue } from "@app/components/Analysis/util"
 import { GRID_CELL_STYLE } from '@app/components/common/grid'
 import { KanbanIndicatorCell } from '@app/components/common/kanban'
 import type { RingValue, ValueFormatter } from '@app/components/common/kanban/types'
-import { cvt2LocaleDate } from '@pages/util/time'
 import { useEcharts, useXsState } from '@hooks'
 import { Box, Flex } from '@pages/components'
+import { cvt2LocaleDate } from '@pages/util/time'
 import { defineComponent } from "vue"
 import { useAnalysisTrendCircle } from '../context'
-import Wrapper, { type BizOption } from './Wrapper'
+import Wrapper from './Wrapper'
 
 type Props = {
     maxLabel: string
@@ -34,9 +34,7 @@ const _default = defineComponent<Props>(p => {
         title: p.chartTitle,
         valueFormatter: p.valueFormatter,
         circle: circle.value,
-    } satisfies BizOption), {
-        deps: [() => p.data, () => p.valueFormatter, circle],
-    })
+    }))
 
     return () => (
         <Flex flex={2} column gap={1}>

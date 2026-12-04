@@ -28,7 +28,7 @@ export const initTimelineContext = () => {
         })
         const days = Array.from({ length: TIMELINE_DAY_COUNT }, (_, idx) => startDay.addDays(idx))
         return { days, activities } satisfies TimelineData
-    }, { deps: merge, defaultValue: { days: [], activities: [] } })
+    }, { defaultValue: { days: [], activities: [] } })
 
     useProvide<ContextValue>(NAMESPACE, { data, merge, setMerge })
 }

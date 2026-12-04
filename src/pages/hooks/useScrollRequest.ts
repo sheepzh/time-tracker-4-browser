@@ -1,5 +1,5 @@
-import { ref, type Ref, watch, type WatchSource } from "vue"
-import { useRequest } from './useRequest'
+import { onMounted, ref, type Ref, watch, type WatchSource } from "vue"
+import { useManualRequest } from './useRequest'
 
 type Option = {
     pageSize?: number
@@ -20,10 +20,9 @@ export const useScrollRequest = <T>(getter: (pageNo: number, pageSize: number) =
     const queriedPage = ref(0)
     const data: Ref<T[]> = ref([])
 
-    const { refreshAsync, loading } = useRequest(
+    const { refreshAsync, loading } = useManualRequest(
         (pageNo: number) => getter(pageNo, pageSize),
         {
-            defaultParam: [1],
             onSuccess: (list, _, pageNo) => {
                 list.length && (data.value = [...data.value, ...list])
                 end.value = list.length < pageSize
@@ -31,6 +30,7 @@ export const useScrollRequest = <T>(getter: (pageNo: number, pageSize: number) =
             },
         },
     )
+    onMounted(() => refreshAsync(1))
 
     const loadMore = async () => {
         if (loading.value || end.value) return

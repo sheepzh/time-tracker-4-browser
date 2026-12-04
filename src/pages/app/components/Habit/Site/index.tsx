@@ -33,15 +33,14 @@ const _default = defineComponent<{}>(() => {
     const remote = useRemoteValue()
     const date = computed(() => globalFilter.dateRange.toRangeStr())
     const dateLength = computed(() => globalFilter.dateRange.days())
-    const watchSource = [() => date.value, () => filter.cateIds, remote]
     const el = ref<HTMLElement>()
     const { data: rows } = useRequest(
         () => listSiteStats({ date: date.value, cateIds: filter.cateIds, remote: remote.value }),
-        { deps: watchSource, defaultValue: [], loadingTarget: el },
+        { defaultValue: [], loadingTarget: el },
     )
     const { data: merged } = useRequest(
         () => listSiteStats({ date: date.value, cateIds: filter.cateIds, mergeDate: true, remote: remote.value }),
-        { deps: watchSource, defaultValue: [], loadingTarget: el },
+        { defaultValue: [], loadingTarget: el },
     )
 
     const isXs = useXsState()

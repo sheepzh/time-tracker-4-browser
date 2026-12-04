@@ -26,7 +26,7 @@ type EcOption = ComposeOption<
     | GridComponentOption
 >
 
-export type BizOption = {
+type BizOption = {
     dimension?: DimensionData
     title: string
     valueFormatter: ValueFormatter

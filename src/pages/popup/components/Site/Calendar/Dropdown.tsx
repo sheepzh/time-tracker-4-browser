@@ -36,7 +36,7 @@ const useDropdown = (options: { url: Ref<string | undefined>, onSave: NoArgCallb
         if (!host) return []
         const list = await listSites({ fuzzyQuery: host, types: ['virtual'] })
         return list.filter(s => s.host.startsWith(`${host}/`) && s.type === 'virtual').map(s => s.host)
-    }, { deps: [url], defaultValue: [] })
+    }, { defaultValue: [] })
 
     const subpages = computed(() => recommendSubpages(url.value, existed.value))
 

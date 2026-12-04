@@ -64,7 +64,7 @@ export const useTopKChart = <EC>(Wrapper: new () => EchartsWrapper<BizOption[], 
             data.push({ name: '', host: '', value: 0 })
         }
         return data
-    }, { deps: [() => ({ ...filter }), remote, today] })
+    })
 }
 
 export const useTopKFilter = () => useProvider<Context, 'filter'>(NAMESPACE, "filter").filter

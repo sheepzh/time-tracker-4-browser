@@ -69,7 +69,7 @@ const Calendar = defineComponent<{}>(() => {
         const date = dateRange.value.toRangeStr()
         const list = await listSiteStats({ ...cvtStatQuery(s), date, remote: false })
         return toMap(list, l => l.date)
-    }, { deps: [dateRange, site], defaultValue: {} })
+    }, { defaultValue: {} })
 
     const row = computed(() => rows.value[current.value.toString()])
 

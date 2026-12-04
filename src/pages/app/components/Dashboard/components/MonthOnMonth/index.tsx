@@ -36,7 +36,7 @@ const fetchData = async (remote: boolean, today: StatDay): Promise<[thisMonth: R
 const _default = defineComponent<{}>(() => {
     const remote = useRemoteValue()
     const { today } = useDayOffset()
-    const { elRef } = useEcharts(Wrapper, () => fetchData(remote.value, today.value), { deps: [remote, today] })
+    const { elRef } = useEcharts(Wrapper, () => fetchData(remote.value, today.value))
     return () => (
         <Flex height="100%" column gap={4}>
             <ChartTitle

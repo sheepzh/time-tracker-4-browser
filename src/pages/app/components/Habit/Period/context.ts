@@ -61,10 +61,7 @@ export const initProvider = () => {
             listPeriods({ range: prevRange, size: periodSize }),
         ])
         return { curr, prev }
-    }, {
-        deps: [periodRange, () => filter.chartType, () => filter.periodSize],
-        defaultValue: { curr: [], prev: [] },
-    })
+    }, { defaultValue: { curr: [], prev: [] } })
 
     useProvide<Context>(NAMESPACE, { data, filter, range: periodRange })
 

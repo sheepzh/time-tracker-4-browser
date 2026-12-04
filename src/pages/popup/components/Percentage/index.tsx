@@ -32,10 +32,7 @@ const Percentage = defineComponent(() => {
     const cateNameMap = useCateNameMap()
     const { today, weekStart } = useDayOffset()
 
-    const { data: rowData } = useRequest(
-        () => queryRows({ ...query, today: today.value, weekStart: weekStart.value }),
-        { deps: [today, weekStart, () => ({ ...query })] },
-    )
+    const { data: rowData } = useRequest(() => queryRows({ ...query, today: today.value, weekStart: weekStart.value }))
     const { data: groups } = useRequest(listAllGroups)
     const data = computed(() => {
         const [rows = [], date] = rowData.value ?? []

@@ -14,12 +14,13 @@ const Ranking = defineComponent(() => {
     const { option, query } = initStatContext()
     const { today, weekStart } = useDayOffset()
     const { data: result } = useRequest(async () => {
+        const { showName: displaySiteName } = option
         const [rows, date] = await queryRows({ ...query, today: today.value, weekStart: weekStart.value })
         const values = rows.map(r => r[query.dimension])
         const max = Math.max(0, ...values)
         const total = sum(values)
-        return { max, total, rows, date, displaySiteName: option.showName }
-    }, { deps: [() => ({ ...query, ...option }), today, weekStart] })
+        return { max, total, rows, date, displaySiteName }
+    })
 
     const popover = ref<PopoverInstance>()
     watch(() => option.showName, () => popover.value?.close())

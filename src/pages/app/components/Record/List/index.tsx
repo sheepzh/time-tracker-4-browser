@@ -23,7 +23,7 @@ const _default = defineComponent<{}>((_, ctx) => {
         return pagination.list
     }, { resetDeps: [() => ({ ...filterOption }), remote] })
 
-    const summary = useSummary(true)
+    const summary = useSummary()
     const selected = ref<number[]>([])
 
     ctx.expose({

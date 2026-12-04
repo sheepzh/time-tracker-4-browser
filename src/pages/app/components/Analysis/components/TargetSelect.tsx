@@ -88,7 +88,7 @@ const TargetSelect = defineComponent(() => {
 
     const { data: allItems } = useRequest(
         () => fetchItems([...cate.all, { id: CATE_NOT_SET_ID, name: t(msg => msg.shared.cate.notSet) }]),
-        { defaultValue: [[], []], deps: [() => cate.all] },
+        { defaultValue: [[], []] },
     )
 
     const [query, setQuery] = useDebounceState('', 50)

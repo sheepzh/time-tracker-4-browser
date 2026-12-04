@@ -21,10 +21,7 @@ const _default = defineComponent<{ otpauth: string }>((props, ctx) => {
     const [code, setCode] = useState('')
     watch(otpauth, () => setCode(''), { immediate: true })
 
-    const { data: qrData } = useRequest(
-        () => generateQrDataUrl({ text: otpauth.value, size: 200 }),
-        { deps: otpauth },
-    )
+    const { data: qrData } = useRequest(() => generateQrDataUrl({ text: otpauth.value, size: 200 }))
     ctx.expose({
         getVerifyCode: () => code.value,
     } satisfies FormInstance)

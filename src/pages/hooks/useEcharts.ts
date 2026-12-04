@@ -97,19 +97,16 @@ export abstract class EchartsWrapper<BizOption, EchartsOption> {
     }
 }
 
-type Options<EW> = Pick<RequestOption<never, never>, 'manual' | 'deps'> & {
-    afterInit?: ArgCallback<EW>
+type Options<BizOption> = Pick<RequestOption<never, never>, 'manual' | 'deps'> & {
+    afterInit?: ArgCallback<EchartsWrapper<BizOption, unknown>>
 }
 
-export const useEcharts = <
-    BizOption,
-    EchartsOption,
-    EW extends EchartsWrapper<BizOption, EchartsOption> = EchartsWrapper<BizOption, EchartsOption>,
-    Data extends BizOption = BizOption,
->(
-    Wrapper: new () => EW,
-    fetch: (() => Awaitable<Data>) | Ref<Data>,
-    { afterInit, manual, deps }: Options<EW> = {},
+type StrictData<Data, BizOption> = Data & Record<Exclude<keyof Data, keyof BizOption>, never>
+
+export const useEcharts = <BizOption, Data extends BizOption = BizOption>(
+    Wrapper: new () => EchartsWrapper<BizOption, unknown>,
+    fetch: (() => Awaitable<StrictData<Data, BizOption>>) | Ref<StrictData<Data, BizOption>>,
+    { afterInit, manual, deps }: Options<BizOption> = {},
 ) => {
     const elRef = ref<HTMLDivElement>()
     const wrapper = new Wrapper()

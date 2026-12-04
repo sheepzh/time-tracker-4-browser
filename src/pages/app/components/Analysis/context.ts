@@ -52,10 +52,7 @@ export const initAnalysis = () => {
     const remote = useRemoteValue()
     const timeFormat = localRef('analysis_timeFormat', isTimeFormat, 'default')
 
-    const { data: rows, loading } = useRequest(
-        () => target.value ? queryRows(target.value, remote.value) : undefined,
-        { deps: [target, remote] },
-    )
+    const { data: rows, loading } = useRequest(() => target.value && queryRows(target.value, remote.value))
     useProvide<Context>(NAMESPACE, { target, timeFormat, rows })
 
     return { loading, timeFormat }

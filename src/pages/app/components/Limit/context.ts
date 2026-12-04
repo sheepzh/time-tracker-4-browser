@@ -85,7 +85,6 @@ export const initLimitContext = () => {
         () => listLimits({ query: filter.query, effective: filter.effective }),
         {
             defaultValue: [],
-            deps: () => ({ ...filter }),
             onSuccess: data => {
                 if (action !== 'modify' || modifyTriggered) return
                 const target = data.find(i => i.id === id)

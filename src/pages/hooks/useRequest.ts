@@ -1,6 +1,6 @@
 import { ElLoadingService, type LoadingInstance, type LoadingOptions } from "element-plus"
 import {
-    onBeforeMount, onMounted, ref, shallowRef, toValue, watch, type Ref, type ShallowRef, type WatchSource,
+    onBeforeMount, onMounted, ref, shallowRef, toValue, watch, watchEffect, type Ref, type ShallowRef, type WatchSource
 } from "vue"
 
 export type RequestOption<T, P extends any[]> = {
@@ -41,9 +41,8 @@ export function useRequest<P extends any[], T>(
     option?: RequestOption<T, P>,
 ): RequestResult<T, P> {
     const {
-        manual = false,
-        defaultValue, defaultParam = ([] as any[] as P),
-        deps, loadingTarget,
+        deps, manual,
+        defaultValue, defaultParam = ([] as any[] as P), loadingTarget,
         onSuccess, onError,
     } = option ?? {}
     const data = shallowRef(defaultValue) as ShallowRef<T>
@@ -52,9 +51,11 @@ export function useRequest<P extends any[], T>(
 
     const refreshAsync = async (...p: P) => {
         loading.value = true
-        const loadingInstance = await createLoading?.()
+        let loadingInstance: LoadingInstance | null | undefined
         try {
-            const value = await getter?.(...p)
+            const pending = getter?.(...p)
+            loadingInstance = await createLoading?.()
+            const value = await pending
             const before = data.value
             data.value = value
             onSuccess?.(value, before, ...p)
@@ -66,14 +67,18 @@ export function useRequest<P extends any[], T>(
             loadingInstance?.close?.()
         }
     }
-    const refresh = (...p: P) => { refreshAsync(...p) }
-    if (!manual) {
-        // If loading target specified, do first query after mounted
-        const hook = loadingTarget ? onMounted : onBeforeMount
+    const refresh = (...p: P): void => void refreshAsync(...p)
+    // If loading target specified, do first query after mounted
+    const hook = loadingTarget ? onMounted : onBeforeMount
+    const sources = deps && (!Array.isArray(deps) || deps.length) ? deps : undefined
+    if (manual) {
+        sources && watch(sources, () => refresh(...defaultParam), { deep: true })
+    } else if (deps) {
         hook(() => refresh(...defaultParam))
-    }
-    if (deps && (!Array.isArray(deps) || deps.length)) {
-        watch(deps, () => refresh(...defaultParam), { deep: true })
+        sources && watch(sources, () => refresh(...defaultParam), { deep: true })
+    } else {
+        // Nothing declared, let the getter collect its own dependencies
+        hook(() => watchEffect(() => refresh(...defaultParam)))
     }
     return { data, refresh, refreshAsync, loading }
 }
@@ -105,5 +110,5 @@ export function useManualRequest<P extends any[], T>(
     getter: (...p: P) => Promise<T> | T,
     option?: Omit<RequestOption<T, P>, 'manual'>,
 ): RequestResult<T | undefined, P> {
-    return useRequest(getter, { ...option || {}, manual: true })
+    return useRequest(getter, { ...option, manual: true })
 }

@@ -29,9 +29,7 @@ const TIME_FMT = dateTimeFmt()
 
 const _default = defineComponent<{ type: tt4b.backup.Type }>(props => {
 
-    const { data: lastTime, refresh: refreshLastTime } = useRequest(() => getLastBackUp(props.type), {
-        deps: () => props.type,
-    })
+    const { data: lastTime, refresh: refreshLastTime } = useRequest(() => getLastBackUp(props.type))
 
     const { refresh: handleBackup } = useManualRequest(syncData, {
         loadingText: "Doing backup....",

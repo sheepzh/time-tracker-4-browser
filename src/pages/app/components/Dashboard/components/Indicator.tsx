@@ -84,7 +84,7 @@ const computeMost2HourParam = (value: _Value | undefined): { start: number, end:
 
 const _default = defineComponent(() => {
     const { today } = useDayOffset()
-    const { data } = useRequest(() => query(today.value), { deps: today })
+    const { data } = useRequest(() => query(today.value))
     const isXs = useXsState()
     const most2HourParam = computed(() => computeMost2HourParam(data.value))
 

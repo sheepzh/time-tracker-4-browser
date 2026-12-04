@@ -36,10 +36,7 @@ const _default = defineComponent<{}>((_, ctx) => {
     const { data: pagination, refresh, loading } = useRequest(() => {
         const { query: fuzzyQuery, cateIds, types, host } = filter
         return getSitePage({ fuzzyQuery, cateIds, types, host }, page)
-    }, {
-        defaultValue: { list: [], total: 0 },
-        deps: () => ({ ...filter, ...page }),
-    })
+    }, { defaultValue: { list: [], total: 0 } })
 
     const changeIcon = useOperation(({ type, host, alias }: tt4b.site.SiteInfo, iconUrl: string | undefined) => {
         return modifySite({ type, host, alias, iconUrl })

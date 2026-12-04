@@ -71,7 +71,6 @@ const _default = defineComponent<{}>((_, ctx) => {
     const visible = computed(() => computeVisible(filter))
     const { data, refresh, loading } = useRequest(() => queryPage(filter, sort.value, page, remote.value), {
         loadingTarget: () => table.value?.$el,
-        deps: [() => ({ ...filter, ...page }), sort, remote],
         defaultValue: { list: [], total: 0 },
     })
     const summary = useSummary()
