@@ -114,11 +114,12 @@ export const tooltipSpaceLine = (height: number = 4): string => {
 
 export const getPieBorderColor = () => getCssVariable('--echarts-pie-border-color')
 
-export function parseValueOfFormatter(params: TopLevelFormatterParams) {
-    const param = Array.isArray(params) ? params[0] : params
-    const { data } = param ?? {}
+export const getTooltipValue = (params: TopLevelFormatterParams) => {
+    const { data } = getTooltipParam(params) ?? {}
     return isRecord(data) ? data.value : undefined
 }
+
+export const getTooltipParam = (p: TopLevelFormatterParams) => Array.isArray(p) ? p[0] : p
 
 export type CalendarValue = [
     x: number,
@@ -134,3 +135,9 @@ export const isCalendarValue = createGuard<CalendarValue>(v =>
     && typeof v[2] === 'number'
     && typeof v[3] === 'string'
 )
+
+export const trendColor = (rising: boolean) => `--echarts-${rising ? 'increase' : 'decrease'}-color`
+
+export const getAxisPointColor = () => getCssVariable('--echarts-axis-pointer-color')
+
+export const getAxisSplitColor = () => getCssVariable('--echarts-axis-split-color')
