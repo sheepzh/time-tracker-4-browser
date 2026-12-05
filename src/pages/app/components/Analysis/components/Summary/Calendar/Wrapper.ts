@@ -5,7 +5,7 @@
  * https://opensource.org/licenses/MIT
  */
 import { dateFmt, t } from '@app/locale'
-import { isCalendarValue, parseValueOfFormatter, type CalendarValue } from "@app/util/echarts"
+import { getTooltipValue, isCalendarValue, type CalendarValue } from "@app/util/echarts"
 import { EchartsWrapper } from '@hooks'
 import { getCssVariable, getRegularTextColor, getSecondaryTextColor } from '@pages/styles/variable'
 import { cvt2LocaleDate, fmtDur, getWeekDays } from '@pages/util/time'
@@ -82,7 +82,7 @@ function optionOf(
         tooltip: {
             borderWidth: 0,
             formatter: params => {
-                const value = parseValueOfFormatter(params)
+                const value = getTooltipValue(params)
                 if (!isCalendarValue(value) || !value[2]) return ''
                 const date = cvt2LocaleDate(value[3])
                 const time = fmtDur(value[2], { format })
