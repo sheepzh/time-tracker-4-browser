@@ -23,11 +23,12 @@ export type DashboardMessage = {
         pageVisits: string
         mostActive: string
     }
-    monthOnMonth: {
-        title: string
-    }
     browsing: {
         title: string
+        weekdays: string
+        weekends: string
+        averageDaily: string
+        averageWeekly: string
     }
     timeline: {
         title: string

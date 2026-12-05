@@ -6,7 +6,7 @@
  * https://opensource.org/licenses/MIT
  */
 import { getOption } from "@api/sw/option"
-import { processAnimation, processAria, processFont, processRtl } from "@util/echarts"
+import { processAnimation, processAria, processFont, processRtl, processTooltip } from "@util/echarts"
 import type { AriaComponentOption, ComposeOption, SeriesOption, TitleComponentOption } from "echarts"
 import type { ECharts } from "echarts/core"
 import { type Ref, isRef, onMounted, ref, watch } from "vue"
@@ -78,6 +78,7 @@ export abstract class EchartsWrapper<BizOption, EchartsOption> {
         processAria(option, chartDecal)
         processRtl(option)
         this.textFontFamily && processFont(option, this.textFontFamily)
+        processTooltip(option)
     }
 
     async resize() {

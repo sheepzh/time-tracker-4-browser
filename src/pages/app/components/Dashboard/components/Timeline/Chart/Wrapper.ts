@@ -1,7 +1,7 @@
 import { dateFmt, t, unitFmt } from '@app/locale'
 import { getSeriesPalette, tooltipDot } from '@app/util/echarts'
 import { EchartsWrapper } from '@hooks'
-import { CONFINE_TOOLTIP_OPTION, getPrimaryTextColor } from '@pages/styles/variable'
+import { getPrimaryTextColor } from '@pages/styles/variable'
 import { fmtDur } from '@pages/util/time'
 import { groupBy, toMap } from '@util/array'
 import { MILL_PER_HOUR, MILL_PER_MINUTE, MILL_PER_SECOND } from '@util/day'
@@ -200,7 +200,6 @@ class Wrapper extends EchartsWrapper<BizData, EcOption> {
                 splitLine: { show: false },
             },
             tooltip: {
-                ...CONFINE_TOOLTIP_OPTION,
                 position: 'top',
                 borderWidth: 0,
                 formatter: params => {
