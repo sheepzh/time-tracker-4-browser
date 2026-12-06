@@ -59,13 +59,13 @@ const _default = defineComponent<{}>(() => {
                 <Flex wrap gap={ROW_GUTTER} shrink={0} style={{ containerType: 'inline-size' }}>
                     <DashboardCard
                         order={1}
-                        flex={ms.value === MediaSize.xs ? '1 1 100%' : '4 1 300px'}
+                        flex={ms.value === MediaSize.xs ? '1 1 100%' : '4 1 200px'}
                     >
                         <Indicator />
                     </DashboardCard>
                     <DashboardCard
                         order={ms.value <= MediaSize.md ? 3 : 2}
-                        flex={ms.value <= MediaSize.md ? '1 1 100%' : '14 1 520px'}
+                        flex={ms.value <= MediaSize.md ? '1 1 100%' : '10 1 500px'}
                     >
                         <BrowsingTrend />
                     </DashboardCard>
