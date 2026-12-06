@@ -1,10 +1,9 @@
+import { ChartTitle, TitleRadio } from '@app/components/Dashboard/ChartTitle'
 import { durFmt, t } from '@app/locale'
 import { localRef, useRemoteValue } from '@hooks'
 import { Flex } from '@pages/components'
-import { ElRadioButton, ElRadioGroup } from 'element-plus'
 import { createStringUnionGuard } from 'typescript-guard'
 import { defineComponent } from 'vue'
-import ChartTitle from '../../ChartTitle'
 import { DELTA_SLOT } from './common'
 import DailyChart, { DAILY_SPAN } from './DailyChart'
 import WeeklyChart from './WeeklyChart'
@@ -28,15 +27,14 @@ const BrowsingTrend = defineComponent<{}>(() => {
                     />
                     <span id={DELTA_SLOT} style={{ display: 'contents' }} />
                 </Flex>
-                <ElRadioGroup
-                    size='small'
-                    style={{ flexShrink: 0 }}
+                <TitleRadio
                     modelValue={mode.value}
                     onChange={v => isMode(v) && (mode.value = v)}
-                >
-                    <ElRadioButton value='daily'>{MODE_FMT.format({ days: DAILY_SPAN })}</ElRadioButton>
-                    <ElRadioButton value='weekly'>{MODE_FMT.format({ months: 6 })}</ElRadioButton>
-                </ElRadioGroup>
+                    options={[
+                        { value: 'daily', label: MODE_FMT.format({ days: DAILY_SPAN }) },
+                        { value: 'weekly', label: MODE_FMT.format({ months: 6 }) },
+                    ]}
+                />
             </Flex>
             {mode.value === 'daily' ? <DailyChart /> : <WeeklyChart />}
         </Flex>
