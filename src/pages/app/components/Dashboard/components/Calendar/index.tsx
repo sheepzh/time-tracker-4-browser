@@ -7,7 +7,7 @@
 
 import { createTabAfterCurrent } from "@api/chrome/tab"
 import { listSiteStats } from '@api/sw/stat'
-import ChartTitle from '@app/components/Dashboard/ChartTitle'
+import { ChartTitle } from '@app/components/Dashboard/ChartTitle'
 import { t } from "@app/locale"
 import { RECORD_ROUTE, type RecordQuery } from '@app/router/constants'
 import { isCalendarValue } from '@app/util/echarts'

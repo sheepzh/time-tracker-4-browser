@@ -5,7 +5,7 @@
  * https://opensource.org/licenses/MIT
  */
 
-import ChartTitle from '@app/components/Dashboard/ChartTitle'
+import { ChartTitle } from '@app/components/Dashboard/ChartTitle'
 import { t } from '@app/locale'
 import { Collection, Files, Link } from '@element-plus/icons-vue'
 import { useEcharts } from '@hooks'

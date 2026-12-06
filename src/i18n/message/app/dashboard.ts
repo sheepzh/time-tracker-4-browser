@@ -14,6 +14,7 @@ export type DashboardMessage = {
     },
     topK: {
         title: string
+        other: string
     }
     indicator: {
         totalBrowsing: string

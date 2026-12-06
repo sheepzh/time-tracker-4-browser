@@ -4,9 +4,6 @@
             "title0": "近一年上网总时长超过 {hour} 小时",
             "title1": "近一年上网总时长不足 1 小时"
         },
-        "topK": {
-            "title": "近 {day} 天最常访问 TOP {k}"
-        },
         "indicator": {},
         "timeline": {
             "title": "近 {n} 天时间线",
@@ -20,9 +17,6 @@
         "heatMap": {
             "title0": "近一年瀏覽時數超過 {hour} 小時",
             "title1": "近一年瀏覽時數少於 1 小時"
-        },
-        "topK": {
-            "title": "近 {day} 天最常造訪 TOP {k}"
         },
         "indicator": {},
         "timeline": {
@@ -39,7 +33,8 @@
             "title1": "Browsed less than 1 hour last year"
         },
         "topK": {
-            "title": "TOP {k} most visited in the past {day} days"
+            "title": "Top sites",
+            "other": "Other {count} sites"
         },
         "indicator": {
             "totalBrowsing": "Total browsing",
@@ -69,9 +64,6 @@
             "title0": "去年は {hour} 時間以上閲覧した",
             "title1": "過去1年間の閲覧時間は1時間未満です"
         },
-        "topK": {
-            "title": "過去 {day} 日間に最も拜訪された TOP {k}"
-        },
         "indicator": {},
         "timeline": {
             "focusScore": "フォーカス度"
@@ -81,9 +73,6 @@
         "heatMap": {
             "title0": "Navegou por {hour} no último ano",
             "title1": "Navegou menos que 1 hora no último ano"
-        },
-        "topK": {
-            "title": "TOP {k} mais visitados nos últimos {day} dias"
         },
         "indicator": {},
         "timeline": {
@@ -99,9 +88,6 @@
             "title0": "Перегляд понад {hour} годин за минулий рік",
             "title1": "Перегляд менш ніж 1 годину за минулий рік"
         },
-        "topK": {
-            "title": "Найбільші {k} відвідувань за минулих {day} днів"
-        },
         "indicator": {},
         "timeline": {
             "title": "Хронологія останніх {n} днів",
@@ -115,9 +101,6 @@
         "heatMap": {
             "title0": "Navegó más de {hour} horas en el último año",
             "title1": "Navegó menos de 1 hora en el último año"
-        },
-        "topK": {
-            "title": "TOP {k} más visitado en los últimos {day} días"
         },
         "indicator": {},
         "timeline": {
@@ -133,9 +116,6 @@
             "title0": "Durchsuchte über {hour} Stunden im letzten Jahr",
             "title1": "Durchsucht weniger als 1 Stunde im letzten Jahr"
         },
-        "topK": {
-            "title": "TOP {k} am meisten besucht in den letzten {day} Tagen"
-        },
         "indicator": {},
         "timeline": {
             "title": "Zeitleiste der letzten {n} Tage",
@@ -149,9 +129,6 @@
         "heatMap": {
             "title0": "Visité pendant plus de {hour} heures durant l'année dernière",
             "title1": "Parcouru moins d'une heure l'année dernière"
-        },
-        "topK": {
-            "title": "Top {k} des sites les plus visités les {day} derniers jours"
         },
         "indicator": {},
         "timeline": {
@@ -167,9 +144,6 @@
             "title0": "За последний год просмотрено более {hour} часов",
             "title1": "За последний год просмотрено менее 1 часа"
         },
-        "topK": {
-            "title": "ТОП-{k} самых посещаемых сайтов за последние {day} дней"
-        },
         "indicator": {},
         "timeline": {
             "title": "Лента времени последних {n} дней",
@@ -184,9 +158,6 @@
             "title0": "تم التصفح لأكثر من {hour} ساعات في العام الماضي",
             "title1": "تم التصفح أقل من ساعة في العام الماضي"
         },
-        "topK": {
-            "title": "أفضل {k} مواقع الأكثر زيارة خلال الـ {day} يوم الماضية"
-        },
         "indicator": {},
         "timeline": {
             "title": "الجدول الزمني لآخر {n} أيام",
@@ -198,9 +169,6 @@
         "heatMap": {
             "title0": "Geçen yıldan {hour} saat daha fazla gezindiniz",
             "title1": "Geçen yıl 1 saatten daha az gezindiniz"
-        },
-        "topK": {
-            "title": "Son {day} günde en çok ziyaret ettiğin {k} site"
         },
         "indicator": {},
         "timeline": {
@@ -216,9 +184,6 @@
             "title0": "Przeglądano przez {hour} godzin w zeszłym roku",
             "title1": "Przeglądano mniej niż 1 godzinę w ubiegłym roku"
         },
-        "topK": {
-            "title": "TOP {k} najczęściej odwiedzanych stron w ostatnich {day} dniach"
-        },
         "indicator": {},
         "timeline": {
             "title": "Oś czasu ostatnich {n} dni",
@@ -232,9 +197,6 @@
         "heatMap": {
             "title0": "Navigato per {hour} ore nell'ultimo anno",
             "title1": "Navigato meno di 1 ora l'anno scorso"
-        },
-        "topK": {
-            "title": "TOP {k} più visitati negli ultimi {day} giorni"
         },
         "indicator": {},
         "timeline": {
