@@ -1,8 +1,10 @@
+import { css } from '@emotion/css'
 import { Box, Flex } from '@pages/components'
-import type { FunctionalComponent } from "vue"
+import { ElIcon, ElRadioButton, ElRadioGroup, useNamespace } from 'element-plus'
+import { h, type Component, type FunctionalComponent } from "vue"
 import { RemoteIcon } from '../common/RemoteIcon'
 
-const _default: FunctionalComponent<{ text?: string, remote?: boolean }> = ({ text, remote }, { slots }) => (
+export const ChartTitle: FunctionalComponent<{ text?: string, remote?: boolean }> = ({ text, remote }, { slots }) => (
     <Box fontSize={15} fontWeight={700} color='text-primary'>
         {slots.default?.() ?? (
             <Flex as='span' align='center' gap={3}>
@@ -13,4 +15,66 @@ const _default: FunctionalComponent<{ text?: string, remote?: boolean }> = ({ te
     </Box>
 )
 
-export default _default
+type Option = {
+    value: string
+    icon?: Component
+    label?: string
+}
+
+type Props = ModelValue<string> & {
+    options: Option[]
+}
+
+const useRadioStyle = () => {
+    const ns = useNamespace('radio')
+    const inner = `.${ns.be('button', 'inner')}`
+    const idleButton = `.${ns.b('button')}:not(.${ns.is('active')})`
+    const selectedColor = '--echarts-series-color-2'
+
+    return css`
+        &&& {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 2px;
+            border-radius: 7px;
+            background-color: var(--el-fill-color-light);
+        }
+        &&& .${ns.b('button')} {
+            --el-radio-button-checked-bg-color: var(${selectedColor});
+            --el-radio-button-checked-border-color: var(${selectedColor});
+        }
+
+        &&& ${inner}{
+            padding: 4px 6px;
+            border: none;
+            outline: none;
+            border-radius: 5px;
+            background-color: transparent;
+            box-shadow: none !important;
+        }
+
+        &&& ${idleButton} ${inner}:hover {
+            color: var(${selectedColor});
+        }
+    `
+}
+
+const RADIO_CLS = useRadioStyle()
+
+export const TitleRadio: FunctionalComponent<Props> = ({ modelValue, onChange, options }) => (
+    <ElRadioGroup
+        class={RADIO_CLS}
+        modelValue={modelValue}
+        onChange={val => onChange?.(String(val))}
+    >
+        {options.map(({ value, icon, label }) => (
+            <ElRadioButton value={value}>
+                <Flex gap={2}>
+                    {!!icon && <ElIcon size={14}>{h(icon)}</ElIcon>}
+                    {!!label && <span>{label}</span>}
+                </Flex>
+            </ElRadioButton>
+        ))}
+    </ElRadioGroup>
+)
