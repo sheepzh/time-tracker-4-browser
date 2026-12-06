@@ -1,5 +1,5 @@
 import { t } from '@app/locale'
-import { getTooltipParam } from '@app/util/echarts'
+import { getTooltipParam, tooltipFlexLine } from '@app/util/echarts'
 import { EchartsWrapper } from '@hooks'
 import { dateFmt } from '@i18n'
 import { fmtDur } from '@pages/util/time'
@@ -37,12 +37,23 @@ export class Wrapper extends EchartsWrapper<WeeklyRow[], EcOption> {
                     const idx = getTooltipParam(params)?.dataIndex
                     const row = rows[idx ?? -1]
                     if (!row) return ''
-                    return `
-                        <div>${row.range.format(TOOLTIP_DATE_FMT)}</div>
-                        <div><b>${fmtDur(row.weekday + row.weekend)}</b></div>
-                        <div>${t(msg => msg.dashboard.browsing.weekdays)}&ensp;${fmtDur(row.weekday)}</div>
-                        <div>${t(msg => msg.dashboard.browsing.weekends)}&ensp;${fmtDur(row.weekend)}</div>
-                    `
+                    const fstLine = tooltipFlexLine(
+                        `<span><b>${fmtDur(row.weekday + row.weekend)}</b></span>`,
+                        `<span>${row.range.format(TOOLTIP_DATE_FMT)}</span>`
+                    )
+                    const secLine = tooltipFlexLine(
+                        `<span>${fmtDur(row.weekday)}</span>`,
+                        `<span>${t(msg => msg.dashboard.browsing.weekdays)}</span>`
+                    )
+                    const trdLine = tooltipFlexLine(
+                        `<span>${fmtDur(row.weekend)}</span>`,
+                        `<span>${t(msg => msg.dashboard.browsing.weekends)}</span>`
+                    )
+                    const fthLine = tooltipFlexLine(
+                        `<span>${fmtDur(row.average)}</span>`,
+                        `<span>${averageLabel}</span>`
+                    )
+                    return [fstLine, secLine, trdLine, fthLine].join('')
                 }
             },
             xAxis: {

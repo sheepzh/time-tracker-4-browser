@@ -1,5 +1,5 @@
 import { t } from '@app/locale'
-import { getTooltipParam } from '@app/util/echarts'
+import { getTooltipParam, tooltipFlexLine } from '@app/util/echarts'
 import { EchartsWrapper } from '@hooks'
 import { dateFmt } from '@i18n'
 import { fmtDur } from '@pages/util/time'
@@ -34,10 +34,15 @@ export class Wrapper extends EchartsWrapper<DailyRow[], EcOption> {
                     const idx = getTooltipParam(params)?.dataIndex
                     const row = rows[idx ?? -1]
                     if (!row) return ''
-                    return `
-                        <div>${TOOLTIP_DATE_FMT.format(row.date.toDate())}</div>
-                        <div><b>${fmtDur(row.focus)}</b></div>
-                    `
+                    const fstLine = tooltipFlexLine(
+                        `<span><b>${fmtDur(row.focus)}</b></span>`,
+                        `<span>${TOOLTIP_DATE_FMT.format(row.date.toDate())}</span>`
+                    )
+                    const secLine = tooltipFlexLine(
+                        `<span>${fmtDur(row.average)}</span>`,
+                        `<span>${averageLabel}</span>`
+                    )
+                    return [fstLine, secLine].join('')
                 }
             },
             ...base(),

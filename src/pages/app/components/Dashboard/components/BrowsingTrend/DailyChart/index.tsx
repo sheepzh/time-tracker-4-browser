@@ -15,8 +15,8 @@ export const DAILY_SPAN = 30
 
 const query = async (remote: boolean, today: StatDay) => {
     const range = today.rangeTo(1 - DAILY_SPAN * 2)
-    const items = await listSiteStats({ date: range.toRangeStr(), remote, mergeDate: true })
-    const focusMap = groupBy(items, i => i.date, l => l[0]?.focus ?? 0)
+    const items = await listSiteStats({ date: range.toRangeStr(), remote })
+    const focusMap = groupBy(items, i => i.date, l => sum(l.map(e => e.focus)))
     const values = [...DateIterator.of(range, d => d)].map(date => ({ date, focus: focusMap[date.toString()] ?? 0 }))
     const rows = values.map((val, idx, arr) => {
         const win = arr.slice(Math.max(0, idx - DAILY_AVE_WIN + 1), idx + 1)
