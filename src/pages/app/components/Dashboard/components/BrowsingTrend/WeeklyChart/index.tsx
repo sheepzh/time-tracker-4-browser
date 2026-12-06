@@ -14,8 +14,8 @@ const query = async (remote: boolean, today: StatDay, weekStart: tt4b.WeekStart)
     const thisWeekStart = today.weekStart(weekStart)
     const fetchStart = thisWeekStart.addDays(-(WEEKLY_SPAN + WEEKLY_AVG_WIN) * DAYS_PER_WEEK)
     const fetchRange = today.rangeTo(fetchStart)
-    const items = await listSiteStats({ remote, date: fetchRange.toRangeStr(), mergeDate: true })
-    const focusMap = groupBy(items, i => i.date, l => l[0]?.focus ?? 0)
+    const items = await listSiteStats({ date: fetchRange.toRangeStr(), remote })
+    const focusMap = groupBy(items, i => i.date, l => sum(l.map(e => e.focus)))
 
     const weeks: Omit<WeeklyRow, 'average'>[] = []
     for (let s = fetchStart; ; s = s.addDays(DAYS_PER_WEEK)) {

@@ -45,7 +45,7 @@ export const axisBase = (): Pick<AxisBaseOption, 'axisTick' | 'axisLine'> => ({
 })
 
 export const base = (): Pick<EcOption, 'grid' | 'legend'> => ({
-    grid: { left: 0, right: 4, top: 12, bottom: 44 },
+    grid: { left: 0, right: 4, top: 15, bottom: 50 },
     legend: {
         bottom: 0,
         left: 'center',
@@ -99,5 +99,5 @@ const bar = (data: number[], name: string, color?: string): BarSeriesOption => (
     type: 'bar', stack: 'total',
     name, data,
     barWidth: 18,
-    itemStyle: { color, borderRadius: 2 },
+    itemStyle: { color, borderRadius: 2, borderWidth: 0 },
 })
