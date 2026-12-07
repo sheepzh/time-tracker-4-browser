@@ -103,7 +103,7 @@ export class Wrapper extends EchartsWrapper<TopKRow[], EcOption> {
                 type: 'bar',
                 barWidth: BAR_HEIGHT,
                 data: rows.map((row, idx) => ({
-                    value: Math.max(max, row.value),
+                    value: Math.min(max, row.value),
                     row,
                     itemStyle: {
                         borderRadius: BAR_HEIGHT / 2,

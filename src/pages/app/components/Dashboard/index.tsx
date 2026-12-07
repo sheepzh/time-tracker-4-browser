@@ -56,7 +56,7 @@ const _default = defineComponent<{}>(() => {
         <ElScrollbar>
             <ContentContainer class="dashboard-container">
                 <Header onShare={() => {/* todo */ }} />
-                <Flex wrap gap={ROW_GUTTER} shrink={0} style={{ containerType: 'inline-size' }}>
+                <Flex wrap={ms.value < MediaSize.lg} gap={ROW_GUTTER} shrink={0} style={{ containerType: 'inline-size' }}>
                     <DashboardCard
                         order={1}
                         flex={ms.value === MediaSize.xs ? '1 1 100%' : '4 1 200px'}
