@@ -81,11 +81,6 @@ export const getCompareColor = (): [string?, string?] => ([
     getCssVariable('--echarts-compare-color-2'),
 ])
 
-export const getDiffColor = (): [incColor?: string, decColor?: string] => ([
-    getCssVariable('--echarts-increase-color'),
-    getCssVariable('--echarts-decrease-color'),
-])
-
 const getDotColor = (color?: ZRColor): string => {
     if (typeof color === 'string') return color
     if (color?.type === 'linear') {
