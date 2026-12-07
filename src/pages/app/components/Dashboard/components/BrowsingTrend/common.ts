@@ -98,6 +98,7 @@ export const series = (weekdays: number[], weekends: number[], avg: number[], av
 const bar = (data: number[], name: string, color?: string): BarSeriesOption => ({
     type: 'bar', stack: 'total',
     name, data,
-    barWidth: 18,
+    barMaxWidth: 18,
+    barWidth: '92%',
     itemStyle: { color, borderRadius: 2, borderWidth: 0 },
 })
