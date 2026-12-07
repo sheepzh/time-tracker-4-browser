@@ -29,9 +29,7 @@ const Header = defineComponent<{ onShare?: NoArgCallback }>(props => {
                 </ElText>
             </Flex>
             <Flex>
-                <ElButton onClick={props.onShare} circle>
-                    <Share />
-                </ElButton>
+                <ElButton onClick={props.onShare} circle icon={Share} />
             </Flex>
         </Flex>
     )
