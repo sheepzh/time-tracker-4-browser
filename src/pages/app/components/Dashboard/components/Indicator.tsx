@@ -76,12 +76,24 @@ type MetricRowProps = {
 }
 const MetricRow: FunctionalComponent<MetricRowProps> = ({ label, value }, { slots }) => (
     <Flex justify='space-between' align='center' gap={12} width='100%'>
-        <Box fontSize='small' color='text-regular'>
+        <Flex
+            fontSize='small'
+            color='text-regular'
+            style={{ textAlign: 'start' }}
+            wrap
+        >
             {t(msg => msg.dashboard.indicator[label])}
-        </Box>
-        <Box fontSize="base" fontWeight={700} color='text-primary' style={{ marginInlineStart: 'auto' }}>
+        </Flex>
+        <Flex
+            fontSize="base"
+            fontWeight={700}
+            color='text-primary'
+            justify='end'
+            wrap
+            style={{ marginInlineStart: 'auto', textAlign: 'end' }}
+        >
             {typeof value === 'number' ? tNum(value) : value ?? slots.default?.()}
-        </Box>
+        </Flex>
     </Flex>
 )
 
