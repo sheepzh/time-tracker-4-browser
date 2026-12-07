@@ -55,7 +55,7 @@ const cvtColor2Vector = (color: string): Vector<3> => {
 }
 
 export const getSeriesPalette = (): string[] => truthy(
-    ...range(4).map(idx => getCssVariable(`--echarts-series-color-${idx + 1}`))
+    ...range(7).map(idx => getCssVariable(`--echarts-series-color-${idx + 1}`))
 )
 
 const linearGradientColor = (color1: string, color2: string): LinearGradientObject => ({
