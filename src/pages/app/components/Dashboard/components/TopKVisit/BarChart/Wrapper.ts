@@ -1,4 +1,4 @@
-import { getSeriesPalette, getTooltipParam } from '@app/util/echarts'
+import { getOtherColor, getSeriesPalette, getTooltipParam } from '@app/util/echarts'
 import { EchartsWrapper } from '@hooks'
 import { ptFmt } from '@i18n'
 import { getPrimaryTextColor, getSecondaryTextColor } from '@pages/styles/variable'
@@ -34,10 +34,14 @@ export class Wrapper extends EchartsWrapper<TopKRow[], EcOption> {
             return [Math.max(d, dw), Math.max(p, pw)]
         }, [0, 0])
         const primaryColor = getPrimaryTextColor()
+        const colors = getSeriesPalette()
+        const otherColor = getOtherColor()
         return {
             grid: {
                 left: LABEL_WIDTH + COLUMN_GAP,
                 right: durWidth + 4 + pctWidth + COLUMN_GAP,
+                // Can't delete this two
+                top: 0, bottom: 0,
             },
             tooltip: {
                 trigger: 'item',
@@ -83,7 +87,7 @@ export class Wrapper extends EchartsWrapper<TopKRow[], EcOption> {
                     rich: {
                         dur: {
                             width: durWidth, align: 'right',
-                            fontSize: DUR_FONT_WEIGHT, fontWeight: DUR_FONT_WEIGHT,
+                            fontSize: DUR_FONT_SIZE, fontWeight: DUR_FONT_WEIGHT,
                             color: primaryColor,
                         },
                         pct: {
@@ -98,10 +102,13 @@ export class Wrapper extends EchartsWrapper<TopKRow[], EcOption> {
             series: {
                 type: 'bar',
                 barWidth: BAR_HEIGHT,
-                data: rows.map(row => ({
+                data: rows.map((row, idx) => ({
                     value: Math.max(max, row.value),
                     row,
-                    itemStyle: { borderRadius: BAR_HEIGHT / 2 },
+                    itemStyle: {
+                        borderRadius: BAR_HEIGHT / 2,
+                        color: row.other ? otherColor : colors[idx % colors.length],
+                    },
                 })),
                 color: getSeriesPalette(),
             }

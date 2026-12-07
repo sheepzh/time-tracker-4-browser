@@ -58,6 +58,8 @@ export const getSeriesPalette = (): string[] => truthy(
     ...range(7).map(idx => getCssVariable(`--echarts-series-color-${idx + 1}`))
 )
 
+export const getOtherColor = () => getCssVariable('--echarts-series-color-other')
+
 const linearGradientColor = (color1: string, color2: string): LinearGradientObject => ({
     type: "linear",
     x: 0, y: 0,
