@@ -35,7 +35,6 @@ const useRadioStyle = () => {
         &&& {
             display: inline-flex;
             align-items: center;
-            gap: 2px;
             padding: 2px;
             border-radius: 7px;
             background-color: var(--el-fill-color-light);
@@ -47,6 +46,8 @@ const useRadioStyle = () => {
 
         &&& ${inner}{
             padding: 4px 6px;
+            font-size: 12px;
+            line-height: 14px;
             border: none;
             outline: none;
             border-radius: 5px;

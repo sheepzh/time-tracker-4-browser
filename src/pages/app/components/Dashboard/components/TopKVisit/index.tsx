@@ -24,7 +24,7 @@ const TOP_N = 9
 type ViewMode = 'bar' | 'pie'
 
 const isMode = createStringUnionGuard<ViewMode>('bar', 'pie')
-const DATE_FMT = durFmt({ days: 'long' })
+const DATE_FMT = durFmt({ days: 'short' })
 
 const query = async (today: StatDay, days: number, remote: boolean) => {
     const range = today.rangeTo(-days)
@@ -68,7 +68,7 @@ const _default = defineComponent(() => {
                     remote={remote.value}
                     text={t(msg => msg.dashboard.topK.title)}
                 />
-                <Flex align='center' gap={6}>
+                <Flex align='center' gap={8}>
                     <TitleRadio
                         modelValue={mode.value}
                         onChange={v => isMode(v) && (mode.value = v)}
@@ -81,7 +81,7 @@ const _default = defineComponent(() => {
                         modelValue={day.value}
                         onChange={v => isInt(v) && (day.value = v)}
                         size='small'
-                        style={{ width: '108px', fontWeight: 600 } satisfies StyleValue}
+                        style={{ width: '85px', fontWeight: 600 } satisfies StyleValue}
                         options={[7, 30, 90, 180].map(value => ({
                             label: DATE_FMT.format({ days: value }),
                             value,
