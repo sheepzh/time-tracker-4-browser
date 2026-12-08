@@ -13,9 +13,8 @@ import { groupBy } from "@util/array"
 import DateIterator from '@util/date-iterator'
 import { MILL_PER_HOUR, MILL_PER_MINUTE, type StatRange } from '@util/day'
 import type {
-    ComposeOption, DataZoomComponentOption, GridComponentOption,
-    ScatterSeriesOption,
-    TooltipComponentOption, VisualMapComponentOption
+    ComposeOption, DataZoomComponentOption, GridComponentOption, ScatterSeriesOption, TooltipComponentOption,
+    VisualMapComponentOption,
 } from "echarts"
 
 type EcOption = ComposeOption<
@@ -64,7 +63,7 @@ const bandLabel = (max: HeatBin['max'], prev: HeatBin['max']): string => {
 
 const CELL = { gap: 6, ratio: 1.618 }
 const GRID = { left: 40, top: 4, right: 6, scrollBottom: 64, fitBottom: 52 }
-const VISUAL_MAP = { item: 10, textGap: 7, itemGap: 16, fontSize: 11.5, rowHeight: 14, rowGap: 6 }
+const VISUAL_MAP = { item: 10, textGap: 3, itemGap: 16, fontSize: 11.5, rowHeight: 14, rowGap: 6 }
 
 function getXAxisLabelMap(data: CalendarValue[]): { [x: string]: string } {
     const result: Record<string, string> = {}
@@ -96,7 +95,7 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
 
         const { dateRange, value, weekStart } = option
         const data = [...DateIterator.of(dateRange)].map((date, index) => {
-            const dailyMills = value[date] || 0
+            const dailyMills = value[date] || -1
             const colIndex = parseInt((index / 7).toString())
             const weekDay = index % 7
             const x = colIndex, y = 7 - (1 + weekDay)
@@ -231,10 +230,11 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
                 min: prev ? UNIT[prev.unit].conversion * prev.value : Number.NEGATIVE_INFINITY,
                 max: max ? UNIT[max.unit].conversion * max.value : Number.POSITIVE_INFINITY,
                 label: bandLabel(max, prev),
-                color: color
+                color: getCssVariable(color),
             }
 
-            const pw = VISUAL_MAP.item + VISUAL_MAP.textGap + this.measureText(piece.label, VISUAL_MAP.fontSize)
+            const pw = VISUAL_MAP.item + VISUAL_MAP.textGap + VISUAL_MAP.itemGap
+                + this.measureText(piece.label, VISUAL_MAP.fontSize)
             used += pw
             if (line.length && used > boxW) {
                 lines.push([piece])
