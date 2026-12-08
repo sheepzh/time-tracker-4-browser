@@ -50,7 +50,7 @@ export class Wrapper extends EchartsWrapper<DailyRow[], EcOption> {
                 ...axisBase(),
                 type: 'category',
                 data: rows.map(r => axisFmt.format(r.date.toDate())),
-                axisLabel: { ...axisLabelBase(), margin: 8, hideOverlap: true },
+                axisLabel: { ...axisLabelBase(), hideOverlap: true },
             },
             yAxis: yAxis(Math.max(0, ...rows.map(r => r.focus))),
             series: series(weekdays, weekends, averages, averageLabel)

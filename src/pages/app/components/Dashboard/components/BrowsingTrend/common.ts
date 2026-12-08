@@ -48,11 +48,10 @@ export const base = (): Pick<EcOption, 'grid' | 'legend'> => ({
     grid: { left: 0, right: 4, top: 15, bottom: 50 },
     legend: {
         bottom: 0,
-        left: 'center',
         itemWidth: 8,
         itemHeight: 8,
         itemGap: 16,
-        textStyle: { color: getSecondaryTextColor(), fontSize: 12 },
+        textStyle: { color: getSecondaryTextColor() },
     }
 })
 
@@ -100,5 +99,5 @@ const bar = (data: number[], name: string, color?: string): BarSeriesOption => (
     name, data,
     barMaxWidth: 18,
     barWidth: '92%',
-    itemStyle: { color, borderRadius: 2, borderWidth: 0 },
+    itemStyle: { color, borderRadius: 2 },
 })
