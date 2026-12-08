@@ -9,7 +9,6 @@ import { getTooltipValue, isCalendarValue, type CalendarValue } from '@app/util/
 import { EchartsWrapper } from "@hooks"
 import { getCssVariable, getSecondaryTextColor } from '@pages/styles/variable'
 import { fmtDur, getWeekDays } from '@pages/util/time'
-import { groupBy } from "@util/array"
 import DateIterator from '@util/date-iterator'
 import { MILL_PER_HOUR, MILL_PER_MINUTE, StatDay, type StatRange } from '@util/day'
 import type {
@@ -65,19 +64,14 @@ const CELL = { gap: 6, ratio: 1.618 }
 const GRID = { left: 40, top: 4, right: 6, scrollBottom: 64, fitBottom: 52 }
 const VISUAL_MAP = { item: 10, textGap: 3, itemGap: 16, fontSize: 11.5, rowHeight: 14, rowGap: 6 }
 
-function getXAxisLabelMap(data: CalendarValue[]): { [x: string]: string } {
-    const result: Record<string, string> = {}
-    const xAndMonthMap = groupBy(data, e => e[0], grouped => new Set(grouped.map(a => a[3].substring(4, 6))))
+const colLabels = (colMonths: string[]): string[] => {
+    const fmt = dateFmt({ month: 'short' })
     let lastMonth: string | undefined
-    const fmt = dateFmt({ month: "short" })
-    Object.entries(xAndMonthMap).forEach(([x, monthSet]) => {
-        if (monthSet.size != 1) return
-        const currentMonth = Array.from(monthSet)[0]
-        if (!currentMonth || currentMonth === lastMonth) return
-        lastMonth = currentMonth
-        result[x] = fmt.format(new Date(0, parseInt(currentMonth) - 1))
+    return colMonths.map(month => {
+        if (!month || month === lastMonth) return ''
+        lastMonth = month
+        return fmt.format(new Temporal.PlainDate(2000, Number.parseInt(month), 1))
     })
-    return result
 }
 
 type Piece = {
@@ -94,17 +88,19 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
         if (!option) return {}
 
         const { dateRange, value, weekStart } = option
+        const colMonths: string[] = []
         const data = [...DateIterator.of(dateRange)].map((date, index) => {
             const dailyMills = value[date] || -1
-            const colIndex = parseInt((index / 7).toString())
+            const colIndex = Math.floor(index / 7)
             const weekDay = index % 7
             const x = colIndex, y = 7 - (1 + weekDay)
+            const month = date.substring(4, 6)
+            colMonths[colIndex] = colMonths[colIndex] === undefined || colMonths[colIndex] === month ? month : ''
             return [x, y, dailyMills, date] satisfies CalendarValue
         })
         const weekDays = getWeekDays(weekStart)
 
         const dom = this.getDom()
-        const xAxisLabelMap = getXAxisLabelMap(data)
         const labelColor = getSecondaryTextColor()
         const { width: boxW, height: boxH } = dom.getBoundingClientRect()
         const legendLines = this.legend()
@@ -168,21 +164,15 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
             }],
             xAxis: {
                 type: 'category',
-                data: Array.from({ length: weekCount }, (_, i) => `${i}`),
+                data: colLabels(colMonths),
                 axisLine: { show: false },
                 axisTick: { show: false, alignWithLabel: true },
-                axisLabel: {
-                    formatter: x => xAxisLabelMap[x] ?? '',
-                    margin: 6, fontSize: 10, color: labelColor,
-                },
+                axisLabel: { margin: 6, fontSize: 10, color: labelColor },
             },
             yAxis: {
                 type: 'category',
                 data: weekDays,
-                axisLabel: {
-                    formatter: (_, idx) => weekDays[idx] ?? '',
-                    margin: 8, fontSize: 10, color: labelColor,
-                },
+                axisLabel: { margin: 8, fontSize: 10, color: labelColor },
                 axisLine: { show: false },
                 axisTick: { show: false, alignWithLabel: true },
             },
