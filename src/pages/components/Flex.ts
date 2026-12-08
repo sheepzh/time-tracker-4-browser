@@ -11,7 +11,7 @@ type Props = {
     as?: keyof HTMLElementTagNameMap
     direction?: CSSProperties['flexDirection']
     column?: boolean
-    flex?: number
+    flex?: number | string
     align?: CSSProperties['alignItems']
     justify?: CSSProperties['justifyContent']
     shrink?: CSSProperties['flexShrink']
