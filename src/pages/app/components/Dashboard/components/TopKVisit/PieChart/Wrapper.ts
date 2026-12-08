@@ -1,7 +1,7 @@
 import { getSeriesPalette } from "@app/util/echarts"
 import { EchartsWrapper } from "@hooks"
 import type { ComposeOption, PieSeriesOption, TooltipComponentOption } from "echarts"
-import { formatTooltip, rowLabel } from '../common'
+import { rowLabel, tooltip } from '../common'
 import type { TopKRow } from '../types'
 
 type Row = TopKRow & { color?: string }
@@ -14,7 +14,7 @@ type EcOption = ComposeOption<
 class Wrapper extends EchartsWrapper<Row[], EcOption> {
     protected override isSizeSensitize: boolean = true
     override generateOption = (rows: Row[]): EcOption => ({
-        tooltip: { formatter: formatTooltip },
+        tooltip: tooltip(),
         series: {
             type: 'pie',
             radius: ['52%', '92%'],
