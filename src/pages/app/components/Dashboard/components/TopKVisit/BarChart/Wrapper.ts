@@ -1,9 +1,8 @@
-import { getOtherColor, getSeriesPalette, getTooltipParam } from '@app/util/echarts'
+import { getOtherColor, getSeriesPalette } from '@app/util/echarts'
 import { EchartsWrapper } from '@hooks'
-import { ptFmt } from '@i18n'
 import { getPrimaryTextColor, getSecondaryTextColor } from '@pages/styles/variable'
 import type { BarSeriesOption, ComposeOption, GridComponentOption, TooltipComponentOption, XAXisComponentOption, YAXisComponentOption } from 'echarts'
-import { durText, rowLabel, rowText } from '../common'
+import { durText, formatTooltip, pctText, rowLabel } from '../common'
 import type { TopKRow } from '../types'
 
 type EcOption = ComposeOption<
@@ -19,8 +18,6 @@ const COLUMN_GAP = 9
 const BAR_HEIGHT = 12
 const DUR_FONT_WEIGHT = 400, DUR_FONT_SIZE = 11
 const PCT_FONT_SIZE = 11
-
-const pctText = ({ percent }: TopKRow) => ptFmt(1).format(percent)
 
 export class Wrapper extends EchartsWrapper<TopKRow[], EcOption> {
     protected override generateOption(rows: TopKRow[]): Awaitable<EcOption> {
@@ -41,22 +38,7 @@ export class Wrapper extends EchartsWrapper<TopKRow[], EcOption> {
                 // Can't delete this two
                 top: 0, bottom: 0,
             },
-            tooltip: {
-                trigger: 'item',
-                borderWidth: 0,
-                formatter: params => {
-                    const data = getTooltipParam(params)?.data
-                    if (!data || typeof data !== 'object' || !('row' in data)) return ''
-                    const row = data.row as unknown as TopKRow
-                    return `
-                        <div>${rowText(row)}</div>
-                        <div style="display: flex; gap: 10px">
-                            <b>${durText(row.value)}</b>
-                            <span>${pctText(row)}</row>
-                        </div>
-                    `
-                }
-            },
+            tooltip: { formatter: formatTooltip },
             xAxis: {
                 type: 'value',
                 show: false,
