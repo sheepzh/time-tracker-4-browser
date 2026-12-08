@@ -1,46 +1,41 @@
-import { t } from '@app/locale'
 import { getSeriesPalette, getTooltipParam, tooltipDot } from "@app/util/echarts"
 import { EchartsWrapper } from "@hooks"
-import { getPrimaryTextColor } from '@pages/styles/variable'
-import { generateSiteLabel } from '@util/site'
-import type { ComposeOption, GridComponentOption, PieSeriesOption, TooltipComponentOption } from "echarts"
+import type { ComposeOption, PieSeriesOption, TooltipComponentOption } from "echarts"
+import { durText, rowLabel, rowText } from '../common'
 import type { TopKRow } from '../types'
+
+type Row = TopKRow & { color?: string }
 
 type EcOption = ComposeOption<
     | PieSeriesOption
-    | GridComponentOption
     | TooltipComponentOption
 >
 
-class Wrapper extends EchartsWrapper<TopKRow[], EcOption> {
+class Wrapper extends EchartsWrapper<Row[], EcOption> {
     protected override isSizeSensitize: boolean = true
-    override generateOption = (data: TopKRow[]): EcOption => ({
+    override generateOption = (rows: Row[]): EcOption => ({
         tooltip: {
-            show: true,
-            borderWidth: 0,
             formatter(params) {
-                const param = getTooltipParam(params)
-                if (!param) return ''
-                const { color, data } = param
-                const row = data as TopKRow
-                const label = row.other
-                    ? t(msg => msg.dashboard.topK.other, { count: row.count })
-                    : generateSiteLabel(row.host, row.alias)
-                return `${tooltipDot(color)} ${label}<br/><b>${row.value}</b>`
+                const { data } = getTooltipParam(params) ?? {}
+                if (!data || typeof data !== 'object' || !('row' in data)) return ''
+                const row = data.row as unknown as Row
+                return `${tooltipDot(row.color)} ${rowText(row)}<br/><b>${durText(row.value)}</b>`
             }
         },
         series: {
-            top: '10%',
-            height: '90%',
-            name: 'TopK',
             type: 'pie',
-            radius: [20, 80],
+            radius: ['52%', '92%'],
             center: ['50%', '50%'],
-            roseType: 'area',
+            itemStyle: { borderRadius: 2 },
+            padAngle: 1,
             color: getSeriesPalette(),
-            itemStyle: { borderRadius: 4 },
-            label: { color: getPrimaryTextColor() },
-            data,
+            label: { show: false },
+            data: rows.map(row => ({
+                name: rowLabel(row),
+                value: row.value,
+                row,
+                itemStyle: { color: row.color },
+            })),
         }
     })
 }

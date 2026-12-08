@@ -2,9 +2,8 @@ import { getOtherColor, getSeriesPalette, getTooltipParam } from '@app/util/echa
 import { EchartsWrapper } from '@hooks'
 import { ptFmt } from '@i18n'
 import { getPrimaryTextColor, getSecondaryTextColor } from '@pages/styles/variable'
-import { fmtDur } from '@pages/util/time'
 import type { BarSeriesOption, ComposeOption, GridComponentOption, TooltipComponentOption, XAXisComponentOption, YAXisComponentOption } from 'echarts'
-import { rowLabel } from '../common'
+import { durText, rowLabel, rowText } from '../common'
 import type { TopKRow } from '../types'
 
 type EcOption = ComposeOption<
@@ -21,7 +20,6 @@ const BAR_HEIGHT = 12
 const DUR_FONT_WEIGHT = 400, DUR_FONT_SIZE = 11
 const PCT_FONT_SIZE = 11
 
-const durText = ({ value }: TopKRow) => fmtDur(value, { format: 'auto', fraction: 0 })
 const pctText = ({ percent }: TopKRow) => ptFmt(1).format(percent)
 
 export class Wrapper extends EchartsWrapper<TopKRow[], EcOption> {
@@ -29,7 +27,7 @@ export class Wrapper extends EchartsWrapper<TopKRow[], EcOption> {
         const labels = rows.map(rowLabel)
         const max = Math.max(0, ...rows.filter(r => !r.other).map(r => r.value))
         const [durWidth, pctWidth] = rows.reduce<[number, number]>(([d, p], r) => {
-            const dw = this.measureText(durText(r), DUR_FONT_SIZE, DUR_FONT_WEIGHT)
+            const dw = this.measureText(durText(r.value), DUR_FONT_SIZE, DUR_FONT_WEIGHT)
             const pw = this.measureText(pctText(r), PCT_FONT_SIZE)
             return [Math.max(d, dw), Math.max(p, pw)]
         }, [0, 0])
@@ -50,7 +48,13 @@ export class Wrapper extends EchartsWrapper<TopKRow[], EcOption> {
                     const data = getTooltipParam(params)?.data
                     if (!data || typeof data !== 'object' || !('row' in data)) return ''
                     const row = data.row as unknown as TopKRow
-                    return `${rowLabel(row)}<br/><b>${durText(row)}</b> ${pctText(row)}`
+                    return `
+                        <div>${rowText(row)}</div>
+                        <div style="display: flex; gap: 10px">
+                            <b>${durText(row.value)}</b>
+                            <span>${pctText(row)}</row>
+                        </div>
+                    `
                 }
             },
             xAxis: {
@@ -82,7 +86,7 @@ export class Wrapper extends EchartsWrapper<TopKRow[], EcOption> {
                     fontSize: 12,
                     formatter: (_, rank: number) => {
                         const row = rows[rank]
-                        return row ? `{dur|${durText(row)}}{pct|${pctText(row)}}` : ''
+                        return row ? `{dur|${durText(row.value)}}{pct|${pctText(row)}}` : ''
                     },
                     rich: {
                         dur: {
