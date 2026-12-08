@@ -58,7 +58,7 @@ const bandLabel = (max: HeatBin['max'], prev: HeatBin['max']): string => {
     if (!max) return `${UNIT[prev.unit].fmt.format(prev.value)}+`
     const { fmt, conversion: prevCvs } = UNIT[prev.unit]
     const maxVal = (max.value * UNIT[max.unit].conversion / prevCvs)
-    return fmt.formatRange(prev.value / prevCvs, maxVal)
+    return fmt.formatRange(prev.value, maxVal)
 }
 
 const CELL = { gap: 6, ratio: 1.618 }
