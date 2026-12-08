@@ -8,10 +8,9 @@
 import resource from './dashboard-resource.json'
 
 export type DashboardMessage = {
-    heatMap: {
-        title0: string
-        title1: string
-    },
+    calendar: {
+        title: string
+    }
     topK: {
         title: string
         other: string
