@@ -8,10 +8,10 @@ import { dateFmt, unitFmt } from '@app/locale'
 import { getTooltipValue, isCalendarValue, type CalendarValue } from '@app/util/echarts'
 import { EchartsWrapper } from "@hooks"
 import { getCssVariable, getSecondaryTextColor } from '@pages/styles/variable'
-import { cvt2LocaleDate, fmtDur, getWeekDays } from '@pages/util/time'
+import { fmtDur, getWeekDays } from '@pages/util/time'
 import { groupBy } from "@util/array"
 import DateIterator from '@util/date-iterator'
-import { MILL_PER_HOUR, MILL_PER_MINUTE, type StatRange } from '@util/day'
+import { MILL_PER_HOUR, MILL_PER_MINUTE, StatDay, type StatRange } from '@util/day'
 import type {
     ComposeOption, DataZoomComponentOption, GridComponentOption, ScatterSeriesOption, TooltipComponentOption,
     VisualMapComponentOption,
@@ -125,6 +125,7 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
         const needScroll = availW > 0 && visible < weekCount
         const startRatio = weekCount ? ((weekCount - visible) / weekCount) * 100 : 0
         const gridBottom = (needScroll ? GRID.scrollBottom : GRID.fitBottom) + legendHeight
+        const tooltipDateFmt = dateFmt({ year: 'numeric', month: 'short', day: 'numeric' })
 
         return {
             tooltip: {
@@ -132,7 +133,9 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
                 formatter: params => {
                     const value = getTooltipValue(params)
                     if (!isCalendarValue(value) || value[2] <= 0) return ''
-                    return `${cvt2LocaleDate(value[3])}<br /><b>${fmtDur(value[2])}</b>`
+                    const day = StatDay.parse(value[3])
+                    if (!day) return ''
+                    return `${tooltipDateFmt.format(day.toDate())}<br /><b>${fmtDur(value[2])}</b>`
                 },
             },
             grid: { left: gridLeft, width: gridW, top: GRID.top, bottom: gridBottom },
