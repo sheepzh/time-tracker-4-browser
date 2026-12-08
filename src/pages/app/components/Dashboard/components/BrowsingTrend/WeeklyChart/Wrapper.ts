@@ -60,7 +60,7 @@ export class Wrapper extends EchartsWrapper<WeeklyRow[], EcOption> {
                 ...axisBase(),
                 type: 'category',
                 data: xAxisData,
-                axisLabel: { ...axisLabelBase(), margin: 8, interval: 0 },
+                axisLabel: axisLabelBase(),
             },
             yAxis: yAxis(totalMax),
             series: series(weekdays, weekends, averages, averageLabel)

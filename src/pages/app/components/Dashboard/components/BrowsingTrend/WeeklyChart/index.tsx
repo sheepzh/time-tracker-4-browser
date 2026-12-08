@@ -3,7 +3,7 @@ import { useDayOffset, useEcharts, useRemoteValue, useRequest } from '@hooks'
 import { groupBy, sum } from '@util/array'
 import DateIterator from '@util/date-iterator'
 import type { StatDay } from '@util/day'
-import { defineComponent } from 'vue'
+import { computed, defineComponent } from 'vue'
 import { isWeekend } from '../common'
 import { WEEKLY_AVG_WIN, Wrapper, type WeeklyRow } from './Wrapper'
 
@@ -38,10 +38,11 @@ const query = async (remote: boolean, today: StatDay, weekStart: tt4b.WeekStart)
 const WeeklyChart = defineComponent<{}>(() => {
     const remote = useRemoteValue()
     const { today, weekStart } = useDayOffset()
-    const { data } = useRequest(() => query(remote.value, today.value, weekStart.value))
-    const { elRef } = useEcharts(Wrapper, () => data.value ?? [])
+    const { data, loading } = useRequest(() => query(remote.value, today.value, weekStart.value))
+    const rows = computed(() => data.value ?? [])
+    const { elRef } = useEcharts(Wrapper, rows)
 
-    return () => <div ref={elRef} style={{ flex: 1, minHeight: 0 }} />
+    return () => <div ref={elRef} v-loading={loading.value} style={{ flex: 1, minHeight: 0 }} />
 })
 
 export default WeeklyChart
