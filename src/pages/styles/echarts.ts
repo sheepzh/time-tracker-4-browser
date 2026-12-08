@@ -3,14 +3,14 @@ import { injectGlobal } from '@emotion/css'
 export const injectEchartsCss = () => {
     injectGlobal`
         :root {
-            --echarts-series-color-1: #0891b3;
-            --echarts-series-color-2: #e5397b;
+            --echarts-series-color-1: #e5397b;
+            --echarts-series-color-2: #0891b3;
             --echarts-series-color-3: #d97706;
             --echarts-series-color-4: #7c3aed;
             --echarts-series-color-5: #3b5bdb;
             --echarts-series-color-6: #ea580c;
             --echarts-series-color-7: #65a30d;
-            --echarts-series-color-other: #64748b;
+            --echarts-series-color-other: #c7cbd1;
 
             --echarts-step-color-1: var(--echarts-series-color-5);
             --echarts-step-color-2: var(--echarts-series-color-2);
@@ -31,8 +31,8 @@ export const injectEchartsCss = () => {
             --echarts-heat-4: #9c1450;
             --echarts-heat-5: #7a0f42;
             --echarts-heat-na: #eceef2;
-            --echarts-heat-border: rgba(20, 22, 30, 0.14)
-            --echarts-scroll-thumb: rgba(20, 22, 30, 0.26)
+            --echarts-heat-border: rgba(20, 22, 30, 0.14);
+            --echarts-scroll-thumb: rgba(20, 22, 30, 0.26);
         }
 
         html[data-theme='dark']:root {
@@ -58,8 +58,8 @@ export const injectEchartsCss = () => {
             --echarts-heat-4: #ff4d8d;
             --echarts-heat-5: #ff8ab5;
             --echarts-heat-na: #2a2d34;
-            --echarts-heat-border: rgba(255, 255, 255, 0.09)
-            --echarts-scroll-thumb: rgba(255, 255, 255, 0.28)
+            --echarts-heat-border: rgba(255, 255, 255, 0.09);
+            --echarts-scroll-thumb: rgba(255, 255, 255, 0.28);
         }
     `
 }

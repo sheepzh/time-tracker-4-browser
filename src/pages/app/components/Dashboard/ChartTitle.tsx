@@ -29,7 +29,7 @@ const useRadioStyle = () => {
     const ns = useNamespace('radio')
     const inner = `.${ns.be('button', 'inner')}`
     const idleButton = `.${ns.b('button')}:not(.${ns.is('active')})`
-    const selectedColor = '--echarts-series-color-2'
+    const selectedColor = '--echarts-series-color-1'
 
     return css`
         &&& {
