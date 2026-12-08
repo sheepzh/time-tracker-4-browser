@@ -96,7 +96,7 @@ const SetupForm = defineComponent<{}>(() => {
                         {t(msg => msg.focus.policy[form.policy].desc)}
                     </ElText>
                 </Flex>
-                <Flex flex={1} width='100%' style={{ minHeight: 0 } satisfies StyleValue}>
+                <Flex flex={1} width='100%' minHeight>
                     <CondEditor
                         modelValue={form.cond}
                         onChange={v => form.cond = v}

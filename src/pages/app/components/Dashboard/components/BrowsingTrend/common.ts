@@ -79,7 +79,7 @@ export const series = (weekdays: number[], weekends: number[], avg: number[], av
     const palette = getSeriesPalette()
     const avgColor = palette[2]
     return [
-        bar(weekdays, t(msg => msg.dashboard.browsing.weekdays), palette[1]),
+        bar(weekdays, t(msg => msg.dashboard.browsing.weekdays), palette[0]),
         bar(weekends, t(msg => msg.dashboard.browsing.weekends), palette[3]),
         {
             name: avgLabel,

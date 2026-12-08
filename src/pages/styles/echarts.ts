@@ -30,11 +30,14 @@ export const injectEchartsCss = () => {
             --echarts-heat-3: #c2185b;
             --echarts-heat-4: #9c1450;
             --echarts-heat-5: #7a0f42;
+            --echarts-heat-na: #eceef2;
+            --echarts-heat-border: rgba(20, 22, 30, 0.14)
+            --echarts-scroll-thumb: rgba(20, 22, 30, 0.26)
         }
 
         html[data-theme='dark']:root {
-            --echarts-series-color-1: #00c5c9;
-            --echarts-series-color-2: #f72585;
+            --echarts-series-color-1: #f72585;
+            --echarts-series-color-2: #00c5c9;
             --echarts-series-color-3: #ffd600;
             --echarts-series-color-4: #b36bff;
             --echarts-series-color-5: #6d8dff;
@@ -54,6 +57,9 @@ export const injectEchartsCss = () => {
             --echarts-heat-3: #d63d8b;
             --echarts-heat-4: #ff4d8d;
             --echarts-heat-5: #ff8ab5;
+            --echarts-heat-na: #2a2d34;
+            --echarts-heat-border: rgba(255, 255, 255, 0.09)
+            --echarts-scroll-thumb: rgba(255, 255, 255, 0.28)
         }
     `
 }

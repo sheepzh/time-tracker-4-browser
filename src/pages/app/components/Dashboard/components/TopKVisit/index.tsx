@@ -89,7 +89,7 @@ const _default = defineComponent(() => {
                     />
                 </Flex>
             </Flex>
-            <Flex flex={1} style={{ minHeight: 0 }}>
+            <Flex flex={1} minHeight>
                 {mode.value === 'bar'
                     ? <BarChart rows={data.value ?? []} />
                     : <PieChart rows={data.value ?? []} />
