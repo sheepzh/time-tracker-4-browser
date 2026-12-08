@@ -1,10 +1,5 @@
 {
     "zh_CN": {
-        "heatMap": {
-            "title0": "近一年上网总时长超过 {hour} 小时",
-            "title1": "近一年上网总时长不足 1 小时"
-        },
-        "indicator": {},
         "timeline": {
             "title": "近 {n} 天时间线",
             "busyScore": "忙碌指数",
@@ -14,11 +9,6 @@
         }
     },
     "zh_TW": {
-        "heatMap": {
-            "title0": "近一年瀏覽時數超過 {hour} 小時",
-            "title1": "近一年瀏覽時數少於 1 小時"
-        },
-        "indicator": {},
         "timeline": {
             "title": "最近 {n} 天的時間線",
             "busyScore": "繁忙度",
@@ -28,9 +18,8 @@
         }
     },
     "en": {
-        "heatMap": {
-            "title0": "Browsed over {hour} hours in the last year",
-            "title1": "Browsed less than 1 hour last year"
+        "calendar": {
+            "title": "Browsing duration exceeding {duration} (past year)"
         },
         "topK": {
             "title": "Top sites",
@@ -60,21 +49,11 @@
         }
     },
     "ja": {
-        "heatMap": {
-            "title0": "去年は {hour} 時間以上閲覧した",
-            "title1": "過去1年間の閲覧時間は1時間未満です"
-        },
-        "indicator": {},
         "timeline": {
             "focusScore": "フォーカス度"
         }
     },
     "pt_PT": {
-        "heatMap": {
-            "title0": "Navegou por {hour} no último ano",
-            "title1": "Navegou menos que 1 hora no último ano"
-        },
-        "indicator": {},
         "timeline": {
             "title": "Linha do tempo dos últimos {n} dias",
             "busyScore": "Ocupado",
@@ -84,11 +63,6 @@
         }
     },
     "uk": {
-        "heatMap": {
-            "title0": "Перегляд понад {hour} годин за минулий рік",
-            "title1": "Перегляд менш ніж 1 годину за минулий рік"
-        },
-        "indicator": {},
         "timeline": {
             "title": "Хронологія останніх {n} днів",
             "busyScore": "Зайнятість",
@@ -98,11 +72,6 @@
         }
     },
     "es": {
-        "heatMap": {
-            "title0": "Navegó más de {hour} horas en el último año",
-            "title1": "Navegó menos de 1 hora en el último año"
-        },
-        "indicator": {},
         "timeline": {
             "title": "Línea de tiempo de los últimos {n} días",
             "busyScore": "Ocupación",
@@ -112,11 +81,6 @@
         }
     },
     "de": {
-        "heatMap": {
-            "title0": "Durchsuchte über {hour} Stunden im letzten Jahr",
-            "title1": "Durchsucht weniger als 1 Stunde im letzten Jahr"
-        },
-        "indicator": {},
         "timeline": {
             "title": "Zeitleiste der letzten {n} Tage",
             "busyScore": "Geschäftigkeit",
@@ -126,11 +90,6 @@
         }
     },
     "fr": {
-        "heatMap": {
-            "title0": "Visité pendant plus de {hour} heures durant l'année dernière",
-            "title1": "Parcouru moins d'une heure l'année dernière"
-        },
-        "indicator": {},
         "timeline": {
             "title": "Chronologie des derniers {n} jours",
             "busyScore": "Niveau d'occupation",
@@ -140,11 +99,6 @@
         }
     },
     "ru": {
-        "heatMap": {
-            "title0": "За последний год просмотрено более {hour} часов",
-            "title1": "За последний год просмотрено менее 1 часа"
-        },
-        "indicator": {},
         "timeline": {
             "title": "Лента времени последних {n} дней",
             "busyScore": "Занятость",
@@ -154,11 +108,6 @@
         }
     },
     "ar": {
-        "heatMap": {
-            "title0": "تم التصفح لأكثر من {hour} ساعات في العام الماضي",
-            "title1": "تم التصفح أقل من ساعة في العام الماضي"
-        },
-        "indicator": {},
         "timeline": {
             "title": "الجدول الزمني لآخر {n} أيام",
             "busyScore": "تقييم الإنشغال",
@@ -166,11 +115,6 @@
         }
     },
     "tr": {
-        "heatMap": {
-            "title0": "Geçen yıldan {hour} saat daha fazla gezindiniz",
-            "title1": "Geçen yıl 1 saatten daha az gezindiniz"
-        },
-        "indicator": {},
         "timeline": {
             "title": "Son {n} günün zaman çizelgesi",
             "busyScore": "Yoğunluk",
@@ -180,11 +124,6 @@
         }
     },
     "pl": {
-        "heatMap": {
-            "title0": "Przeglądano przez {hour} godzin w zeszłym roku",
-            "title1": "Przeglądano mniej niż 1 godzinę w ubiegłym roku"
-        },
-        "indicator": {},
         "timeline": {
             "title": "Oś czasu ostatnich {n} dni",
             "busyScore": "Aktywność",
@@ -194,11 +133,6 @@
         }
     },
     "it": {
-        "heatMap": {
-            "title0": "Navigato per {hour} ore nell'ultimo anno",
-            "title1": "Navigato meno di 1 ora l'anno scorso"
-        },
-        "indicator": {},
         "timeline": {
             "title": "Cronologia degli ultimi {n} giorni",
             "busyScore": "Frenesia",
