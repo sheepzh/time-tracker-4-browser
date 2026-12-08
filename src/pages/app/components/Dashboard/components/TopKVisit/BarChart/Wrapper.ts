@@ -2,7 +2,7 @@ import { getOtherColor, getSeriesPalette } from '@app/util/echarts'
 import { EchartsWrapper } from '@hooks'
 import { getPrimaryTextColor, getSecondaryTextColor } from '@pages/styles/variable'
 import type { BarSeriesOption, ComposeOption, GridComponentOption, TooltipComponentOption, XAXisComponentOption, YAXisComponentOption } from 'echarts'
-import { durText, formatTooltip, pctText, rowLabel } from '../common'
+import { durText, pctText, rowLabel, tooltip } from '../common'
 import type { TopKRow } from '../types'
 
 type EcOption = ComposeOption<
@@ -38,7 +38,7 @@ export class Wrapper extends EchartsWrapper<TopKRow[], EcOption> {
                 // Can't delete this two
                 top: 0, bottom: 0,
             },
-            tooltip: { formatter: formatTooltip },
+            tooltip: tooltip(),
             xAxis: {
                 type: 'value',
                 show: false,
