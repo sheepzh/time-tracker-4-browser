@@ -53,7 +53,6 @@ export class Wrapper extends EchartsWrapper<TopKRow[], EcOption> {
                     width: LABEL_WIDTH,
                     overflow: 'truncate',
                     margin: LABEL_WIDTH + COLUMN_GAP,
-                    fontSize: 12,
                     color: primaryColor,
                 },
                 axisLine: { show: false },
@@ -65,7 +64,6 @@ export class Wrapper extends EchartsWrapper<TopKRow[], EcOption> {
                 axisLabel: {
                     align: 'left',
                     margin: COLUMN_GAP,
-                    fontSize: 12,
                     formatter: (_, rank: number) => {
                         const row = rows[rank]
                         return row ? `{dur|${durText(row.value)}}{pct|${pctText(row)}}` : ''

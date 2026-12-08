@@ -18,7 +18,6 @@ class Wrapper extends EchartsWrapper<Row[], EcOption> {
         series: {
             type: 'pie',
             radius: ['52%', '92%'],
-            center: ['50%', '50%'],
             itemStyle: { borderRadius: 2 },
             padAngle: 1,
             color: getSeriesPalette(),

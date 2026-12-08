@@ -31,12 +31,13 @@ const query = async (remote: boolean, today: StatDay) => {
 const DailyChart = defineComponent<{}>(() => {
     const remote = useRemoteValue()
     const { today } = useDayOffset()
-    const { data } = useRequest(() => query(remote.value, today.value))
+    const { data, loading } = useRequest(() => query(remote.value, today.value))
     const delta = computed(() => data.value?.delta)
-    const { elRef } = useEcharts(Wrapper, () => data.value?.rows ?? [])
+    const rows = computed(() => data.value?.rows ?? [])
+    const { elRef } = useEcharts(Wrapper, rows)
 
     return () => <>
-        <div style={{ flex: 1, minHeight: 0 }} ref={elRef} />
+        <div style={{ flex: 1, minHeight: 0 }} ref={elRef} v-loading={loading.value} />
         {!!delta.value && <Teleport defer to={`#${DELTA_SLOT}`}>
             <Flex
                 inline align='center' gap={4}

@@ -59,7 +59,7 @@ const _default = defineComponent(() => {
     const day = localRef('dashboard-top-k-day', isInt, 30)
     const remote = useRemoteValue()
     const { today } = useDayOffset()
-    const { data } = useRequest(() => query(today.value, day.value, remote.value))
+    const { data, loading } = useRequest(() => query(today.value, day.value, remote.value), { defaultValue: [] })
 
     return () => (
         <Flex column gap={4} height="100%">
@@ -89,11 +89,8 @@ const _default = defineComponent(() => {
                     />
                 </Flex>
             </Flex>
-            <Flex flex={1} minHeight>
-                {mode.value === 'bar'
-                    ? <BarChart rows={data.value ?? []} />
-                    : <PieChart rows={data.value ?? []} />
-                }
+            <Flex v-loading={loading.value} flex={1} minHeight>
+                {mode.value === 'bar' ? <BarChart rows={data.value} /> : <PieChart rows={data.value} />}
             </Flex>
         </Flex>
     )
