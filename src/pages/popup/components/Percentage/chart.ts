@@ -1,4 +1,4 @@
-import { getIconUrl, getRuntimeName } from "@api/chrome/runtime"
+import { getIconUrl } from "@api/chrome/runtime"
 import { createTab } from "@api/chrome/tab"
 import { generateQrCanvas } from "@pages/util/qrcode"
 import { getCssVariable, getInfoColor, getPrimaryTextColor, getSecondaryTextColor } from "@pages/util/style"
@@ -140,7 +140,7 @@ async function saveWithWatermark(instance: ECharts) {
     ctx.textBaseline = 'middle'
     ctx.fillStyle = textColor
     ctx.font = `bold ${nameFontSize}px sans-serif`
-    ctx.fillText(getRuntimeName(), textX, footerTop + Math.round(footerHeight * 0.35))
+    ctx.fillText(t(msg => msg.meta.name), textX, footerTop + Math.round(footerHeight * 0.35))
 
     ctx.font = `${subFontSize}px sans-serif`
     ctx.fillStyle = subTextColor
