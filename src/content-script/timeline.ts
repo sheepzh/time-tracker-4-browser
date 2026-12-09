@@ -7,15 +7,19 @@ export default class TimelineCollector {
      * Bind page visibility and focus events
      */
     init() {
+        // NOTE: PDF files on Edge was hosted by builtin extension. Can't be tracked here
+        // to fix it via background way later
         const onStateChange = () => {
-            if (document.hidden) {
-                this.#collect()
-            } else {
+            if (!document.hidden && document.hasFocus()) {
                 this.startTime ??= Date.now()
+            } else {
+                this.#collect()
             }
         }
 
         document.addEventListener('visibilitychange', onStateChange)
+        window.addEventListener('focus', onStateChange)
+        window.addEventListener('bluR', onStateChange)
         window.addEventListener('beforeunload', () => this.#collect())
 
         if (document.readyState === 'complete') {
