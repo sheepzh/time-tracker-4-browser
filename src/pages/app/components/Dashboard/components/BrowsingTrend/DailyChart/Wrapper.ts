@@ -1,10 +1,10 @@
 import { t } from '@app/locale'
-import { getTooltipParam, tooltipFlexLine } from '@app/util/echarts'
+import { axisBase, axisLabelBase, getTooltipParam, hourAxis, tooltipFlexLine } from '@app/util/echarts'
 import { EchartsWrapper } from '@hooks'
 import { dateFmt } from '@i18n'
 import { fmtDur } from '@pages/util/time'
 import type { StatDay } from '@util/day'
-import { axisBase, axisLabelBase, base, isWeekend, series, TOOLTIP_DATE_FMT, tooltipBase, yAxis, type EcOption } from '../common'
+import { base, isWeekend, series, TOOLTIP_DATE_FMT, tooltipBase, type EcOption } from '../common'
 
 export const DAILY_AVE_WIN = 7
 
@@ -52,7 +52,7 @@ export class Wrapper extends EchartsWrapper<DailyRow[], EcOption> {
                 data: rows.map(r => axisFmt.format(r.date.toDate())),
                 axisLabel: { ...axisLabelBase(), hideOverlap: true },
             },
-            yAxis: yAxis(Math.max(0, ...rows.map(r => r.focus))),
+            yAxis: hourAxis(Math.max(0, ...rows.map(r => r.focus))),
             series: series(weekdays, weekends, averages, averageLabel)
         }
     }

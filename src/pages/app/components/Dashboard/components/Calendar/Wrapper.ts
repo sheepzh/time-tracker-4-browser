@@ -11,6 +11,7 @@ import { getCssVariable, getSecondaryTextColor } from '@pages/styles/variable'
 import { fmtDur, getWeekDays } from '@pages/util/time'
 import DateIterator from '@util/date-iterator'
 import { MILL_PER_HOUR, MILL_PER_MINUTE, StatDay, type StatRange } from '@util/day'
+import { clamp } from '@util/number'
 import type {
     ComposeOption, DataZoomComponentOption, GridComponentOption, ScatterSeriesOption, TooltipComponentOption,
     VisualMapComponentOption,
@@ -60,18 +61,25 @@ const bandLabel = (max: HeatBin['max'], prev: HeatBin['max']): string => {
     return fmt.formatRange(prev.value, maxVal)
 }
 
-const CELL = { gap: 6, ratio: 1.618 }
+const CELL = { gap: 6 }
 const GRID = { left: 40, top: 4, right: 6, scrollBottom: 64, fitBottom: 52 }
 const VISUAL_MAP = { item: 10, textGap: 3, itemGap: 16, fontSize: 11.5, rowHeight: 14, rowGap: 6 }
 
-const colLabels = (colMonths: string[]): string[] => {
+const colLabels = (dateRange: StatRange): string[] => {
     const fmt = dateFmt({ month: 'short' })
-    let lastMonth: string | undefined
-    return colMonths.map(month => {
-        if (!month || month === lastMonth) return ''
-        lastMonth = month
-        return fmt.format(new Temporal.PlainDate(2000, Number.parseInt(month), 1))
-    })
+    const labels: string[] = []
+    let lastMonth: number | undefined
+    for (let ws = dateRange.start; ws <= dateRange.end; ws = ws.addDays(7)) {
+        const we = ws.addDays(6)
+        const uniqueMonth = ws.y === we.y && ws.m === we.m ? ws.m : undefined
+        if (uniqueMonth && uniqueMonth !== lastMonth) {
+            lastMonth = uniqueMonth
+            labels.push(fmt.format(new Temporal.PlainDate(2000, uniqueMonth, 1)))
+        } else {
+            labels.push('')
+        }
+    }
+    return labels
 }
 
 type Piece = {
@@ -88,39 +96,20 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
         if (!option) return {}
 
         const { dateRange, value, weekStart } = option
-        const colMonths: string[] = []
-        const data = [...DateIterator.of(dateRange)].map((date, index) => {
-            const dailyMills = value[date] || -1
-            const colIndex = Math.floor(index / 7)
-            const weekDay = index % 7
-            const x = colIndex, y = 7 - (1 + weekDay)
-            const month = date.substring(4, 6)
-            colMonths[colIndex] = colMonths[colIndex] === undefined || colMonths[colIndex] === month ? month : ''
-            return [x, y, dailyMills, date] satisfies CalendarValue
-        })
-        const weekDays = getWeekDays(weekStart)
+        const weekCount = Math.ceil(dateRange.days() / 7)
 
-        const dom = this.getDom()
+        const data: CalendarValue[] = [...DateIterator.of(dateRange)].map((date, i) => [Math.floor(i / 7), 6 - i % 7, value[date] || -1, date])
+
         const labelColor = getSecondaryTextColor()
-        const { width: boxW, height: boxH } = dom.getBoundingClientRect()
-        const legendLines = this.legend()
-        const legendStep = VISUAL_MAP.rowHeight + VISUAL_MAP.rowGap
-        const legendHeight = (legendLines.length - 1) * legendStep
-        const inLine = (line: Piece[], value: number) => line.some(({ min, max }) => min <= value && value < max)
-        const rowCount = weekDays.length
-        const weekCount = new Set(data.map(v => v[0])).size
+        const { clientWidth: boxW, clientHeight: boxH } = this.getDom()
+        const legend = this.legend(boxW)
         const availW = Math.max(0, boxW - GRID.left - GRID.right)
-        const availH = Math.max(0, boxH - GRID.top - GRID.scrollBottom - legendHeight)
-        const cellH = Math.max(1, availH / rowCount - CELL.gap)
-        const wideW = cellH * CELL.ratio
-        const spreadW = (cell: number) => weekCount * (cell + CELL.gap)
-        const cellW = availW > spreadW(wideW) ? wideW : availW >= spreadW(cellH) ? availW / weekCount - CELL.gap : cellH
-        const gridW = Math.min(availW, spreadW(wideW))
-        const gridLeft = GRID.left + (availW - gridW) / 2
-        const visible = Math.max(1, Math.min(weekCount, Math.floor(availW / (cellH + CELL.gap))))
-        const needScroll = availW > 0 && visible < weekCount
+        const fitSize = Math.max(1, (boxH - GRID.top - GRID.fitBottom - legend.height) / 7 - CELL.gap)
+        const showScroll = availW > 0 && clamp(Math.floor(availW / (fitSize + CELL.gap)), 1, weekCount) < weekCount
+        const reserve = showScroll ? GRID.scrollBottom : GRID.fitBottom
+        const cellSize = Math.max(1, (boxH - GRID.top - reserve - legend.height) / 7 - CELL.gap)
+        const visible = clamp(Math.floor(availW / (cellSize + CELL.gap)), 1, weekCount)
         const startRatio = weekCount ? ((weekCount - visible) / weekCount) * 100 : 0
-        const gridBottom = (needScroll ? GRID.scrollBottom : GRID.fitBottom) + legendHeight
         const tooltipDateFmt = dateFmt({ year: 'numeric', month: 'short', day: 'numeric' })
 
         return {
@@ -134,7 +123,12 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
                     return `${tooltipDateFmt.format(day.toDate())}<br /><b>${fmtDur(value[2])}</b>`
                 },
             },
-            grid: { left: gridLeft, width: gridW, top: GRID.top, bottom: gridBottom },
+            grid: {
+                left: GRID.left,
+                width: availW,
+                top: GRID.top,
+                bottom: reserve + legend.height
+            },
             dataZoom: [{
                 type: 'inside',
                 start: startRatio,
@@ -147,9 +141,9 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
                 type: 'slider',
                 left: GRID.left,
                 right: GRID.right,
-                bottom: 34 + legendHeight,
+                bottom: 34 + legend.height,
                 height: 6,
-                show: needScroll,
+                show: showScroll,
                 start: startRatio,
                 zoomLock: true,
                 brushSelect: false,
@@ -162,25 +156,25 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
             }],
             xAxis: {
                 type: 'category',
-                data: colLabels(colMonths),
+                data: colLabels(dateRange),
                 axisLine: { show: false },
                 axisTick: { show: false },
-                axisLabel: { margin: 6, fontSize: 10, color: labelColor },
+                axisLabel: { margin: 6, fontSize: 10, color: labelColor, interval: 0 },
             },
             yAxis: {
                 type: 'category',
-                data: weekDays,
+                data: getWeekDays(weekStart),
                 axisLabel: { fontSize: 10, color: labelColor },
                 axisLine: { show: false },
                 axisTick: { show: false },
             },
-            visualMap: legendLines.map((pieces, idx) => ({
+            visualMap: legend.lines.map((pieces, idx) => ({
                 type: 'piecewise',
                 dimension: 2,
                 seriesIndex: [idx],
                 orient: 'horizontal',
                 left: 'center',
-                bottom: (legendLines.length - 1 - idx) * legendStep,
+                bottom: (legend.lines.length - 1 - idx) * legend.step,
                 itemWidth: VISUAL_MAP.item,
                 itemHeight: VISUAL_MAP.item,
                 itemGap: VISUAL_MAP.itemGap,
@@ -188,10 +182,10 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
                 textStyle: { fontSize: VISUAL_MAP.fontSize, color: labelColor },
                 pieces,
             })),
-            series: legendLines.map(pieces => ({
+            series: legend.lines.map(pieces => ({
                 type: 'scatter',
                 symbol: 'roundRect',
-                symbolSize: [cellW, cellH],
+                symbolSize: cellSize,
                 itemStyle: {
                     borderWidth: 1,
                     borderColor: getCssVariable('--echarts-heat-border'),
@@ -203,19 +197,16 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
                         borderColor: getCssVariable('--echarts-series-color-1'),
                     },
                 },
-                data: data.filter(([, , value]) => inLine(pieces, value)).map(value => ({ value })),
+                data: data.filter(([, , v]) => pieces.some(({ min, max }) => min <= v && v < max)).map(value => ({ value })),
             })),
         }
     }
 
-    private legend() {
-        const boxW = this.getDomWidth()
-        const lines: Piece[][] = [[]]
+    private legend(boxW: number) {
+        let line: Piece[] = []
+        const lines: Piece[][] = []
         let used = 0
         HEAT_BINS.forEach(({ max, color }, idx) => {
-            const line = lines.at(-1)
-            if (!line) return // won't happen
-
             const prev = HEAT_BINS[idx - 1]?.max
             const piece: Piece = {
                 min: prev ? UNIT[prev.unit].conversion * prev.value : Number.NEGATIVE_INFINITY,
@@ -228,13 +219,17 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
                 + this.measureText(piece.label, VISUAL_MAP.fontSize)
             used += pw
             if (line.length && used > boxW) {
-                lines.push([piece])
+                line = [piece]
+                lines.push(line)
                 used = pw
             } else {
                 line.push(piece)
             }
         })
-        return lines
+
+        const step = VISUAL_MAP.rowHeight + VISUAL_MAP.rowGap
+        const height = (lines.length - 1) * step
+        return { lines, step, height }
     }
 }
 
