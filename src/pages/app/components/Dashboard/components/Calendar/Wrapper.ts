@@ -204,7 +204,7 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
 
     private legend(boxW: number) {
         let line: Piece[] = []
-        const lines: Piece[][] = []
+        const lines: Piece[][] = [line]
         let used = 0
         HEAT_BINS.forEach(({ max, color }, idx) => {
             const prev = HEAT_BINS[idx - 1]?.max
