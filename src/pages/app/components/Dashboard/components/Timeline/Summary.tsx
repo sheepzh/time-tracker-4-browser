@@ -5,7 +5,7 @@ import { groupBy } from '@util/array'
 import { MILL_PER_HOUR, MILL_PER_MINUTE } from '@util/day'
 import { ElIcon, ElRate, ElText, ElTooltip } from 'element-plus'
 import { computed, defineComponent, type FunctionalComponent } from 'vue'
-import { useTimelineContext } from './context'
+import type { TimelineData } from './types'
 
 const MAX_SCORE = 5
 
@@ -87,9 +87,8 @@ const Score: FunctionalComponent<{ score: number, label: string, desc: string }>
     </Flex>
 )
 
-const Summary = defineComponent<{}>(() => {
-    const { data } = useTimelineContext()
-    const scores = computed(() => analyze(data.value.activities))
+const Summary = defineComponent<{ data: TimelineData }>(props => {
+    const scores = computed(() => analyze(props.data.activities))
 
     return () => (
         <Flex column justify='center' gap={30} height='100%'>
@@ -105,6 +104,6 @@ const Summary = defineComponent<{}>(() => {
             />
         </Flex>
     )
-})
+}, { props: ['data'] })
 
 export default Summary

@@ -4,6 +4,7 @@ import { EchartsWrapper } from '@hooks'
 import { getPrimaryTextColor } from '@pages/styles/variable'
 import { fmtDur } from '@pages/util/time'
 import { groupBy, toMap } from '@util/array'
+import DateIterator from '@util/date-iterator'
 import { MILL_PER_HOUR, MILL_PER_MINUTE, MILL_PER_SECOND } from '@util/day'
 import { CATE_NOT_SET_ID } from '@util/site'
 import type {
@@ -11,7 +12,7 @@ import type {
     LegendComponentOption, TooltipComponentOption,
 } from 'echarts'
 import { graphic } from "echarts/core"
-import type { TimelineData } from '../context'
+import type { TimelineData } from '../types'
 
 export type BizData = TimelineData & {
     merge: tt4b.timeline.MergeMethod
@@ -97,8 +98,8 @@ const calcDataZoomDefaultRange = (series: { data: MyValue[] }[], cap: number): [
 }
 
 const DAY_FMT = dateFmt({ month: 'short', day: '2-digit' })
-const collectChartData = ({ activities, days, merge }: BizData) => {
-    const rows = days.map(day => ({
+const collectChartData = ({ activities, dateRange, merge }: BizData) => {
+    const rows = [...DateIterator.of(dateRange, d => d)].map(day => ({
         date: DAY_FMT.format(day.toDate()),
         range: [day.toLabel().getTime(), day.next().toLabel().getTime()] as const,
     }))

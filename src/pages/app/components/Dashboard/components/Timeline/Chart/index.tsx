@@ -5,21 +5,11 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { ChartTitle } from '@app/components/Dashboard/ChartTitle'
-import { t } from '@app/locale'
-import { Collection, Files, Link } from '@element-plus/icons-vue'
 import { useEcharts } from '@hooks'
-import { Flex, IconRadioGroup } from '@pages/components'
-import { type ECElementEvent, type ECharts } from "echarts/core"
-import { computed, defineComponent, type Component } from "vue"
-import { TIMELINE_DAY_COUNT, useTimelineContext } from '../context'
+import type { ECElementEvent, ECharts } from "echarts/core"
+import { computed, defineComponent } from "vue"
+import type { TimelineData } from '../types'
 import Wrapper, { type BizData, type EcOption } from './Wrapper'
-
-const CHART_CONFIG: Record<tt4b.timeline.MergeMethod, Component> = {
-    none: Files,
-    domain: Link,
-    cate: Collection,
-}
 
 const extractLegendSelected = (legends: EcOption['legend']): Record<string, boolean> => {
     if (!legends) return {}
@@ -51,9 +41,13 @@ const handleClick = (inst: ECharts, ev: ECElementEvent) => {
     seriesNames2Toggle.forEach(name => inst.dispatchAction({ type: "legendToggleSelect", name }))
 }
 
-const TimelineChart = defineComponent<{}>(() => {
-    const { data, merge, setMerge } = useTimelineContext()
-    const bizData = computed<BizData>(() => ({ ...data.value, merge: merge.value }))
+type Props = {
+    data: TimelineData
+    merge: tt4b.timeline.MergeMethod
+}
+
+const TimelineChart = defineComponent<Props>(props => {
+    const bizData = computed<BizData>(() => ({ ...props.data, merge: props.merge }))
 
     const { elRef } = useEcharts(Wrapper, bizData, {
         afterInit: ew => {
@@ -63,24 +57,7 @@ const TimelineChart = defineComponent<{}>(() => {
         }
     })
 
-    return () => (
-        <Flex height="100%" gap={4} column>
-            <ChartTitle>
-                <Flex justify='space-between'>
-                    <Flex align="center">
-                        {t(msg => msg.dashboard.timeline.title, { n: TIMELINE_DAY_COUNT })}
-                    </Flex>
-                    <IconRadioGroup
-                        size="small" narrow iconSize={12}
-                        modelValue={merge.value}
-                        onChange={val => setMerge(val as tt4b.timeline.MergeMethod)}
-                        options={Object.entries(CHART_CONFIG).map(([value, icon]) => ({ value, icon }))}
-                    />
-                </Flex>
-            </ChartTitle>
-            <div ref={elRef} style={{ flex: 1 }} />
-        </Flex>
-    )
-})
+    return () => <div ref={elRef} style={{ flex: 1 }} />
+}, { props: ['data', 'merge'] })
 
 export default TimelineChart
