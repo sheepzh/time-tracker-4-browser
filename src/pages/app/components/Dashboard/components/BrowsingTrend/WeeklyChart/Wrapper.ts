@@ -1,10 +1,10 @@
 import { t } from '@app/locale'
-import { getTooltipParam, tooltipFlexLine } from '@app/util/echarts'
+import { axisBase, axisLabelBase, getTooltipParam, hourAxis, tooltipFlexLine } from '@app/util/echarts'
 import { EchartsWrapper } from '@hooks'
 import { dateFmt } from '@i18n'
 import { fmtDur } from '@pages/util/time'
 import type { StatRange } from '@util/day'
-import { axisBase, axisLabelBase, base, series, TOOLTIP_DATE_FMT, tooltipBase, yAxis, type EcOption } from '../common'
+import { base, series, TOOLTIP_DATE_FMT, tooltipBase, type EcOption } from '../common'
 
 export const WEEKLY_AVG_WIN = 4
 
@@ -62,7 +62,7 @@ export class Wrapper extends EchartsWrapper<WeeklyRow[], EcOption> {
                 data: xAxisData,
                 axisLabel: axisLabelBase(),
             },
-            yAxis: yAxis(totalMax),
+            yAxis: hourAxis(totalMax),
             series: series(weekdays, weekends, averages, averageLabel)
         }
     }
