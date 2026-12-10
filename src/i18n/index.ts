@@ -200,7 +200,15 @@ export const tN = <MessageType>(messages: Messages<MessageType>, props: NodeTran
     return param ? Object.entries(param).reduce(findParamAndReplace, [result]) : result
 }
 
-const jsLocale = () => locale.replace('_', '-')
+const jsLocale = () => {
+    if (locale === 'zh_CN' || locale === 'zh_TW') {
+        // Not to use system language
+        return locale.replace('_', '-')
+    }
+    const main = locale.substring(0, 2)
+    const first = navigator.languages.find(l => l.startsWith(main))
+    return first ?? locale.replace('_', '-')
+}
 
 export const tNum = (val: number) => val.toLocaleString(jsLocale())
 
