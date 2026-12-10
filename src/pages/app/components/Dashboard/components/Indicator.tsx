@@ -15,7 +15,7 @@ import { indicatorColor } from '@pages/styles/variable'
 import { getStartOfDay } from "@pages/util/time"
 import { groupBy, sum } from '@util/array'
 import { MILL_PER_HOUR, MILL_PER_MINUTE, StatDay } from '@util/day'
-import { ElDivider, ElScrollbar } from "element-plus"
+import { ElDivider, ElScrollbar, ElTooltip } from "element-plus"
 import { computed, defineComponent, type FunctionalComponent } from "vue"
 
 type _Value = {
@@ -28,7 +28,7 @@ type _Value = {
 }
 
 const CLK_FMT = dateFmt({ hour: '2-digit', minute: '2-digit' })
-const MONTH_DAY_FMT = dateFmt({ month: 'short', day: 'numeric' })
+const MONTH_DAY_FMT = dateFmt({ year: 'numeric', month: 'short', day: 'numeric' })
 
 const fmtHrMin = <T,>(
     mills: number,
@@ -75,7 +75,7 @@ type MetricRowProps = {
     value?: string | number
 }
 const MetricRow: FunctionalComponent<MetricRowProps> = ({ label, value }, { slots }) => (
-    <Flex justify='space-between' align='center' gap={12} width='100%'>
+    <Flex justify='space-between' align='center' gap={12} width>
         <Flex
             fontSize='small'
             color='text-regular'
@@ -109,14 +109,15 @@ const TotalPart: FunctionalComponent<Intl.DurationFormatPart> = ({ unit, type, v
 }
 
 const BusiestDay: FunctionalComponent<{ value?: _Value['busiestDay'] }> = ({ value }) => {
-    if (!value) return '-'
     const day = StatDay.parse(value?.date)
-    if (!day) return undefined
+    if (!day || !value) return undefined
+    const dur = fmtHrMin(value.browsingTime, (f, input) => f.format(input))
     return <>
-        {fmtHrMin(value.browsingTime, (f, input) => f.format(input))}
-        <Box inline color='text-regular' fontWeight={400} style={{ marginInlineStart: '.35em' }}>
-            {MONTH_DAY_FMT.format(day.toDate())}
-        </Box>
+        <ElTooltip placement='top' content={dur}>
+            <Box inline color='text-primary' fontWeight={700} style={{ marginInlineStart: '.35em' }}>
+                {MONTH_DAY_FMT.format(day.toDate())}
+            </Box>
+        </ElTooltip>
     </>
 }
 
@@ -139,16 +140,13 @@ const _default = defineComponent(() => {
 
     return () => (
         <ElScrollbar style={{ flex: 1 }} viewStyle={{ height: '100%' }}>
-            <Flex
-                width='100%' height='100%'
-                column gap={4}
-                style={{ textAlign: ws.value.w <= 420 ? 'center' : 'start' }}
-            >
+            <Flex width height column gap={4} align={ws.value.w <= 420 ? 'center' : 'start'}>
                 <Box
                     fontSize='extra-small'
                     fontWeight={700}
                     color='text-regular'
-                    style={{ letterSpacing: '0.05em', textTransform: 'uppercase' }}
+                    textTransform='uppercase'
+                    style={{ letterSpacing: '0.05em' }}
                 >
                     {t(msg => msg.dashboard.indicator.totalBrowsing)}
                 </Box>
@@ -161,7 +159,7 @@ const _default = defineComponent(() => {
                     {totalParts.value.map((p, i) => <TotalPart key={i} {...p} />)}
                 </Box>
                 <ElDivider style={{ margin: '14px 0 16px' }} />
-                <Flex column flex={1} justify='space-around'>
+                <Flex column width flex={1} justify='space-around'>
                     <MetricRow label='busiestDay'>
                         <BusiestDay value={data.value?.busiestDay} />
                     </MetricRow>
