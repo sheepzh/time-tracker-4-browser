@@ -1,17 +1,19 @@
 import { dateFmt, t, unitFmt } from '@app/locale'
-import { getSeriesPalette, tooltipDot } from '@app/util/echarts'
+import { getSeriesPalette, getTooltipParam, LEGEND, tooltipDot } from '@app/util/echarts'
 import { EchartsWrapper } from '@hooks'
-import { getPrimaryTextColor } from '@pages/styles/variable'
+import { getPrimaryTextColor, getSecondaryTextColor } from '@pages/styles/variable'
 import { fmtDur } from '@pages/util/time'
 import { groupBy, toMap } from '@util/array'
 import DateIterator from '@util/date-iterator'
 import { MILL_PER_HOUR, MILL_PER_MINUTE, MILL_PER_SECOND } from '@util/day'
+import { clamp } from '@util/number'
 import { CATE_NOT_SET_ID } from '@util/site'
 import type {
     ComposeOption, CustomSeriesOption, CustomSeriesRenderItem, DataZoomComponentOption, GridComponentOption,
     LegendComponentOption, TooltipComponentOption,
 } from 'echarts'
 import { graphic } from "echarts/core"
+import { createObjectGuard, isNumber } from 'typescript-guard'
 import type { TimelineData } from '../types'
 
 export type BizData = TimelineData & {
@@ -58,30 +60,33 @@ const formatDuration = (duration: number): string => {
 
 const LEGEND_WIDTH = 180
 
+type Rect = Parameters<typeof graphic.clipRectByRect>[1]
+const isRect = createObjectGuard<Rect>({
+    x: isNumber,
+    y: isNumber,
+    width: isNumber,
+    height: isNumber,
+})
+
 const renderItem: CustomSeriesRenderItem = (params, api) => {
+    const coord = isRect(params.coordSys) ? params.coordSys : undefined
+    if (!coord) return undefined
+
     const categoryIndex = api.value(0)
     const [sX = 0, sY = 0] = api.coord([api.value(1), categoryIndex])
     const [eX = 0] = api.coord([api.value(2), categoryIndex])
 
     const size = api.size?.([0, 1])
     const height = ((Array.isArray(size) ? size[1] : size) ?? 0) * 0.6
-
-    const coordSys = params.coordSys as unknown as Parameters<typeof graphic.clipRectByRect>[1]
-
-    var rectShape = graphic.clipRectByRect({
-        x: sX,
-        y: sY - height / 2,
-        width: eX - sX,
-        height
-    }, coordSys)
-
-    return rectShape && {
+    const tickRect: Rect = {
+        x: sX, y: sY - height / 2,
+        width: eX - sX, height,
+    }
+    return {
         type: 'rect',
         transition: ['shape', 'style'],
-        shape: rectShape,
-        style: {
-            fill: api.visual('color'),
-        },
+        shape: graphic.clipRectByRect(tickRect, coord) ?? tickRect,
+        style: { fill: api.visual('color') },
         focus: 'series',
     }
 }
@@ -98,10 +103,10 @@ const calcDataZoomDefaultRange = (series: { data: MyValue[] }[], cap: number): [
 }
 
 const DAY_FMT = dateFmt({ month: 'short', day: '2-digit' })
-const collectChartData = ({ activities, dateRange, merge }: BizData) => {
+const collectChartData = ({ activities, dateRange, merge, dayStart }: BizData) => {
     const rows = [...DateIterator.of(dateRange, d => d)].map(day => ({
         date: DAY_FMT.format(day.toDate()),
-        range: [day.toLabel().getTime(), day.next().toLabel().getTime()] as const,
+        range: [day.startTime(dayStart), day.next().startTime(dayStart)] as const,
     }))
     const groups = groupBy(activities, activity => activity.seriesKey, list => ({
         list,
@@ -146,9 +151,10 @@ class Wrapper extends EchartsWrapper<BizData, EcOption> {
     protected override isSizeSensitize: boolean = true
 
     protected async generateOption(bizData: BizData): Promise<EcOption> {
-        const { merge } = bizData
+        const { merge, dayStart } = bizData
+        const dayStartMs = dayStart * MILL_PER_MINUTE
         const domWidth = this.getDomWidth()
-        const gridLeft = Math.min(Math.max(30, domWidth * .05), 60)
+        const gridLeft = clamp(domWidth * .05, 30, 60)
         const primaryTextColor = getPrimaryTextColor()
 
         const { dates, series, legendData, legendMap, axisMax } = collectChartData(bizData)
@@ -195,7 +201,7 @@ class Wrapper extends EchartsWrapper<BizData, EcOption> {
                 minInterval: 10 * MILL_PER_MINUTE,
                 interval: 4 * MILL_PER_HOUR,
                 axisLabel: {
-                    formatter: val => formatTime(val),
+                    formatter: val => formatTime(dayStartMs + val),
                     color: primaryTextColor,
                 },
                 splitLine: { show: false },
@@ -204,11 +210,11 @@ class Wrapper extends EchartsWrapper<BizData, EcOption> {
                 position: 'top',
                 borderWidth: 0,
                 formatter: params => {
-                    const param = Array.isArray(params) ? params[0] : params
+                    const param = getTooltipParam(params)
                     if (!param) return ''
                     const { value, seriesName, color } = param
                     const [, start, , duration] = value as MyValue
-                    const rangeStr = `${formatTime(start, true)} ~ ${formatDuration(duration)}`
+                    const rangeStr = `${formatTime(dayStartMs + start, true)} ~ ${formatDuration(duration)}`
                     return `${tooltipDot(color)} ${tooltipSeriesName(seriesName)}<br/>${rangeStr}`
                 },
             },
@@ -219,16 +225,17 @@ class Wrapper extends EchartsWrapper<BizData, EcOption> {
                 align: 'left',
                 top: '6%',
                 right: 0,
+                icon: 'roundRect',
                 textStyle: {
+                    fontSize: LEGEND.labelSize,
                     width: 120,
-                    color: primaryTextColor,
+                    color: getSecondaryTextColor(),
                     overflow: 'truncate',
                 },
-                itemWidth: 20,
-                data: legendData.map(({ name, color }) => ({
-                    name,
-                    itemStyle: { color },
-                })),
+                itemWidth: LEGEND.swatchSize,
+                itemHeight: LEGEND.swatchSize,
+                itemGap: 6,
+                data: legendData.map(({ name, color }) => ({ name, itemStyle: { color } })),
                 formatter: name => legendMap[name]?.displayName ?? name,
             }
         }

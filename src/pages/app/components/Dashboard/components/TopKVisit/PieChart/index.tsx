@@ -1,4 +1,4 @@
-import { getOtherColor, getSeriesPalette } from '@app/util/echarts'
+import { getOtherColor, getSeriesPalette, LEGEND } from '@app/util/echarts'
 import { useEcharts } from '@hooks'
 import { Box, Flex } from '@pages/components'
 import { defineComponent, type FunctionalComponent } from "vue"
@@ -7,19 +7,20 @@ import type { TopKRow } from '../types'
 import Wrapper from './Wrapper'
 
 const LegendRow: FunctionalComponent<{ row: TopKRow, color?: string }> = ({ row, color }) => (
-    <Flex align='center' gap={6} width='100%' fontSize={12.5}>
-        <span style={{
-            flexShrink: 0,
-            width: 10, height: 10,
-            borderRadius: 3, backgroundColor: color,
-        }} />
+    <Flex align='center' gap={5} width fontSize={LEGEND.labelSize} color='text-secondary'>
+        <Flex
+            as='span'
+            width={LEGEND.swatchSize} height={LEGEND.swatchSize}
+            bgColor={color}
+            style={{ flexShrink: 0, borderRadius: 3 }}
+        />
         <Box
             color='text-primary'
             style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
         >
             {rowLabel(row)}
         </Box>
-        <Box color='text-secondary' style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
+        <Box style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
             {durText(row.value)}
         </Box>
     </Flex>
@@ -34,11 +35,11 @@ const _default = defineComponent<{ rows: TopKRow[] }>(props => {
 
     const { elRef } = useEcharts(Wrapper, () => props.rows.map((r, i) => ({ ...r, color: color(r, i) })))
     return () => (
-        <Flex height='100%' width='100%' align='center' columnGap={12}>
+        <Flex height width align='center' columnGap={12}>
             <Flex
                 flex='0 0 auto'
                 align='center' justify='center'
-                height='100%' maxWidth='50%' minWidth
+                height maxWidth='50%' minWidth
                 style={{ aspectRatio: '1' }}
             >
                 <div ref={elRef} style={{ width: '100%', height: '100%' }} />
