@@ -8,15 +8,14 @@
 import { createTabAfterCurrent } from "@api/chrome/tab"
 import { listSiteStats } from '@api/sw/stat'
 import { ChartTitle } from '@app/components/Dashboard/ChartTitle'
-import { t } from "@app/locale"
+import { t, unitFmt } from "@app/locale"
 import { RECORD_ROUTE, type RecordQuery } from '@app/router/constants'
 import { isCalendarValue } from '@app/util/echarts'
 import { useDayOffset, useEcharts, useRemoteValue } from "@hooks"
 import { Flex } from '@pages/components'
-import { fmtDur } from '@pages/util/time'
 import { groupBy, sum } from "@util/array"
 import { getAppPageUrl } from "@util/constant/url"
-import { StatDay } from '@util/day'
+import { MILL_PER_HOUR, StatDay } from '@util/day'
 import { computed, defineComponent } from "vue"
 import Wrapper, { type BizOption } from "./Wrapper"
 
@@ -24,7 +23,7 @@ const titleText = (option: BizOption | undefined, yearAgo: StatDay) => {
     const { value = {} } = option ?? {}
     const s = yearAgo.toString()
     const total = Object.entries(value).reduce((sum, [d, v]) => d.localeCompare(s) >= 0 ? sum + v : sum, 0)
-    const duration = fmtDur(total, { format: 'auto', fraction: 0 })
+    const duration = unitFmt('hour', 0).format(Math.floor(total / MILL_PER_HOUR))
     return t(msg => msg.dashboard.calendar.title, { duration })
 }
 

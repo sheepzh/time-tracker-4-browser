@@ -1,6 +1,7 @@
 import { t } from '@app/locale'
-import { getAxisPointColor, getSeriesPalette, legendBase } from '@app/util/echarts'
+import { getAxisPointColor, getSeriesPalette, LEGEND } from '@app/util/echarts'
 import { dateFmt } from '@i18n'
+import { getSecondaryTextColor } from '@pages/styles/variable'
 import { type StatDay } from '@util/day'
 import type {
     BarSeriesOption, ComposeOption, GridComponentOption, LegendComponentOption, LineSeriesOption,
@@ -32,7 +33,16 @@ export const tooltipBase = (): TooltipComponentOption => ({
 
 export const base = (): Pick<EcOption, 'grid' | 'legend'> => ({
     grid: { left: 0, right: 4, top: 15, bottom: 50 },
-    legend: { ...legendBase(), bottom: 0 },
+    legend: {
+        itemWidth: LEGEND.swatchSize,
+        itemHeight: LEGEND.swatchSize,
+        itemGap: 14,
+        bottom: 0,
+        textStyle: {
+            fontSize: LEGEND.labelSize,
+            color: getSecondaryTextColor(),
+        }
+    },
 })
 
 export const series = (weekdays: number[], weekends: number[], avg: number[], avgLabel: string) => {
@@ -53,7 +63,6 @@ export const series = (weekdays: number[], weekends: number[], avg: number[], av
         } satisfies LineSeriesOption,
     ]
 }
-
 
 const bar = (data: number[], name: string, color?: string): BarSeriesOption => ({
     type: 'bar', stack: 'total',

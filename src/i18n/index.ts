@@ -45,22 +45,6 @@ const chrome2I18n: { [key: string]: tt4b.Locale } = {
     'pl': 'pl',
 }
 
-const translationChrome2I18n: { [key: string]: tt4b.TranslatingLocale } = {
-    ko: 'ko',
-    it: 'it',
-    sv: 'sv',
-    fi: 'fi',
-    da: 'da',
-    hr: 'hr',
-    id: 'id',
-    cs: 'cs',
-    ro: 'ro',
-    nl: 'nl',
-    vi: 'vi',
-    sk: 'sk',
-    mn: 'mn',
-}
-
 /**
  * Codes returned by getUILanguage() are defined by Chrome browser
  * @see https://github.com/unicode-cldr/cldr-localenames-modern/blob/master/main/en/languages.json
@@ -81,17 +65,6 @@ const browserUiLocale: tt4b.Locale = chromeLocale2ExtensionLocale(getUILanguage(
  * @since 0.9.0
  */
 export const localeSameAsBrowser: tt4b.Locale = browserUiLocale
-
-/**
- * @since 1.5.0
- */
-export function isTranslatingLocale(): boolean {
-    const uiLang = getUILanguage()
-    if (chrome2I18n[uiLang]) {
-        return false
-    }
-    return !!translationChrome2I18n[uiLang]
-}
 
 /**
  * Real locale with locale option

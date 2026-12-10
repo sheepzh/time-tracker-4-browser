@@ -5,7 +5,7 @@ import { MILL_PER_HOUR } from '@util/day'
 import { isRecord } from '@util/guard'
 import { truthy } from '@util/lang'
 import { addVector, multiTuple, subVector } from "@util/tuple"
-import type { LegendComponentOption, YAxisComponentOption } from 'echarts'
+import type { YAxisComponentOption } from 'echarts'
 import { type LinearGradientObject } from "echarts"
 import type { TopLevelFormatterParams, ZRColor } from "echarts/types/dist/shared"
 import type { AxisBaseOption } from 'echarts/types/src/coord/axisCommonTypes.js'
@@ -25,6 +25,8 @@ const splitColorVectors = (vectorRange: Tuple<Vector<3>, 2>, count: number, grad
         return addVector(v1, multiTuple(delta, t))
     })
 }
+
+export const LEGEND = { swatchSize: 10, labelSize: 12 }
 
 type StepColorOption = {
     startColor?: string
@@ -142,8 +144,6 @@ export const trendColor = (rising: boolean) => `--echarts-${rising ? 'increase' 
 
 export const getAxisPointColor = () => getCssVariable('--echarts-axis-pointer-color')
 
-export const getScrollThumbColor = () => getCssVariable('--echarts-scroll-thumb')
-
 export const axisLabelBase = (): LabelCommonOption => ({
     color: getSecondaryTextColor(),
     fontSize: 11,
@@ -154,18 +154,11 @@ export const axisBase = (): Pick<AxisBaseOption, 'axisTick' | 'axisLine'> => ({
     axisLine: { show: false },
 })
 
-export const axisSplitLine = (type?: ZRLineType): Exclude<AxisBaseOption['splitLine'], undefined> => ({
+const axisSplitLine = (type?: ZRLineType): Exclude<AxisBaseOption['splitLine'], undefined> => ({
     lineStyle: {
         color: getCssVariable('--echarts-axis-split-color'),
         type,
     }
-})
-
-export const legendBase = (): LegendComponentOption => ({
-    itemWidth: 8,
-    itemHeight: 8,
-    itemGap: 16,
-    textStyle: { color: getSecondaryTextColor() },
 })
 
 export const hourAxis = (maxMills: number): YAxisComponentOption => {

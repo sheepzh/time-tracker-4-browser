@@ -5,7 +5,7 @@
  * https://opensource.org/licenses/MIT
  */
 import { dateFmt, unitFmt } from '@app/locale'
-import { getTooltipValue, isCalendarValue, type CalendarValue } from '@app/util/echarts'
+import { getTooltipValue, isCalendarValue, LEGEND, type CalendarValue } from '@app/util/echarts'
 import { EchartsWrapper } from "@hooks"
 import { getCssVariable, getSecondaryTextColor } from '@pages/styles/variable'
 import { fmtDur, getWeekDays } from '@pages/util/time'
@@ -63,7 +63,6 @@ const bandLabel = (max: HeatBin['max'], prev: HeatBin['max']): string => {
 
 const CELL = { gap: 6 }
 const GRID = { left: 40, top: 4, right: 6, scrollBottom: 64, fitBottom: 52 }
-const VISUAL_MAP = { item: 10, textGap: 3, itemGap: 16, fontSize: 11.5, rowHeight: 14, rowGap: 6 }
 
 const colLabels = (dateRange: StatRange): string[] => {
     const fmt = dateFmt({ month: 'short' })
@@ -175,11 +174,11 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
                 orient: 'horizontal',
                 left: 'center',
                 bottom: (legend.lines.length - 1 - idx) * legend.step,
-                itemWidth: VISUAL_MAP.item,
-                itemHeight: VISUAL_MAP.item,
-                itemGap: VISUAL_MAP.itemGap,
-                textGap: VISUAL_MAP.textGap,
-                textStyle: { fontSize: VISUAL_MAP.fontSize, color: labelColor },
+                itemWidth: LEGEND.swatchSize,
+                itemHeight: LEGEND.swatchSize,
+                itemGap: legend.itemGap,
+                textGap: legend.textGap,
+                textStyle: { fontSize: LEGEND.labelSize, color: labelColor },
                 pieces,
             })),
             series: legend.lines.map(pieces => ({
@@ -203,6 +202,9 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
     }
 
     private legend(boxW: number) {
+        const textGap = 5
+        const itemGap = 14
+
         let line: Piece[] = []
         const lines: Piece[][] = [line]
         let used = 0
@@ -215,8 +217,7 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
                 color: getCssVariable(color),
             }
 
-            const pw = VISUAL_MAP.item + VISUAL_MAP.textGap + VISUAL_MAP.itemGap
-                + this.measureText(piece.label, VISUAL_MAP.fontSize)
+            const pw = LEGEND.swatchSize + textGap + itemGap + this.measureText(piece.label, LEGEND.swatchSize)
             used += pw
             if (line.length && used > boxW) {
                 line = [piece]
@@ -227,9 +228,9 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
             }
         })
 
-        const step = VISUAL_MAP.rowHeight + VISUAL_MAP.rowGap
+        const step = Math.max(LEGEND.swatchSize, LEGEND.labelSize) + 6
         const height = (lines.length - 1) * step
-        return { lines, step, height }
+        return { lines, step, height, textGap, itemGap }
     }
 }
 

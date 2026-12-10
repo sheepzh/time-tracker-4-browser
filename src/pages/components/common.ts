@@ -5,7 +5,7 @@ type FontSize = 'extra-small' | 'small' | 'base' | 'medium' | 'large' | 'extra-l
 export type BaseProps = Pick<
     CSSProperties,
     | 'position'
-    | 'width' | 'height' | 'maxWidth' | 'lineHeight'
+    | 'maxWidth' | 'lineHeight'
     | 'boxSizing' | 'cursor'
     | 'padding' | 'paddingTop' | 'paddingBlock' | 'paddingInline'
     | 'margin' | 'marginTop' | 'marginBottom' | 'marginBlock' | 'marginInline'
@@ -14,7 +14,9 @@ export type BaseProps = Pick<
     & Pick<HTMLAttributes, 'class' | 'id'>
     & {
         fontSize?: FontSize
+        width?: CSSProperties['width'] | true,
         minWidth?: CSSProperties['minHeight'] | true
+        height?: CSSProperties['height'] | true,
         minHeight?: CSSProperties['minHeight'] | true
         inline?: boolean
         color?: 'text-primary' | 'text-secondary' | 'text-regular' | CSSProperties['color']
@@ -58,9 +60,9 @@ export const wrapStyle = (props: BaseProps, others: CSSProperties): CSSPropertie
     const style: CSSProperties = {}
     mergeStyle(style, {
         position: props.position,
-        width: cvtPxScale(props.width),
+        width: props.width === true ? '100%' : cvtPxScale(props.width),
         minWidth: props.minWidth === true ? 0 : cvtPxScale(props.minWidth),
-        height: cvtPxScale(props.height),
+        height: props.height === true ? '100%' : cvtPxScale(props.height),
         lineHeight: cvtPxScale(props.lineHeight),
         minHeight: props.minHeight === true ? 0 : cvtPxScale(props.minHeight),
         boxSizing: props.boxSizing,
