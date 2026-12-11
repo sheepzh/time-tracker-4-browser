@@ -1,5 +1,5 @@
 import { EchartsWrapper } from '@hooks'
-import { CONFINE_TOOLTIP_OPTION, getInfoColor, getPrimaryTextColor } from "@pages/util/style"
+import { getInfoColor, getPrimaryTextColor } from "@pages/styles/variable"
 import type {
     ComposeOption, LegendComponentOption, PieSeriesOption, TitleComponentOption, ToolboxComponentOption,
     TooltipComponentOption,
@@ -73,7 +73,6 @@ export default class SiteWrapper extends EchartsWrapper<PercentageResult, EcOpti
         const options: EcOption = {
             title: generateTitleOption(result),
             tooltip: {
-                ...CONFINE_TOOLTIP_OPTION,
                 trigger: 'item',
                 formatter: params => formatTooltip(result, params),
                 position: point => calcPositionOfTooltip(this.getDom(), point)

@@ -5,6 +5,7 @@
  * https://opensource.org/licenses/MIT
  */
 import { getOption } from '@api/sw/option'
+import RemoteFloat from '@app/Layout/RemoteFloat'
 import { Lock } from '@element-plus/icons-vue'
 import { css } from '@emotion/css'
 import { useDocumentVisibility } from '@hooks'
@@ -157,7 +158,10 @@ const DataLock = defineComponent<{}>((_, { slots }) => {
         if (passed.value === undefined) return null
         return (
             <Flex column position="relative" width="100%" height="100%">
-                {passed.value ? slots.default?.() : (
+                {passed.value ? <>
+                    {slots.default?.()}
+                    <RemoteFloat />
+                </> : (
                     <Flex column align="center" justify="center" gap={14} height="100%">
                         <ElIcon size={36} color="var(--el-text-color-secondary)"><Lock /></ElIcon>
                         <ElText type="info" size="small">{t(msg => msg.dataLock.tip)}</ElText>

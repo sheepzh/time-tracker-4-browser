@@ -6,8 +6,9 @@
  * https://opensource.org/licenses/MIT
  */
 import { getOption } from "@api/sw/option"
-import { processAnimation, processAria, processFont, processRtl } from "@util/echarts"
-import type { AriaComponentOption, ComposeOption, SeriesOption, TitleComponentOption } from "echarts"
+import { processAnimation, processAria, processFont, processRtl, processTooltip } from "@util/echarts"
+import { truthy } from '@util/lang'
+import { type AriaComponentOption, type ComposeOption, type SeriesOption, type TitleComponentOption } from "echarts"
 import type { ECharts } from "echarts/core"
 import { type Ref, isRef, onMounted, ref, watch } from "vue"
 import { useElementSize } from './useElementSize'
@@ -78,6 +79,7 @@ export abstract class EchartsWrapper<BizOption, EchartsOption> {
         processAria(option, chartDecal)
         processRtl(option)
         this.textFontFamily && processFont(option, this.textFontFamily)
+        processTooltip(option)
     }
 
     async resize() {
@@ -94,6 +96,13 @@ export abstract class EchartsWrapper<BizOption, EchartsOption> {
 
     protected getDomWidth(): number {
         return this.getDom()?.clientWidth ?? 0
+    }
+
+    protected measureText(text: string, fontSize?: number, fontWeight?: number): number {
+        const ctx = document.createElement('canvas').getContext('2d')
+        if (!ctx) return 0
+        ctx.font = truthy(fontWeight?.toString(), fontSize && `${fontSize}px`, this.textFontFamily).join(' ')
+        return ctx.measureText(text).width ?? 0
     }
 }
 

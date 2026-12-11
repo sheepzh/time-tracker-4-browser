@@ -6,34 +6,26 @@
  */
 
 import { cvtPxScale } from '@pages/components'
-import { ElCard, ElCol } from "element-plus"
+import { ElCard } from "element-plus"
 import type { CSSProperties, FunctionalComponent, StyleValue } from "vue"
 
-export type DashboardCardProps = {
-    span: number
-    height?: CSSProperties['height']
-    bodyHeight?: CSSProperties['height']
-}
+type Props = Pick<CSSProperties, 'flex' | 'height' | 'order'> & { class?: string }
 
-const DashboardCard: FunctionalComponent<DashboardCardProps> = ({ span, height, bodyHeight }, ctx) => (
-    <ElCol span={span}>
-        <ElCard
-            style={{
-                height: cvtPxScale(height ?? 320),
-                marginBlockEnd: '15px',
-            } satisfies StyleValue}
-            bodyStyle={{
-                padding: '20px',
-                width: '100%',
-                height: cvtPxScale(bodyHeight ?? '100%'),
-                boxSizing: 'border-box',
-                overflow: 'hidden',
-            }}
-            v-slots={ctx.slots}
-        />
-    </ElCol>
+const DashboardCard: FunctionalComponent<Props> = ({ class: cls, order, flex, height }, ctx) => (
+    <ElCard
+        class={cls}
+        style={{ order, flex, minWidth: 0, height: cvtPxScale(height) } satisfies StyleValue}
+        bodyStyle={{
+            padding: '20px',
+            width: '100%',
+            height: '100%',
+            boxSizing: 'border-box',
+            overflow: 'hidden',
+            containerType: 'inline-size',
+        }}
+        v-slots={ctx.slots}
+    />
 )
-
 DashboardCard.displayName = 'DashboardCard'
 
 export default DashboardCard

@@ -7,8 +7,8 @@
 
 import { createTabAfterCurrent } from "@api/chrome/tab"
 import { listSiteStats } from '@api/sw/stat'
-import ChartTitle from '@app/components/Dashboard/ChartTitle'
-import { t } from "@app/locale"
+import { ChartTitle } from '@app/components/Dashboard/ChartTitle'
+import { t, unitFmt } from "@app/locale"
 import { RECORD_ROUTE, type RecordQuery } from '@app/router/constants'
 import { isCalendarValue } from '@app/util/echarts'
 import { useDayOffset, useEcharts, useRemoteValue } from "@hooks"
@@ -20,25 +20,15 @@ import { computed, defineComponent } from "vue"
 import Wrapper, { type BizOption } from "./Wrapper"
 
 const titleText = (option: BizOption | undefined, yearAgo: StatDay) => {
-    const { value } = option || {}
-    const start = yearAgo.toString()
-    const totalMills = Object.entries(value ?? {})
-        .reduce((sum, [date, v]) => !start || date.localeCompare(start) >= 0 ? sum + v : sum, 0)
-    const totalHours = Math.floor(totalMills / MILL_PER_HOUR)
-    return t(msg => totalHours
-        ? msg.dashboard.heatMap.title0
-        : msg.dashboard.heatMap.title1,
-        { hour: totalHours }
-    )
+    const { value = {} } = option ?? {}
+    const s = yearAgo.toString()
+    const total = Object.entries(value).reduce((sum, [d, v]) => d.localeCompare(s) >= 0 ? sum + v : sum, 0)
+    const duration = unitFmt('hour', 0).format(Math.floor(total / MILL_PER_HOUR))
+    return t(msg => msg.dashboard.calendar.title, { duration })
 }
 
-/**
- * Click to jump to the record page
- *
- * @since 1.1.1
- */
 function handleClick(value: unknown): void {
-    if (!isCalendarValue(value) || !value[2]) return
+    if (!isCalendarValue(value) || value[2] <= 0) return
     const day = value[3]
     const url = getAppPageUrl(RECORD_ROUTE, { ds: day, de: day } satisfies RecordQuery)
     createTabAfterCurrent(url)
@@ -61,7 +51,7 @@ const _default = defineComponent<{}>(() => {
     })
 
     return () => (
-        <Flex height="100%" gap={4} column>
+        <Flex height={240} gap={4} column>
             <ChartTitle text={titleText(data.value, yearAgo.value)} remote={remote.value} />
             <div ref={elRef} style={{ flex: 1 }} />
         </Flex>

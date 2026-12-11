@@ -4,8 +4,8 @@ import { Flex } from '@pages/components'
 import { groupBy } from '@util/array'
 import { MILL_PER_HOUR, MILL_PER_MINUTE } from '@util/day'
 import { ElIcon, ElRate, ElText, ElTooltip } from 'element-plus'
-import { computed, defineComponent, type FunctionalComponent } from 'vue'
-import { useTimelineContext } from './context'
+import type { FunctionalComponent } from 'vue'
+import type { TimelineData } from './types'
 
 const MAX_SCORE = 5
 
@@ -87,24 +87,23 @@ const Score: FunctionalComponent<{ score: number, label: string, desc: string }>
     </Flex>
 )
 
-const Summary = defineComponent<{}>(() => {
-    const { data } = useTimelineContext()
-    const scores = computed(() => analyze(data.value.activities))
+const Summary: FunctionalComponent<{ data: TimelineData }> = ({ data }) => {
+    const { busy, focus } = analyze(data.activities)
 
-    return () => (
-        <Flex column justify='center' gap={30} height='100%'>
+    return (
+        <Flex column justify='center' gap={30} height>
             <Score
-                score={scores.value.busy}
+                score={busy}
                 label={t(msg => msg.dashboard.timeline.busyScore)}
                 desc={t(msg => msg.dashboard.timeline.busyScoreDesc)}
             />
             <Score
-                score={scores.value.focus}
+                score={focus}
                 label={t(msg => msg.dashboard.timeline.focusScore)}
                 desc={t(msg => msg.dashboard.timeline.focusScoreDesc)}
             />
         </Flex>
     )
-})
+}
 
 export default Summary

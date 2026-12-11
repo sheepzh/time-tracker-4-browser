@@ -1,16 +1,23 @@
 import type { CSSProperties, HTMLAttributes } from "vue"
 
+type FontSize = 'extra-small' | 'small' | 'base' | 'medium' | 'large' | 'extra-large' | CSSProperties['fontSize']
+
 export type BaseProps = Pick<
     CSSProperties,
     | 'position'
-    | 'width' | 'height' | 'minHeight' | 'maxWidth' | 'lineHeight'
+    | 'maxWidth' | 'lineHeight'
     | 'boxSizing' | 'cursor'
     | 'padding' | 'paddingTop' | 'paddingBlock' | 'paddingInline'
     | 'margin' | 'marginTop' | 'marginBottom' | 'marginBlock' | 'marginInline'
-    | 'fontSize' | 'fontWeight'
+    | 'fontWeight' | 'textTransform'
 >
     & Pick<HTMLAttributes, 'class' | 'id'>
     & {
+        fontSize?: FontSize
+        width?: CSSProperties['width'] | true,
+        minWidth?: CSSProperties['minHeight'] | true
+        height?: CSSProperties['height'] | true,
+        minHeight?: CSSProperties['minHeight'] | true
         inline?: boolean
         color?: 'text-primary' | 'text-secondary' | 'text-regular' | CSSProperties['color']
         bgColor?: CSSProperties['backgroundColor']
@@ -20,14 +27,24 @@ export type BaseProps = Pick<
 
 export const ALL_BASE_PROPS: (keyof BaseProps)[] = [
     'margin', 'marginTop', 'marginBottom', 'marginBlock', 'marginInline',
-    'maxWidth', 'minHeight', 'width', 'height', 'lineHeight',
+    'maxWidth', 'minHeight', 'width', 'minWidth', 'height', 'lineHeight',
     'padding', 'paddingTop', 'paddingBlock', 'paddingInline',
     'position', 'boxSizing', 'cursor',
     'color', 'fontSize', 'fontWeight', 'bgColor',
-    'inline', 'onClick', 'style',
+    'inline', 'onClick', 'style', 'textTransform',
 ]
 
 export const cvtPxScale = (val: number | string | undefined): string | undefined => typeof val === 'number' ? `${val}px` : val
+
+const cvtFontSize = (v?: FontSize): CSSProperties['fontSize'] => {
+    if (v === 'extra-small' || v === 'small'
+        || v === 'base' || v === 'medium'
+        || v === 'large' || v === 'extra-large'
+    ) {
+        return `var(--el-font-size-${v})`
+    }
+    return cvtPxScale(v)
+}
 
 const cvtColor = (color: BaseProps['color']): CSSProperties['color'] => {
     if (color === 'text-primary') return 'var(--el-text-color-primary)'
@@ -43,10 +60,11 @@ export const wrapStyle = (props: BaseProps, others: CSSProperties): CSSPropertie
     const style: CSSProperties = {}
     mergeStyle(style, {
         position: props.position,
-        width: cvtPxScale(props.width),
-        height: cvtPxScale(props.height),
+        width: props.width === true ? '100%' : cvtPxScale(props.width),
+        minWidth: props.minWidth === true ? 0 : cvtPxScale(props.minWidth),
+        height: props.height === true ? '100%' : cvtPxScale(props.height),
         lineHeight: cvtPxScale(props.lineHeight),
-        minHeight: cvtPxScale(props.minHeight),
+        minHeight: props.minHeight === true ? 0 : cvtPxScale(props.minHeight),
         boxSizing: props.boxSizing,
         cursor: props.cursor,
         margin: cvtPxScale(props.margin),
@@ -61,8 +79,9 @@ export const wrapStyle = (props: BaseProps, others: CSSProperties): CSSPropertie
         paddingInline: cvtPxScale(props.paddingInline),
         color: cvtColor(props.color),
         backgroundColor: props.bgColor,
-        fontSize: cvtPxScale(props.fontSize),
+        fontSize: cvtFontSize(props.fontSize),
         fontWeight: props.fontWeight,
+        textTransform: props.textTransform,
     })
     mergeStyle(style, others)
     mergeStyle(style, props.style ?? {})

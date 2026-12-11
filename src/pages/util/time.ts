@@ -5,6 +5,7 @@ import { MILL_PER_HOUR, MILL_PER_MINUTE, MILL_PER_SECOND, StatDay, StatRange } f
 type DurFormatOption = {
     format?: tt4b.ui.TimeFormat | 'auto'
     hideUnit?: boolean
+    fraction?: number
 }
 
 type UnitConfig = [conversion: number, fraction: number, unit: Parameters<typeof unitFmt>[0]]
@@ -18,16 +19,16 @@ export function fmtDur(milliseconds: number | undefined | null, option?: DurForm
     if (typeof milliseconds !== 'number' || Number.isNaN(milliseconds) || !Number.isFinite(milliseconds)) {
         return "-"
     }
-    let { format = 'default', hideUnit } = option ?? {}
+    let { format = 'default', hideUnit, fraction } = option ?? {}
     if (format === 'default') return fmtDuration(milliseconds)
     if (format === 'auto') {
         if (milliseconds < MILL_PER_MINUTE) format = 'second'
         else if (milliseconds < MILL_PER_HOUR) format = 'minute'
         else format = 'hour'
     }
-    const [conversion, fraction, unit] = UNIT_MAP[format]
+    const [conversion, defaultFraction, unit] = UNIT_MAP[format]
     const val = milliseconds / conversion
-    if (hideUnit) return val.toFixed(fraction)
+    if (hideUnit) return val.toFixed(fraction ?? defaultFraction)
     return unitFmt(unit, fraction).format(val)
 }
 

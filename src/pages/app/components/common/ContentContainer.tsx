@@ -24,24 +24,18 @@ export const FilterContainer: FunctionalComponent = (_, ctx) => {
     return <ElCard bodyClass={clz} v-slots={ctx.slots} />
 }
 
-const _default: FunctionalComponent<{ class?: string }> = (props, ctx) => {
-    const { default: children, filter, content } = ctx.slots
-
-    return (
-        <Flex
-            class={props.class}
-            column
-            height="100%"
-            width="100%"
-            padding={20}
-            boxSizing="border-box"
-            gap={15}
-        >
-            {filter && <FilterContainer>{filter()}</FilterContainer>}
-            {!!children && <Flex column gap={15} flex={1} height={0} width="100%">{children()}</Flex>}
-            {!children && content && <ContentCard>{content()}</ContentCard>}
-        </Flex>
-    )
-}
+const _default: FunctionalComponent<{}> = (_, { slots: { default: children, filter, content } }) => (
+    <Flex
+        column
+        flex={1}
+        width="100%" minHeight
+        boxSizing="border-box"
+        gap={15}
+    >
+        {filter && <FilterContainer>{filter()}</FilterContainer>}
+        {!!children && <Flex column gap={15} flex={1} height={0} width="100%">{children()}</Flex>}
+        {!children && content && <ContentCard>{content()}</ContentCard>}
+    </Flex>
+)
 
 export default _default

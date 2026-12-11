@@ -1,8 +1,8 @@
 import { createTab } from "@api/chrome/tab"
 import { Mouse, Timer } from "@element-plus/icons-vue"
 import { useTabGroups } from "@hooks"
-import { Flex, TooltipWrapper } from '@pages/components'
-import { cvtGroupColor } from '@pages/util/style'
+import { Flex } from '@pages/components'
+import { cvtGroupColor } from '@pages/styles/variable'
 import { fmtDur } from '@pages/util/time'
 import { calJumpUrl } from "@popup/components/stat/common"
 import { useCateNameMap } from "@popup/context"
@@ -10,7 +10,7 @@ import { ptFmt, t } from '@popup/locale'
 import { isRemainHost } from "@util/constant/remain-host"
 import { type StatRange } from '@util/day'
 import { getGroupName, getIconUrl, isCate, isGroup, isNormalSite, isSite } from "@util/stat"
-import { ElAvatar, ElCard, ElIcon, ElLink, ElProgress, ElTag, ElText } from "element-plus"
+import { ElAvatar, ElCard, ElIcon, ElLink, ElProgress, ElTag, ElText, ElTooltip } from "element-plus"
 import { computed, defineComponent, type StyleValue } from "vue"
 import { useStatQuery } from '../stat/context'
 
@@ -53,8 +53,8 @@ const Title = defineComponent<TitleProps>(props => {
     const url = computed(() => calJumpUrl(props.value, props.date, query.dimension))
 
     return () => (
-        <TooltipWrapper
-            usePopover={!!nameAndTooltip.value[1]}
+        <ElTooltip
+            disabled={!!nameAndTooltip.value[1]}
             offset={4}
             placement="top"
             v-slots={{ content: () => nameAndTooltip.value[1] }}
@@ -62,7 +62,7 @@ const Title = defineComponent<TitleProps>(props => {
             <ElLink style={TITLE_STYLE} onClick={() => url.value && createTab(url.value)}>
                 {nameAndTooltip.value[0]}
             </ElLink>
-        </TooltipWrapper>
+        </ElTooltip>
     )
 }, { props: ['value', 'date', 'displaySiteName'] })
 

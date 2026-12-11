@@ -8,21 +8,27 @@
 import resource from './dashboard-resource.json'
 
 export type DashboardMessage = {
-    heatMap: {
-        title0: string
-        title1: string
-    },
+    calendar: {
+        title: string
+    }
     topK: {
         title: string
+        other: string
     }
     indicator: {
-        installedDays: string
-        visitCount: string
-        browsingTime: string
-        mostUse: string
+        totalBrowsing: string
+        busiestDay: string
+        dailyAverage: string
+        siteVisited: string
+        pageVisits: string
+        mostActive: string
     }
-    monthOnMonth: {
+    browsing: {
         title: string
+        weekdays: string
+        weekends: string
+        averageDaily: string
+        averageWeekly: string
     }
     timeline: {
         title: string

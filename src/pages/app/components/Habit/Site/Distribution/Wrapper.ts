@@ -1,7 +1,7 @@
 import { t } from '@app/locale'
 import { getPieBorderColor, getSeriesPalette } from "@app/util/echarts"
 import { EchartsWrapper } from '@hooks'
-import { getPrimaryTextColor, getRegularTextColor } from '@pages/util/style'
+import { getPrimaryTextColor, getRegularTextColor } from '@pages/styles/variable'
 import { groupBy, sum } from "@util/array"
 import { type StatDay, type StatRange } from '@util/day'
 import { DURATION_CONFIG, type DurationUnit } from '@util/duration'

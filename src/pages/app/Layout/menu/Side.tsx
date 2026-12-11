@@ -5,16 +5,17 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { getVersion } from '@api/chrome/runtime'
+import { getIconUrl, getVersion } from '@api/chrome/runtime'
 import { t } from '@app/locale'
 import { Expand, Fold } from '@element-plus/icons-vue'
 import { css } from '@emotion/css'
 import { localRef, useShadow } from '@hooks'
-import { Flex } from '@pages/components'
-import { colorVariant } from '@pages/util/style'
+import { Flex, Img } from '@pages/components'
+import { colorVariant } from '@pages/styles/variable'
+import { isRtl } from '@util/document'
 import { ElCollapseTransition, ElIcon, ElMenu, ElMenuItem, ElMenuItemGroup, ElScrollbar, ElText, ElTooltip, useNamespace } from "element-plus"
 import { isBoolean } from 'typescript-guard'
-import { defineComponent, h, nextTick, onMounted, type Ref, ref, type StyleValue } from "vue"
+import { defineComponent, h, nextTick, onMounted, type Ref, ref } from "vue"
 import { type Router, useRouter } from "vue-router"
 import { indexOfItem, menuGroups, type MenuItem } from "./item"
 import { handleClick, initTitle } from "./route"
@@ -73,16 +74,21 @@ const _default = defineComponent(() => {
             column height='100vh'
             color='text-primary' bgColor={`var(${colorMenu('bg')})`}
         >
-            <ElScrollbar style={{ flex: 1 }}>
-                <ElMenu
-                    collapse={collapsed.value}
-                    defaultActive={curr.value}
-                    style={{
-                        border: 'none',
-                        paddingBlock: '10px',
-                        width: collapsed.value ? undefined : '240px',
-                    } satisfies StyleValue}
+            <Flex
+                align='center' gap={10}
+                justify={collapsed.value ? 'center' : undefined}
+                padding='2px 10px 16px'
+            >
+                <Img size={32} src={getIconUrl()} />
+                <span
+                    v-show={!collapsed.value}
+                    style={{ letterSpacing: '.2px', fontWeight: 700, fontSize: 'var(--el-font-size-medium)' }}
                 >
+                    {t(msg => msg.meta.name)}
+                </span>
+            </Flex>
+            <ElScrollbar style={{ flex: 1 }}>
+                <ElMenu collapse={collapsed.value} defaultActive={curr.value}>
                     {collapsed.value
                         ? menus.flatMap(g => g.children).map(item => renderItem(item, router, curr))
                         : menus.map(({ children, title }) => (
@@ -95,19 +101,19 @@ const _default = defineComponent(() => {
             <Flex
                 height={48} gap={5} align='center'
                 justify={collapsed.value ? 'center' : undefined}
-                paddingInline={collapsed.value ? undefined : 24}
+                paddingInline={collapsed.value ? undefined : 10}
             >
                 <ElTooltip
                     visible={tooltipVisible.value}
                     onUpdate:visible={val => tooltipVisible.value = val}
-                    effect='dark' placement='right'
+                    effect='dark'
                     transition='el-fade-in-linear'
                     offset={collapsed.value ? 32 : undefined}
                     content={t(msg => msg.button[collapsed.value ? 'expand' : 'collapse'])}
                 >
                     <Flex onClick={toggle} cursor='pointer' paddingInline={4}>
                         <ElIcon size={18} color={`var(${colorMenu('text')})`}>
-                            {collapsed.value ? <Expand /> : <Fold />}
+                            {collapsed.value !== isRtl() ? <Expand /> : <Fold />}
                         </ElIcon>
                     </Flex>
                 </ElTooltip>
