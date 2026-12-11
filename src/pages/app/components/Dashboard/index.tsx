@@ -23,7 +23,7 @@ const _default = defineComponent<{}>(() => {
     const ms = useMediaSize()
 
     return () => (
-        <ContentContainer class='class="dashboard"'>
+        <ContentContainer>
             <Flex gap={CARD_GAP} column>
                 <Header onShare={() => {/* todo */ }} />
                 <Flex wrap={ms.value < MediaSize.lg} gap={CARD_GAP} shrink={0} style={{ containerType: 'inline-size' }}>
