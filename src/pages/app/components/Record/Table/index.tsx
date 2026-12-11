@@ -12,7 +12,7 @@ import Pagination, { useStoredPage } from '@app/components/common/Pagination'
 import { t } from '@app/locale'
 import { Histogram } from "@element-plus/icons-vue"
 import { useDocumentVisibility, useManualRequest, useRemoteValue, useRequest, useState } from '@hooks'
-import { Flex, TooltipWrapper } from '@pages/components'
+import { Flex } from '@pages/components'
 import { cvt2LocaleDate } from '@pages/util/time'
 import { isRtl } from "@util/document"
 import { identifySiteKey } from '@util/site'
@@ -49,8 +49,8 @@ const isRecordSort = createObjectGuard<RecordSort>({
 
 const HostCell: FunctionalComponent<{ row: tt4b.stat.Row, merge?: SiteMerge }> = ({ row, merge }) => isSite(row) ? (
     <Flex key={identifySiteKey(row.siteKey)} justify="center">
-        <TooltipWrapper
-            usePopover={merge === 'domain'}
+        <ElTooltip
+            disabled={merge === 'domain'}
             effect={Effect.LIGHT}
             offset={10}
             placement="left"
@@ -163,8 +163,8 @@ const _default = defineComponent<{}>((_, ctx) => {
                             sortable="custom"
                         >
                             {({ row }: RowData) => (
-                                <TooltipWrapper
-                                    usePopover={remote.value}
+                                <ElTooltip
+                                    disabled={remote.value}
                                     placement="top"
                                     effect={Effect.LIGHT}
                                     offset={10}

@@ -8,11 +8,10 @@
 import CompositionTable from '@app/components/Record/components/CompositionTable'
 import { useRecordFilter } from "@app/components/Record/context"
 import { t } from '@app/locale'
-import { fmtDur } from '@pages/util/time'
 import { useRemoteValue } from '@hooks'
-import { TooltipWrapper } from '@pages/components'
+import { fmtDur } from '@pages/util/time'
 import { getComposition, isDimension } from "@util/stat"
-import { Effect, ElTableColumn } from "element-plus"
+import { Effect, ElTableColumn, ElTooltip } from "element-plus"
 import { defineComponent } from "vue"
 import type { RowData } from '../../types'
 
@@ -34,8 +33,8 @@ const TimeColumn = defineComponent<Props>(props => {
             sortable={props.sortable ?? 'custom'}
         >
             {({ row }: RowData) => (
-                <TooltipWrapper
-                    usePopover={remote.value && isDimension(props.dimension)}
+                <ElTooltip
+                    disabled={remote.value && isDimension(props.dimension)}
                     placement="top"
                     effect={Effect.LIGHT}
                     offset={10}

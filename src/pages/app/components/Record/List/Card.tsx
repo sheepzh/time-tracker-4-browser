@@ -1,13 +1,13 @@
 
 import HostAlert from '@app/components/common/HostAlert'
 import { useCategory } from '@app/context'
-import { cvt2LocaleDate, fmtDur } from '@pages/util/time'
 import { Calendar, Delete, Mouse, QuartzWatch } from "@element-plus/icons-vue"
 import { css } from '@emotion/css'
 import { useRemoteValue } from '@hooks'
-import { ConfirmButton, Flex, TooltipWrapper } from '@pages/components'
+import { ConfirmButton, Flex } from '@pages/components'
+import { cvt2LocaleDate, fmtDur } from '@pages/util/time'
 import { getComposition, isCate, isSite } from "@util/stat"
-import { Effect, ElCard, ElCheckbox, ElDivider, ElIcon, ElTag, ElText, useNamespace } from "element-plus"
+import { Effect, ElCard, ElCheckbox, ElDivider, ElIcon, ElTag, ElText, ElTooltip, useNamespace } from "element-plus"
 import { computed, defineComponent, StyleValue, type FunctionalComponent } from "vue"
 import { computeDeleteConfirmMsg, handleDelete } from "../common"
 import CompositionTable from "../components/CompositionTable"
@@ -37,12 +37,12 @@ const useContentStyle = () => {
 const SiteTitle: FunctionalComponent<{ value: tt4b.stat.SiteRow, cateNames: Record<number, string> }> = ({
     value: { siteKey, mergedRows, iconUrl, cateId }, cateNames,
 }) => <>
-        <TooltipWrapper
+        <ElTooltip
             placement="bottom"
             effect={Effect.LIGHT}
             offset={10}
             trigger="click"
-            usePopover={siteKey.type === 'merged'}
+            disabled={siteKey.type === 'merged'}
             v-slots={{
                 content: () => <TooltipSiteList modelValue={mergedRows ?? []} />,
                 default: () => <HostAlert value={siteKey} iconUrl={iconUrl} clickable={false} />,
@@ -93,7 +93,7 @@ const Card = defineComponent<Props>(props => {
                     <ElIcon><Calendar /></ElIcon>
                     <span>{cvt2LocaleDate(date)}</span>
                 </ElTag>
-                <TooltipWrapper
+                <ElTooltip
                     placement="top"
                     effect={Effect.LIGHT}
                     offset={10}
@@ -106,8 +106,8 @@ const Card = defineComponent<Props>(props => {
                         <ElIcon><QuartzWatch /></ElIcon>
                         <span>{fmtDur(focus, { format: filter?.timeFormat })}</span>
                     </ElTag>
-                </TooltipWrapper>
-                <TooltipWrapper
+                </ElTooltip>
+                <ElTooltip
                     placement="top"
                     effect={Effect.LIGHT}
                     offset={10}
@@ -120,7 +120,7 @@ const Card = defineComponent<Props>(props => {
                         <ElIcon><Mouse /></ElIcon>
                         <span>{time}</span>
                     </ElTag>
-                </TooltipWrapper>
+                </ElTooltip>
             </Flex>
         </ElCard>
     )
