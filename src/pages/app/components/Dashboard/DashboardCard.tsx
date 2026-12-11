@@ -14,10 +14,7 @@ type Props = Pick<CSSProperties, 'flex' | 'height' | 'order'> & { class?: string
 const DashboardCard: FunctionalComponent<Props> = ({ class: cls, order, flex, height }, ctx) => (
     <ElCard
         class={cls}
-        style={{
-            order, flex, minWidth: 0,
-            height: cvtPxScale(height ?? 320),
-        } satisfies StyleValue}
+        style={{ order, flex, minWidth: 0, height: cvtPxScale(height) } satisfies StyleValue}
         bodyStyle={{
             padding: '20px',
             width: '100%',

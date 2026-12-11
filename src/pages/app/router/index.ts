@@ -25,6 +25,7 @@ const trackingRoutes: RouteRecordRaw[] = [
     }, {
         path: SITE_ROUTE,
         component: () => import('../components/SiteManage'),
+        meta: { noData: true },
     }, {
         path: SITE_ANALYSIS_ROUTE,
         component: () => import('../components/Analysis'),
