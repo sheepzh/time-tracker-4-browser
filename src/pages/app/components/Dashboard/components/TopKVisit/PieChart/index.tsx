@@ -12,7 +12,7 @@ const LegendRow: FunctionalComponent<{ row: TopKRow, color?: string }> = ({ row,
             as='span'
             width={LEGEND.swatchSize} height={LEGEND.swatchSize}
             bgColor={color}
-            style={{ flexShrink: 0, borderRadius: 3 }}
+            style={{ flexShrink: 0, borderRadius: '3px' }}
         />
         <Box
             color='text-primary'
