@@ -31,9 +31,9 @@ const _default: FunctionalComponent<{ class?: string }> = (props, ctx) => {
         <Flex
             class={props.class}
             column
-            height="100%"
+            flex={1}
+            minHeight
             width="100%"
-            padding={20}
             boxSizing="border-box"
             gap={15}
         >

@@ -33,7 +33,7 @@ const Timeline = defineComponent<{ height: number }>(({ height }) => {
     }, { defaultValue: { dateRange: today.value.rangeTo(0), activities: [], dayStart: dayStart.value } })
 
     return () => <>
-        <DashboardCard flex='3 1 720px' height={height}>
+        <DashboardCard flex='3 1 480px' height={height}>
             <Flex height="100%" gap={6} column>
                 <ChartTitle>
                     <Flex justify='space-between'>
@@ -50,7 +50,7 @@ const Timeline = defineComponent<{ height: number }>(({ height }) => {
                 <TimelineChart data={data.value} merge={merge.value} />
             </Flex>
         </DashboardCard>
-        <DashboardCard flex='1 1 240px' height={height}>
+        <DashboardCard flex='1 1 160px' height={height}>
             <Summary data={data.value} />
         </DashboardCard>
     </>
