@@ -43,6 +43,7 @@ const _default = defineComponent(() => {
                 </ElAside>
                 <ElScrollbar
                     style={{ flex: 1, minWidth: 0, background: 'var(--el-bg-color-page)' } satisfies StyleValue}
+                    viewStyle={{ height: '100%' }}
                 >
                     <DataLock>
                         <RouterView style={{ padding: padding.value }} />
