@@ -217,7 +217,7 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
                 color: getCssVariable(color),
             }
 
-            const pw = LEGEND.swatchSize + textGap + itemGap + this.measureText(piece.label, LEGEND.swatchSize)
+            const pw = LEGEND.swatchSize + textGap + itemGap + this.measureText(piece.label, LEGEND.labelSize)
             used += pw
             if (line.length && used > boxW) {
                 line = [piece]
