@@ -5,7 +5,6 @@
  * https://opensource.org/licenses/MIT
  */
 
-import RemoteFloat from '@app/Layout/RemoteFloat'
 import { useXsState } from '@hooks'
 import { defineComponent } from "vue"
 import ContentContainer from '../common/ContentContainer'
@@ -18,15 +17,14 @@ const _default = defineComponent<{}>(() => {
     const { comp } = initRecordContext()
     const isXs = useXsState()
 
-    return () => <>
+    return () => (
         <ContentContainer
             v-slots={{
                 filter: () => <Filter />,
                 default: () => isXs.value ? <List ref={comp} /> : <Table ref={comp} />
             }}
         />
-        <RemoteFloat />
-    </>
+    )
 })
 
 export default _default
