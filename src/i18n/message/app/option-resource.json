@@ -1606,8 +1606,11 @@
             "fileAccessDisabled": "Dostęp do adresów URL plików jest obecnie niedozwolony. Proszę najpierw włączyć go na stronie zarządzania",
             "weekStart": "Pierwszy dzień tygodnia {input}",
             "weekStartAsNormal": "Normalnie",
+            "dayStart": "Godzina rozpoczęcia kolejnego dnia {input}",
             "storage": "Przechowuj dane śledzenia w {input}",
-            "storageConfirm": "Czy chcesz zmienić typ pamięci na {type}?"
+            "storageConfirm": "Czy chcesz zmienić typ pamięci na {type}?",
+            "dataPsw": "Wymagaj hasła, aby wyświetlić dane śledzenia",
+            "dataPswReset": "Zweryfikuj hasło, aby je zresetować"
         },
         "limit": {
             "prompt": "Wyświetlane zapytanie, gdy ograniczono {input}",
