@@ -443,6 +443,11 @@
         },
         "followBrowser": "Śledź przeglądarkę",
         "incorrectPassword": "Nieprawidłowe hasło",
+        "dataLock": {
+            "unlock": "Odblokuj",
+            "tip": "Wprowadź hasło, aby wyświetlić dane",
+            "durationLabel": "Odblokuj na {slot}"
+        },
         "allowUnblocking": "Zezwól na odblokowanie",
         "unlimited": "Bez ograniczeń"
     }
