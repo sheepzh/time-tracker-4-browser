@@ -4,6 +4,11 @@ All notable changes to Time Tracker will be documented in this file.
 
 It is worth mentioning that the release time of each change refers to the time when the installation package is submitted to the webstore. It is about one week for Firefox to moderate packages, while only 1-2 days for Chrome and Edge.
 
+## [4.8.1] - 2026-12-13
+
+-  Fixed an error in the timeline that caused duplicate tracking (#987)
+-  Optimized time formatting for English (non-US) locales
+
 ## [4.8.0] - 2026-12-05
 
 -  Added an option to set the start time of each day 
