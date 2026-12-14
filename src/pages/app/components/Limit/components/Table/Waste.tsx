@@ -20,7 +20,7 @@ const Waste: FunctionalComponent<Props> = props => (
         <div>
             <ElTooltip
                 trigger="hover"
-                disabled={props.delay.allow && !!props.time}
+                disabled={!props.delay.allow || !props.time}
                 placement="top"
                 v-slots={{
                     content: () => `${t(msg => msg.limit.item.delayCount)}: ${props.delay.count}`,
