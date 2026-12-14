@@ -5,7 +5,9 @@
  * https://opensource.org/licenses/MIT
  */
 import { OptionItem, OptionLines } from '@app/components/Option/components'
+import type { CategoryInstance } from '@app/components/Option/types'
 import { useOption } from "@app/components/Option/useOption"
+import { usePswEdit } from "@app/components/Option/usePswEdit"
 import { locale, t } from '@app/locale'
 import { Edit } from "@element-plus/icons-vue"
 import { css } from '@emotion/css'
@@ -13,8 +15,6 @@ import { processVerification } from '@pages/util/limit'
 import { DEFAULT_LIMIT } from "@util/constant/option"
 import { ElButton, ElInput, ElInputNumber, ElMessage, ElMessageBox, ElSelect, ElSwitch, useNamespace } from "element-plus"
 import { defineComponent, FunctionalComponent, type StyleValue } from "vue"
-import type { CategoryInstance } from '../../types'
-import { usePswEdit } from "../../usePswEdit"
 import { use2faSetup } from './use2faSetup'
 import { useVerify } from "./useVerify"
 

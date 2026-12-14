@@ -20,6 +20,7 @@ import { Effect, ElTable, ElTableColumn, ElText, ElTooltip, type TableInstance }
 import { createObjectGuard, createStringUnionGuard, isAny } from 'typescript-guard'
 import { computed, defineComponent, ref, watch, type FunctionalComponent } from "vue"
 import { queryPage } from "../common"
+import BatchDelete from '../components/BatchDelete'
 import CompositionTable from '../components/CompositionTable'
 import TooltipSiteList from '../components/TooltipSiteList'
 import { useRecord, useSummary } from "../context"
@@ -97,8 +98,10 @@ const _default = defineComponent<{}>((_, ctx) => {
     return () => (
         <ContentCard>
             <Flex gap={23} width="100%" height="100%" column>
-                <Flex flex={1} height>
-                    <TableSelection count={selection.value.length} />
+                <Flex flex={1} height column>
+                    <TableSelection count={selection.value.length}>
+                        <BatchDelete />
+                    </TableSelection>
                     <ElTable
                         ref={table}
                         data={data.value.list}

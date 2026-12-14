@@ -5,6 +5,7 @@
  * https://opensource.org/licenses/MIT
  */
 import Category from '@app/components/common/Category'
+import DropdownButton, { type DropdownButtonItem } from '@app/components/common/DropdownButton'
 import { ButtonFilter, CategoryFilter, InputFilter, MultiSelectFilter, } from '@app/components/common/filter'
 import { useCategory } from "@app/context"
 import { t } from '@app/locale'
@@ -14,7 +15,6 @@ import { Flex } from '@pages/components'
 import { Rule } from '@pages/icons'
 import { ElButton, ElDialog, ElForm, ElFormItem } from 'element-plus'
 import { computed, defineComponent, watch } from "vue"
-import DropdownButton, { type DropdownButtonItem } from '../../common/DropdownButton'
 import { ALL_TYPES } from "../common"
 import { useSiteManage } from '../context'
 import Merge from '../Merge'

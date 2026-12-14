@@ -1,5 +1,6 @@
 import CategoryEditable from "@app/components/common/Category/Editable"
 import TooltipSiteList from "@app/components/Record/components/TooltipSiteList"
+import type { RowData } from '@app/components/Record/types'
 import { useCategory } from '@app/context'
 import { t } from '@app/locale'
 import { Flex } from '@pages/components'
@@ -7,7 +8,6 @@ import { CATE_NOT_SET_ID } from "@util/site"
 import { getRelatedCateId, identifyStatKey, isCate, isGroup, isSite } from "@util/stat"
 import { Effect, ElTableColumn, ElText, ElTooltip, type TagProps } from "element-plus"
 import { defineComponent } from "vue"
-import type { RowData } from '../../types'
 
 const renderMerged = (cateId: number, categories: tt4b.site.Cate[], merged?: tt4b.stat.SiteRow[]) => {
     const notSet = CATE_NOT_SET_ID === cateId

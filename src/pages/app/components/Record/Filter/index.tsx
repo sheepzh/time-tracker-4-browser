@@ -13,7 +13,6 @@ import { Flex } from '@pages/components'
 import { type StatDay } from '@util/day'
 import { defineComponent } from "vue"
 import { useRecord } from '../context'
-import BatchDelete from "./BatchDelete"
 import DownloadFile from "./DownloadFile"
 import MergeFilterItem from "./MergeFilterItem"
 import RangeFilter from './RangeFilter'
@@ -62,10 +61,7 @@ const _default = defineComponent<{}>(() => {
                 />
                 <MergeFilterItem />
             </Flex>
-            <Flex gap={4}>
-                <BatchDelete />
-                <DownloadFile />
-            </Flex>
+            <DownloadFile />
         </Flex>
     )
 })

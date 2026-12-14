@@ -4,14 +4,13 @@ import {
 } from "@api/sw/stat"
 import { t } from '@app/locale'
 import { DeleteFilled } from "@element-plus/icons-vue"
-import { useRemoteValue } from '@hooks'
 import { cvt2LocaleDate } from '@pages/util/time'
 import { isGroup, isNormalSite, isSite } from "@util/stat"
 import { ElButton, ElMessage, ElMessageBox } from "element-plus"
-import { computed, defineComponent } from "vue"
+import { defineComponent } from "vue"
 import { detectScope } from '../common'
 import { useRecord } from "../context"
-import type { DisplayComponent, RecordFilterOption } from "../types"
+import type { RecordFilterOption } from "../types"
 
 async function extractExample(hostExample: string | undefined, groupIdExample: number | undefined): Promise<string> {
     if (hostExample) return hostExample
@@ -46,31 +45,6 @@ async function computeBatchDeleteMsg(selected: tt4b.stat.Row[], filter: RecordFi
         : t(msg => msg.record.batchDelete.confirmMsg, { count, example, date: cvt2LocaleDate(scope) })
 }
 
-async function handleBatchDelete(displayComp: DisplayComponent | undefined, filter: RecordFilterOption) {
-    if (!displayComp) return
-
-    const selected = displayComp?.getSelected?.()
-    if (!selected?.length) return ElMessage.info("No item selected")
-    ElMessageBox({
-        message: await computeBatchDeleteMsg(selected, filter),
-        type: "warning",
-        confirmButtonText: t(msg => msg.button.okay),
-        showCancelButton: true,
-        cancelButtonText: t(msg => msg.button.dont),
-        // Cant close this on press ESC
-        closeOnPressEscape: false,
-        // Cant close this on clicking modal
-        closeOnClickModal: false
-    }).then(async () => {
-        // Delete
-        await deleteBatch(selected, filter)
-        ElMessage.success(t(msg => msg.operation.successMsg))
-        displayComp?.refresh?.()
-    }).catch(() => {
-        // Do nothing
-    })
-}
-
 async function deleteBatch(selected: tt4b.stat.Row[], filter: RecordFilterOption) {
     const scope = detectScope(filter)
     if (scope === "row") {
@@ -86,22 +60,30 @@ async function deleteBatch(selected: tt4b.stat.Row[], filter: RecordFilterOption
 
 const BatchDelete = defineComponent<{}>(() => {
     const { filter, comp } = useRecord()
-    const remote = useRemoteValue()
-    const disabled = computed(() => {
-        const { siteMerge } = filter
-        return !!siteMerge && siteMerge !== 'group'
-    })
+    const onClick = async () => {
+        const inst = comp.value
+        if (!inst) return
+
+        const selection = inst.getSelected()
+        if (!selection?.length) return ElMessage.info("No item selected")
+        ElMessageBox({
+            message: await computeBatchDeleteMsg(selection, filter),
+            type: "warning",
+            confirmButtonText: t(msg => msg.button.okay),
+            showCancelButton: true,
+            cancelButtonText: t(msg => msg.button.dont),
+            closeOnPressEscape: false,
+            closeOnClickModal: false
+        }).then(async () => {
+            await deleteBatch(selection, filter)
+            ElMessage.success(t(msg => msg.operation.successMsg))
+            inst.refresh()
+        }).catch(() => { })
+    }
 
     return () => (
-        <ElButton
-            v-show={!remote.value}
-            disabled={disabled.value}
-            type="primary"
-            link
-            icon={DeleteFilled}
-            onClick={() => handleBatchDelete(comp.value, filter)}
-        >
-            {t(msg => msg.button.batchDelete)}
+        <ElButton type="danger" link size='small' icon={DeleteFilled} onClick={onClick}>
+            {t(msg => msg.button.delete)}
         </ElButton>
     )
 })
