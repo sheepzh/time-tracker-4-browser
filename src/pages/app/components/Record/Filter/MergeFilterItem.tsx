@@ -6,7 +6,7 @@ import { truthy } from '@util/lang'
 import { ElCheckboxButton, ElCheckboxGroup, ElIcon, ElText, ElTooltip } from "element-plus"
 import { createArrayGuard, createStringUnionGuard } from 'typescript-guard'
 import { type Component, computed, defineComponent, h } from "vue"
-import { useRecordFilter } from "../context"
+import { useRecord } from "../context"
 
 const METHOD_ICONS: Record<tt4b.stat.MergeMethod, Component> = {
     cate: Collection,
@@ -20,7 +20,7 @@ const isMergeMethod = createArrayGuard(
 )
 
 const MergeFilterItem = defineComponent<{}>(() => {
-    const filter = useRecordFilter()
+    const { filter } = useRecord()
     const siteMergeMethods = useSiteMerge()
     const items = computed<tt4b.stat.MergeMethod[]>(() => ['date', ...siteMergeMethods.value])
     const selected = computed<tt4b.stat.MergeMethod[]>({

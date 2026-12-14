@@ -137,6 +137,7 @@ const _default = defineComponent(() => {
                     visible={tooltipVisible.value}
                     onUpdate:visible={val => tooltipVisible.value = val}
                     effect='dark'
+                    placement='right'
                     transition='el-fade-in-linear'
                     offset={collapsed.value ? 32 : undefined}
                     content={t(msg => msg.button[collapsed.value ? 'expand' : 'collapse'])}

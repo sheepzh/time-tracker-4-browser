@@ -38,5 +38,4 @@ export const initDayOffset = () => {
     return today
 }
 
-export const useDayOffset = () => useProvider<Context, 'dayStart' | 'weekStart' | 'today' | 'refresh'>(NAMESPACE,
-    'dayStart', 'weekStart', 'today', 'refresh')
+export const useDayOffset = () => useProvider<Context>(NAMESPACE, 'dayStart', 'weekStart', 'today', 'refresh')

@@ -35,7 +35,8 @@
             "durationLabel": "Unlock for {slot}"
         },
         "allowUnblocking": "Allow unblocking",
-        "unlimited": "Unlimited"
+        "unlimited": "Unlimited",
+        "nSelected": "{n} items selected"
     },
     "zh_CN": {
         "merge": {

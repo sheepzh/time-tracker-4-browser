@@ -5,7 +5,7 @@
  * https://opensource.org/licenses/MIT
  */
 import { computeDeleteConfirmMsg, handleDelete } from '@app/components/Record/common'
-import { useRecordFilter } from '@app/components/Record/context'
+import { useRecord } from '@app/components/Record/context'
 import { locale, t } from '@app/locale'
 import { SITE_ANALYSIS_ROUTE, type SiteAnalysisQuery } from '@app/router/constants'
 import { Delete, Stopwatch } from "@element-plus/icons-vue"
@@ -47,7 +47,7 @@ const deleteVisible = (row: tt4b.stat.Row) => {
 }
 
 const _default = defineComponent<{ onDelete?: ArgCallback<tt4b.stat.Row> }>(({ onDelete }) => {
-    const filter = useRecordFilter()
+    const { filter } = useRecord()
     const remote = useRemoteValue()
     const { groupMap } = useTabGroups()
     const width = computed(() => {

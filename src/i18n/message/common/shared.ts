@@ -27,6 +27,7 @@ export type SharedMessage = {
         tip: string
         durationLabel: string
     }
+    nSelected: string
 }
 
 const sharedMessages = resource satisfies Messages<SharedMessage>
