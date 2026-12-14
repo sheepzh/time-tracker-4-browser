@@ -19,7 +19,7 @@ export default class TimelineCollector {
 
         document.addEventListener('visibilitychange', onStateChange)
         window.addEventListener('focus', onStateChange)
-        window.addEventListener('bluR', onStateChange)
+        window.addEventListener('blur', onStateChange)
         window.addEventListener('beforeunload', () => this.#collect())
 
         if (document.readyState === 'complete') {
