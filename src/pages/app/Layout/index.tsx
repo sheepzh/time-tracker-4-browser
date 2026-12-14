@@ -23,9 +23,9 @@ const _default = defineComponent(() => {
     const padding = computed(() => {
         switch (mediaSize.value) {
             case MediaSize.xl:
-            case MediaSize.lg: return '36px'
-            case MediaSize.md: return '28px'
-            default: return '20px'
+            case MediaSize.lg: return '20px'
+            case MediaSize.md: return '16px'
+            default: return '12px'
         }
     })
 

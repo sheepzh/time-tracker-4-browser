@@ -14,7 +14,6 @@ type Props = {
     flex?: number | string
     align?: CSSProperties['alignItems']
     justify?: CSSProperties['justifyContent']
-    shrink?: CSSProperties['flexShrink']
     gap?: string | number
     columnGap?: string | number
     rowGap?: string | number
@@ -30,7 +29,6 @@ const _Flex: FunctionalComponent<Props> = ({ onClick, href, target, as, ...props
         alignItems: props.align,
         justifyContent: props.justify,
         flexWrap: cvtFlexWrap(props.wrap),
-        flexShrink: props.shrink,
         columnGap: cvtPxScale(props.columnGap),
         rowGap: cvtPxScale(props.rowGap),
         gap: cvtPxScale(props.gap),
@@ -41,7 +39,7 @@ const _Flex: FunctionalComponent<Props> = ({ onClick, href, target, as, ...props
 _Flex.displayName = 'Flex'
 _Flex.props = [
     ...ALL_BASE_PROPS,
-    'as', 'direction', 'column', 'flex', 'align', 'justify', 'shrink', 'gap', 'columnGap', 'rowGap', 'wrap', 'href', 'target',
+    'as', 'direction', 'column', 'flex', 'align', 'justify', 'gap', 'columnGap', 'rowGap', 'wrap', 'href', 'target',
 ]
 
 export default _Flex

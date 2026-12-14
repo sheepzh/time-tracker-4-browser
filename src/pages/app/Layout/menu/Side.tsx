@@ -10,12 +10,12 @@ import { t } from '@app/locale'
 import { Expand, Fold } from '@element-plus/icons-vue'
 import { css } from '@emotion/css'
 import { localRef, useShadow } from '@hooks'
-import { Flex, Img } from '@pages/components'
-import { colorVariant } from '@pages/styles/variable'
+import { Box, Flex, Img } from '@pages/components'
+import { textColor } from '@pages/styles/variable'
 import { isRtl } from '@util/document'
 import { ElCollapseTransition, ElIcon, ElMenu, ElMenuItem, ElMenuItemGroup, ElScrollbar, ElText, ElTooltip, useNamespace } from "element-plus"
 import { isBoolean } from 'typescript-guard'
-import { defineComponent, h, nextTick, onMounted, type Ref, ref } from "vue"
+import { defineComponent, h, nextTick, onMounted, type Ref, ref, type StyleValue } from "vue"
 import { type Router, useRouter } from "vue-router"
 import { indexOfItem, menuGroups, type MenuItem } from "./item"
 import { handleClick, initTitle } from "./route"
@@ -26,15 +26,20 @@ const useStyle = () => {
     const iconNs = useNamespace('icon')
 
     return css`
+        & .${menuNs.b()} {
+            border: none;
+        }
         & .${menuNs.b()}:not(.${menuNs.m('collapse')}) {
-            width: 240px;
+            width: 208px;
         }
         & .${menuNs.b('item')} .${iconNs.b()} {
             height: 1em;
             line-height: 0.83em;
         }
         & .${menuNs.b('item')}.is-active {
-            background: var(${colorVariant('primary')})
+            background: #2f6bff;
+            color: var(--el-color-white);
+            font-weight: 600;
         }
         & .${menuNs.b()}:not(.${menuNs.m('collapse')}) .${menuNs.b('item')} .${iconNs.b()} {
             padding-inline: 4px;
@@ -46,8 +51,13 @@ const renderItem = (item: MenuItem, router: Router, curr: Ref<string | undefined
     <ElMenuItem
         index={indexOfItem(item)}
         onClick={() => handleClick(item, router, curr)}
+        style={{ borderRadius: '8px', marginBlock: '2px' }}
         v-slots={{
-            default: () => <ElIcon size={18}>{h(item.icon)}</ElIcon>,
+            default: () => (
+                <ElIcon size={18} style={{ lineHeight: '.83em' }}>
+                    {h(item.icon)}
+                </ElIcon>
+            ),
             title: () => <span>{t(item.title)}</span>,
         }}
     />
@@ -70,14 +80,13 @@ const _default = defineComponent(() => {
 
     return () => (
         <Flex
-            class={cls}
-            column height='100vh'
+            class={cls} column height
             color='text-primary' bgColor={`var(${colorMenu('bg')})`}
         >
             <Flex
                 align='center' gap={10}
                 justify={collapsed.value ? 'center' : undefined}
-                padding='2px 10px 16px'
+                padding='20px 22px'
             >
                 <Img size={32} src={getIconUrl()} />
                 <span
@@ -87,15 +96,36 @@ const _default = defineComponent(() => {
                     {t(msg => msg.meta.name)}
                 </span>
             </Flex>
-            <ElScrollbar style={{ flex: 1 }}>
-                <ElMenu collapse={collapsed.value} defaultActive={curr.value}>
+            <ElScrollbar
+                style={{ flex: 1, padding: '0px 12px' }}
+                viewStyle={{ display: 'flex', justifyContent: 'center' } satisfies StyleValue}
+            >
+                <ElMenu
+                    collapse={collapsed.value}
+                    defaultActive={curr.value}
+                    style={{
+                        border: 'none',
+                        '--el-menu-item-height': '40px',
+                        '--el-menu-base-level-padding': collapsed.value ? '8px' : '10px',
+                    } satisfies StyleValue}
+                >
                     {collapsed.value
                         ? menus.flatMap(g => g.children).map(item => renderItem(item, router, curr))
-                        : menus.map(({ children, title }) => (
-                            <ElMenuItemGroup title={t(title)}>
-                                {children.map(item => renderItem(item, router, curr))}
-                            </ElMenuItemGroup>
-                        ))}
+                        : menus.map(({ children, title }) => <ElMenuItemGroup v-slots={{
+                            title: () => <Box
+                                as='span'
+                                padding='12px var(--el-menu-base-level-padding) 6px 0'
+                                fontSize={12}
+                                fontWeight={600}
+                                textTransform='uppercase'
+                                style={{ letterSpacing: '.8px' }}
+                                color={`var(${textColor('secondary')})`}
+                            >
+                                {t(title)}
+                            </Box>,
+                            default: () => children.map(item => renderItem(item, router, curr)),
+                        }} />
+                        )}
                 </ElMenu>
             </ElScrollbar>
             <Flex
@@ -123,7 +153,7 @@ const _default = defineComponent(() => {
                     </ElText>
                 </ElCollapseTransition>
             </Flex>
-        </Flex>
+        </Flex >
     )
 })
 

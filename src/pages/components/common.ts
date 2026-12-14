@@ -10,6 +10,7 @@ export type BaseProps = Pick<
     | 'padding' | 'paddingTop' | 'paddingBlock' | 'paddingInline'
     | 'margin' | 'marginTop' | 'marginBottom' | 'marginBlock' | 'marginInline'
     | 'fontWeight' | 'textTransform'
+    | 'borderRadius'
 >
     & Pick<HTMLAttributes, 'class' | 'id'>
     & {
@@ -21,6 +22,7 @@ export type BaseProps = Pick<
         inline?: boolean
         color?: 'text-primary' | 'text-secondary' | 'text-regular' | CSSProperties['color']
         bgColor?: CSSProperties['backgroundColor']
+        shrink?: CSSProperties['flexShrink'] | true
         style?: CSSProperties
         onClick?: (ev: MouseEvent) => void
     }
@@ -30,7 +32,7 @@ export const ALL_BASE_PROPS: (keyof BaseProps)[] = [
     'maxWidth', 'minHeight', 'width', 'minWidth', 'height', 'lineHeight',
     'padding', 'paddingTop', 'paddingBlock', 'paddingInline',
     'position', 'boxSizing', 'cursor',
-    'color', 'fontSize', 'fontWeight', 'bgColor',
+    'color', 'fontSize', 'fontWeight', 'bgColor', 'borderRadius', 'shrink',
     'inline', 'onClick', 'style', 'textTransform',
 ]
 
@@ -82,6 +84,8 @@ export const wrapStyle = (props: BaseProps, others: CSSProperties): CSSPropertie
         fontSize: cvtFontSize(props.fontSize),
         fontWeight: props.fontWeight,
         textTransform: props.textTransform,
+        borderRadius: cvtPxScale(props.borderRadius),
+        flexShrink: props.shrink === true ? 0 : props.shrink,
     })
     mergeStyle(style, others)
     mergeStyle(style, props.style ?? {})
