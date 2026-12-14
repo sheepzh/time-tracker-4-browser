@@ -54,7 +54,7 @@ const Title = defineComponent<TitleProps>(props => {
 
     return () => (
         <ElTooltip
-            disabled={!!nameAndTooltip.value[1]}
+            disabled={!nameAndTooltip.value[1]}
             offset={4}
             placement="top"
             v-slots={{ content: () => nameAndTooltip.value[1] }}
