@@ -5,9 +5,9 @@
  * https://opensource.org/licenses/MIT
  */
 
+import { useHabitFilter } from "@app/components/Habit/context"
 import { useEcharts } from '@hooks'
 import { computed, defineComponent } from "vue"
-import { useHabitFilter } from "../../context"
 import TimelineWrapper, { type BizOption } from "./Wrapper"
 
 const _default = defineComponent<{ rows: tt4b.stat.SiteRow[] }>(props => {

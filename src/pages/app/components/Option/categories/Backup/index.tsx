@@ -6,6 +6,7 @@
  */
 import { OBSIDIAN_DEFAULTS } from '@api/obsidian'
 import { OptionItem, OptionLines, OptionTooltip } from '@app/components/Option/components'
+import type { CategoryInstance } from '@app/components/Option/types'
 import { t } from '@app/locale'
 import { Remove } from '@element-plus/icons-vue'
 import { useDebounceFn, useRemote } from '@hooks'
@@ -13,7 +14,6 @@ import { Flex } from '@pages/components'
 import { GitHub } from '@pages/icons'
 import { ElIcon, ElInput, ElOption, ElSelect } from "element-plus"
 import { Component, computed, defineComponent, type FunctionalComponent, h, watch } from "vue"
-import type { CategoryInstance } from '../../types'
 import AutoInput from "./AutoInput"
 import Footer from "./Footer"
 import { useBackup } from "./useBackup"
