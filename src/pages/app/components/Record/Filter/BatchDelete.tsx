@@ -10,7 +10,7 @@ import { isGroup, isNormalSite, isSite } from "@util/stat"
 import { ElButton, ElMessage, ElMessageBox } from "element-plus"
 import { computed, defineComponent } from "vue"
 import { detectScope } from '../common'
-import { useRecordComponent, useRecordFilter } from "../context"
+import { useRecord } from "../context"
 import type { DisplayComponent, RecordFilterOption } from "../types"
 
 async function extractExample(hostExample: string | undefined, groupIdExample: number | undefined): Promise<string> {
@@ -85,13 +85,12 @@ async function deleteBatch(selected: tt4b.stat.Row[], filter: RecordFilterOption
 }
 
 const BatchDelete = defineComponent<{}>(() => {
-    const filter = useRecordFilter()
+    const { filter, comp } = useRecord()
     const remote = useRemoteValue()
     const disabled = computed(() => {
         const { siteMerge } = filter
         return !!siteMerge && siteMerge !== 'group'
     })
-    const comp = useRecordComponent()
 
     return () => (
         <ElButton

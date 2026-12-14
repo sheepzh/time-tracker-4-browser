@@ -6,22 +6,22 @@ import { getHost } from "@util/stat"
 import { ElText } from 'element-plus'
 import { defineComponent, ref } from "vue"
 import { queryPage } from "../common"
-import { useRecordFilter, useSummary } from "../context"
+import { useRecord, useSummary } from "../context"
 import type { DisplayComponent } from "../types"
 import Card from './Card'
 
 const _default = defineComponent<{}>((_, ctx) => {
-    const filterOption = useRecordFilter()
+    const { filter } = useRecord()
     const remote = useRemoteValue()
     const { data, loading, loadMore, end, reset } = useScrollRequest(async (num, size) => {
         const pagination = await queryPage(
-            filterOption,
+            filter,
             { order: "descending", prop: "focus" },
             { num, size },
             remote.value,
         )
         return pagination.list
-    }, { resetDeps: [() => ({ ...filterOption }), remote] })
+    }, { resetDeps: [() => ({ ...filter }), remote] })
 
     const summary = useSummary()
     const selected = ref<number[]>([])

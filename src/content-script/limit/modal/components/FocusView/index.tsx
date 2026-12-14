@@ -1,9 +1,9 @@
+import { useApp } from '@cs/limit/modal/context'
 import type { FocusReason } from '@cs/limit/types'
 import { t } from '@cs/locale'
 import { ConfirmButton, Flex } from '@pages/components'
 import { ElTag } from 'element-plus'
 import { defineComponent } from 'vue'
-import { useApp } from '../../context'
 import Alert from '../Alert'
 import Reason from './Reason'
 

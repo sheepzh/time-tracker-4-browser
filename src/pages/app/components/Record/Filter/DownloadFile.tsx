@@ -11,21 +11,20 @@ import { useRemoteValue, useTabGroups } from "@hooks"
 import { ElButton, ElDropdown, ElDropdownItem, ElDropdownMenu, ElIcon } from "element-plus"
 import { defineComponent } from "vue"
 import { queryAll } from "../common"
-import { useRecordFilter, useRecordSort } from "../context"
+import { useRecord } from "../context"
 import { exportCsv, exportJson, ExportParam } from "../file-export"
 
 const ALL_FILE_FORMATS = ["json", "csv"] as const
 type FileFormat = typeof ALL_FILE_FORMATS[number]
 
 const DownloadFile = defineComponent(() => {
-    const filter = useRecordFilter()
+    const { sort, filter } = useRecord()
     const remote = useRemoteValue()
-    const sort = useRecordSort()
     const cate = useCategory()
     const { groupMap } = useTabGroups()
 
     const handleDownload = async (format: FileFormat) => {
-        const rows = await queryAll(filter, sort.value, remote.value)
+        const rows = await queryAll(filter, remote.value, sort.value)
         const param: ExportParam = {
             rows, filter,
             categories: cate.all,

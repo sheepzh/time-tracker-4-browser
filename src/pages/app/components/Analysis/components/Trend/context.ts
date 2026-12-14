@@ -5,13 +5,13 @@
  * https://opensource.org/licenses/MIT
  */
 
+import { useAnalysisRows } from '@app/components/Analysis/context'
 import { isCircle, type Circle, type DimensionEntry } from '@app/components/Analysis/types'
 import { localRef, useDayOffset, useProvide, useProvider } from '@hooks'
 import { max, sum, toMap } from "@util/array"
 import DateIterator from '@util/date-iterator'
 import type { StatRange } from '@util/day'
 import { computed, ref, type Ref } from "vue"
-import { useAnalysisRows } from '../../context'
 
 type Context = {
     dateRange: Ref<StatRange>

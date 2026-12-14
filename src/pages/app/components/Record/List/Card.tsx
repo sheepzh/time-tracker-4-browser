@@ -12,7 +12,7 @@ import { computed, defineComponent, StyleValue, type FunctionalComponent } from 
 import { computeDeleteConfirmMsg, handleDelete } from "../common"
 import CompositionTable from "../components/CompositionTable"
 import TooltipSiteList from "../components/TooltipSiteList"
-import { useRecordFilter } from "../context"
+import { useRecord } from "../context"
 
 type Props = {
     value: tt4b.stat.Row
@@ -53,7 +53,7 @@ const SiteTitle: FunctionalComponent<{ value: tt4b.stat.SiteRow, cateNames: Reco
 
 const Card = defineComponent<Props>(props => {
     const { nameMap } = useCategory()
-    const filter = useRecordFilter()
+    const { filter } = useRecord()
     const remote = useRemoteValue()
     const formatter = (focus: number): string => fmtDur(focus, { format: filter?.timeFormat })
     const { date, focus, time } = props.value
