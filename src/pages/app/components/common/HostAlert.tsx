@@ -22,15 +22,20 @@ type Props = {
 const HostAlert: FunctionalComponent<Props> = ({ clickable = true, value: { host, type }, hideIcon, iconUrl }) => {
     const canClick = clickable && type === 'normal' && host && !isRemainHost(host)
     return (
-        <Flex style={{ wordBreak: 'break-all' }} gap={2} inline>
-            {!hideIcon && !IS_SAFARI && <Flex justify='center' wrap inline align='center' width='1em' height='1em'>
+        <Flex style={{ wordBreak: 'break-all' }} minWidth gap={4} inline align='baseline'>
+            <Flex
+                v-show={!hideIcon && !IS_SAFARI}
+                justify='center' wrap inline align='baseline'
+                shrink width='.8em' height='.8em'
+                style={{ position: 'relative', top: '.15em' }}
+            >
                 <Img
                     src={iconUrl}
                     style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'inline' }}
                 >
                     <ElIcon><Monitor /></ElIcon>
                 </Img>
-            </Flex>}
+            </Flex>
             <ElLink
                 href={canClick ? `http://${host}` : undefined}
                 target={canClick ? '_blank' : undefined}
