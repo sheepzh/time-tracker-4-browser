@@ -7,6 +7,7 @@ export type SharedMessage = {
     }
     cate: {
         notSet: string
+        filterOrCreate: string
     }
     limit: {
         daily: string

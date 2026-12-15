@@ -4,7 +4,7 @@
  * This software is released under the MIT License.
  * https://opensource.org/licenses/MIT
  */
-import Category from '@app/components/common/Category'
+import CateEdit from '@app/components/common/CateEdit'
 import DropdownButton, { type DropdownButtonItem } from '@app/components/common/DropdownButton'
 import { ButtonFilter, CategoryFilter, InputFilter, MultiSelectFilter, } from '@app/components/common/filter'
 import { useCategory } from "@app/context"
@@ -108,7 +108,7 @@ const Filter = defineComponent<{}>(() => {
                     default: () => <>
                         <ElForm>
                             <ElFormItem label={t(msg => msg.siteManage.cate.name)} required>
-                                <Category.Select modelValue={targetCate.value} onChange={value => targetCate.value = value} />
+                                <CateEdit modelValue={targetCate.value} onChange={value => targetCate.value = value} />
                             </ElFormItem>
                         </ElForm>
                     </>,

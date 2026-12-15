@@ -1,4 +1,5 @@
-import CategoryEditable from "@app/components/common/Category/Editable"
+import { changeSitesCate } from '@api/sw/site'
+import CateEdit from '@app/components/common/CateEdit'
 import TooltipSiteList from "@app/components/Record/components/TooltipSiteList"
 import type { RowData } from '@app/components/Record/types'
 import { useCategory } from '@app/context'
@@ -44,10 +45,12 @@ const CateColumn = defineComponent<Props>(props => {
                     <Flex key={`${identifyStatKey(row)}_${cateId}`} justify="center">
                         {isCate(row) && renderMerged(row.cateKey, cate.all, mergedRows)}
                         {isSite(row) && (
-                            <CategoryEditable
-                                siteKey={row.siteKey}
+                            <CateEdit
                                 modelValue={cateId}
-                                onChange={newCateId => props.onChange(row.siteKey, newCateId)}
+                                onChange={v => {
+                                    changeSitesCate(v, row.siteKey)
+                                    props.onChange(row.siteKey, v)
+                                }}
                             />
                         )}
                     </Flex>

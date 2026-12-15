@@ -11,7 +11,8 @@
             }
         },
         "cate": {
-            "notSet": "Not Set"
+            "notSet": "Not Set",
+            "filterOrCreate": "Filter or create"
         },
         "limit": {
             "daily": "Daily limit",
