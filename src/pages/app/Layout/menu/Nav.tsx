@@ -10,7 +10,7 @@ import { t } from '@app/locale'
 import { CloseBold, Menu } from "@element-plus/icons-vue"
 import { css } from '@emotion/css'
 import { useSwitch } from '@hooks'
-import { Flex, Img } from '@pages/components'
+import { Box, Flex, Img } from '@pages/components'
 import { ElBreadcrumb, ElBreadcrumbItem, ElIcon, ElMenu, ElMenuItem, useNamespace } from "element-plus"
 import { defineComponent, h, onBeforeMount, ref, watch } from "vue"
 import { useRouter } from "vue-router"
@@ -69,14 +69,26 @@ const _default = defineComponent<{}>(() => {
 
     return () => (
         <div class={containerCls}>
-            <Flex justify='space-between' align='center' height={HEADER_HEIGHT}>
+            <Flex justify='space-between' align='center' height={HEADER_HEIGHT} gap={8}>
                 <Flex gap={20} align='center'>
-                    <ElIcon>
-                        <Img size={32} src={getIconUrl()} />
-                    </ElIcon>
+                    <Img size={24} src={getIconUrl()} />
                     <ElBreadcrumb separator="/">
-                        <ElBreadcrumbItem>{t(msg => msg.meta.name)}</ElBreadcrumbItem>
-                        {!!title.value && <ElBreadcrumbItem>{title.value}</ElBreadcrumbItem>}
+                        <ElBreadcrumbItem>
+                            <Box
+                                fontWeight={700} color='text-regular'
+                                style={{ letterSpacing: '.2px', whiteSpace: 'nowrap' }}
+                            >
+                                {t(msg => msg.meta.name)}
+                            </Box>
+                        </ElBreadcrumbItem>
+                        {!!title.value && <ElBreadcrumbItem>
+                            <Box
+                                color="text-secondary"
+                                style={{ textOverflow: 'ellipsis' }}
+                            >
+                                {title.value}
+                            </Box>
+                        </ElBreadcrumbItem>}
                     </ElBreadcrumb>
                 </Flex>
                 <div onClick={toggleMenu}>
