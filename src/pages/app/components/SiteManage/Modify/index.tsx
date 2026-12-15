@@ -5,7 +5,7 @@
  * https://opensource.org/licenses/MIT
  */
 import { addSite } from '@api/sw/site'
-import CategorySelect from '@app/components/common/Category/Select'
+import CateEdit from '@app/components/common/CateEdit'
 import { t } from '@app/locale'
 import { Check } from "@element-plus/icons-vue"
 import { useOperation, useSwitch } from '@hooks'
@@ -105,8 +105,7 @@ const _default = defineComponent<{ onSave: NoArgCallback }>((props, ctx) => {
                 </ElFormItem>
                 {showCate.value && (
                     <ElFormItem prop="category" label={t(msg => msg.siteManage.column.cate)}>
-                        <CategorySelect
-                            clearable
+                        <CateEdit
                             modelValue={formData.category}
                             onChange={val => formData.category = val}
                         />
