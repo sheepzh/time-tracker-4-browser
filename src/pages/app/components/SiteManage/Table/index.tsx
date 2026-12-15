@@ -63,7 +63,7 @@ const _default = defineComponent<{}>((_, ctx) => {
                             label={t(msg => msg.item.host)}
                             minWidth={220}
                             align="center"
-                            v-slots={({ row }: RenderParam) => <HostAlert value={row} />}
+                            v-slots={({ row }: RenderParam) => <HostAlert value={row} hideIcon />}
                         />
                         <ElTableColumn
                             minWidth={130}
