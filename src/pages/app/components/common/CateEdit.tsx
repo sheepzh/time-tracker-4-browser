@@ -92,7 +92,11 @@ const CateEdit = defineComponent<ModelValue<number | undefined>>(props => {
             width='auto'
             v-slots={{
                 reference: () => (
-                    <ElTag size='small' type={notSet.value ? 'info' : undefined}>
+                    <ElTag
+                        size='small'
+                        type={notSet.value ? 'info' : undefined}
+                        style={{ cursor: 'pointer' }}
+                    >
                         {name.value}
                     </ElTag>
                 ),
