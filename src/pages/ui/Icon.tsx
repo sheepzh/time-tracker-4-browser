@@ -1,5 +1,6 @@
 import type { FunctionalComponent } from 'vue'
 import type { AttrProps } from './common'
+import './icon.css'
 
 type IconProps = AttrProps
 

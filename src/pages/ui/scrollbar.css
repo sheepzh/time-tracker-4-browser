@@ -1,0 +1,38 @@
+.ui-scroll {
+    scrollbar-gutter: stable;
+}
+
+.ui-scroll::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.ui-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.ui-scroll::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 6px;
+    background-color: transparent;
+    background-clip: padding-box;
+}
+
+.ui-scroll:hover::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--ui-fg-weak) 30%, transparent);
+}
+
+.ui-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--ui-fg-weak) 50%, transparent);
+}
+
+.ui-scroll-always::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--ui-fg-weak) 30%, transparent);
+}
+
+@supports (-moz-appearance: none) {
+    .ui-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--ui-fg-weak) 30%, transparent) transparent;
+    }
+}
