@@ -20,14 +20,14 @@ const _default = defineComponent<{}>(() => {
         <ContentContainer>
             <div class='flex flex-col gap-4'>
                 <Header onShare={() => {/* todo */ }} />
-                <div class='flex gap-4 contain-inline-size shrink-0 flex-wrap lg:flex-nowrap'>
-                    <DashboardCard class='flex-[4_1_200px] sm:flex-[1_1_100%] order-1 h-75'>
+                <div class='flex gap-4 contain-inline-size shrink-0 flex-wrap xl:flex-nowrap'>
+                    <DashboardCard class='flex-[1_1_100%] md:flex-[4_1_200px] order-1 h-75'>
                         <Indicator />
                     </DashboardCard>
-                    <DashboardCard class='flex-[1_1_100%] md:flex-[10_1_500px] order-3 md:order-2 h-75'>
+                    <DashboardCard class='flex-[1_1_100%] xl:flex-[10_1_500px] order-3 xl:order-2 h-75'>
                         <BrowsingTrend />
                     </DashboardCard>
-                    <DashboardCard class='flex-[6_1_200px] sm:flex-[1_1_100%] order-2 md:order-3 h-75'>
+                    <DashboardCard class='flex-[1_1_100%] md:flex-[6_1_200px] order-2 xl:order-3 h-75'>
                         <TopKVisit />
                     </DashboardCard>
                 </div>

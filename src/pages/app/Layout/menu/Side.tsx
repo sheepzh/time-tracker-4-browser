@@ -8,59 +8,37 @@
 import { getIconUrl, getVersion } from '@api/chrome/runtime'
 import { t } from '@app/locale'
 import { Expand, Fold } from '@element-plus/icons-vue'
-import { css } from '@emotion/css'
 import { localRef, useShadow } from '@hooks'
-import { Box, Flex, Img } from '@pages/components'
-import { textColor } from '@pages/styles/variable'
+import { Icon } from '@pages/ui'
 import { isRtl } from '@util/document'
-import { ElCollapseTransition, ElIcon, ElMenu, ElMenuItem, ElMenuItemGroup, ElScrollbar, ElText, ElTooltip, useNamespace } from "element-plus"
+import { ElTooltip } from "element-plus"
 import { isBoolean } from 'typescript-guard'
-import { defineComponent, h, nextTick, onMounted, type Ref, ref, type StyleValue } from "vue"
-import { type Router, useRouter } from "vue-router"
+import { defineComponent, type FunctionalComponent, h, nextTick, onMounted, ref } from "vue"
+import { useRouter } from "vue-router"
 import { indexOfItem, menuGroups, type MenuItem } from "./item"
 import { handleClick, initTitle } from "./route"
-import { colorMenu } from './style'
 
-const useStyle = () => {
-    const menuNs = useNamespace('menu')
-    const iconNs = useNamespace('icon')
-
-    return css`
-        & .${menuNs.b()} {
-            border: none;
-        }
-        & .${menuNs.b()}:not(.${menuNs.m('collapse')}) {
-            width: 208px;
-        }
-        & .${menuNs.b('item')} .${iconNs.b()} {
-            height: 1em;
-            line-height: 0.83em;
-        }
-        & .${menuNs.b('item')}.is-active {
-            background: #2f6bff;
-            color: var(--el-color-white);
-            font-weight: 600;
-        }
-        & .${menuNs.b()}:not(.${menuNs.m('collapse')}) .${menuNs.b('item')} .${iconNs.b()} {
-            padding-inline: 4px;
-        }
-    `
+type ItemProps = {
+    item: MenuItem
+    collapsed: boolean
+    active: boolean
+    onSelect: NoArgCallback
 }
 
-const renderItem = (item: MenuItem, router: Router, curr: Ref<string | undefined>) => (
-    <ElMenuItem
-        index={indexOfItem(item)}
-        onClick={() => handleClick(item, router, curr)}
-        style={{ borderRadius: '8px', marginBlock: '2px' }}
-        v-slots={{
-            default: () => (
-                <ElIcon size={18} style={{ lineHeight: '.83em' }}>
-                    {h(item.icon)}
-                </ElIcon>
-            ),
-            title: () => <span>{t(item.title)}</span>,
-        }}
-    />
+const Item: FunctionalComponent<ItemProps> = ({ item, collapsed, active, onSelect }) => (
+    <li
+        class={[
+            'my-0.5 flex h-10 cursor-pointer items-center rounded-lg',
+            collapsed ? 'justify-center px-2' : 'gap-1 px-2.5',
+            active ? 'bg-[#2f6bff] font-semibold text-white' : 'hover:bg-(--el-menu-hover-bg-color)',
+        ]}
+        onClick={() => onSelect()}
+    >
+        <Icon class={['text-2xl', collapsed && 'px-1']}>
+            {h(item.icon)}
+        </Icon>
+        <span v-show={!collapsed} class='truncate text-sm'>{t(item.title)}</span>
+    </li>
 )
 
 const _default = defineComponent(() => {
@@ -75,86 +53,72 @@ const _default = defineComponent(() => {
         tooltipVisible.value = false
         nextTick(() => collapsed.value = !collapsed.value)
     }
-    const cls = useStyle()
     const menus = menuGroups()
 
     return () => (
-        <Flex
-            class={cls} column height
-            color='text-primary' bgColor={`var(${colorMenu('bg')})`}
-        >
-            <Flex
-                align='center' gap={10}
-                justify={collapsed.value ? 'center' : undefined}
-                padding='20px 22px'
-            >
-                <Img size={32} src={getIconUrl()} />
-                <span
-                    v-show={!collapsed.value}
-                    style={{ letterSpacing: '.2px', fontWeight: 700, fontSize: 'var(--el-font-size-medium)' }}
-                >
+        <div class='flex h-full flex-col bg-(--el-menu-bg-color) text-fg-string'>
+            <div class={['flex items-center gap-2.5 p-[20px_22px]', collapsed.value && 'justify-center']}>
+                <img class='size-8' src={getIconUrl()} />
+                <span v-show={!collapsed.value} class='text-base font-bold tracking-wide'>
                     {t(msg => msg.meta.name)}
                 </span>
-            </Flex>
-            <ElScrollbar
-                style={{ flex: 1, padding: '0px 12px' }}
-                viewStyle={{ display: 'flex', justifyContent: 'center' } satisfies StyleValue}
-            >
-                <ElMenu
-                    collapse={collapsed.value}
-                    defaultActive={curr.value}
-                    style={{
-                        border: 'none',
-                        '--el-menu-item-height': '40px',
-                        '--el-menu-base-level-padding': collapsed.value ? '8px' : '10px',
-                    } satisfies StyleValue}
-                >
-                    {collapsed.value
-                        ? menus.flatMap(g => g.children).map(item => renderItem(item, router, curr))
-                        : menus.map(({ children, title }) => <ElMenuItemGroup v-slots={{
-                            title: () => <Box
-                                as='span'
-                                padding='12px var(--el-menu-base-level-padding) 6px 0'
-                                fontSize={12}
-                                fontWeight={600}
-                                textTransform='uppercase'
-                                style={{ letterSpacing: '.8px' }}
-                                color={`var(${textColor('secondary')})`}
-                            >
-                                {t(title)}
-                            </Box>,
-                            default: () => children.map(item => renderItem(item, router, curr)),
-                        }} />
-                        )}
-                </ElMenu>
-            </ElScrollbar>
-            <Flex
-                height={48} gap={5} align='center'
-                justify={collapsed.value ? 'center' : undefined}
-                paddingInline={collapsed.value ? undefined : 10}
-            >
+            </div>
+            <div class='flex-1 overflow-auto px-3'>
+                <div class='flex justify-center'>
+                    <ul class={[
+                        'm-0 flex min-w-0 list-none flex-col p-0 [transition:width_.2_ease]',
+                        collapsed.value ? 'w-10' : 'w-52',
+                    ]}>
+                        {collapsed.value ? menus.flatMap(g => g.children).map(item => (
+                            <Item
+                                key={indexOfItem(item)}
+                                item={item}
+                                collapsed
+                                active={indexOfItem(item) === curr.value}
+                                onSelect={() => handleClick(item, router, curr)}
+                            />
+                        )) : menus.map(({ children, title }, idx) => (
+                            <li key={idx} class={idx ? 'mt-3.5' : undefined}>
+                                <span class='block pt-3 pb-1.5 pr-2.5 text-xs font-semibold uppercase tracking-wider text-fg-weak'>
+                                    {t(title)}
+                                </span>
+                                <ul class='m-0 list-none p-0'>
+                                    {children.map(item => (
+                                        <Item
+                                            key={indexOfItem(item)}
+                                            item={item}
+                                            collapsed
+                                            active={indexOfItem(item) === curr.value}
+                                            onSelect={() => handleClick(item, router, curr)}
+                                        />
+                                    ))}
+                                </ul>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </div>
+            <div class={['flex h-12 items-center gap-1', collapsed.value ? 'justify-center' : 'px-2.5']}>
                 <ElTooltip
                     visible={tooltipVisible.value}
                     onUpdate:visible={val => tooltipVisible.value = val}
                     effect='dark'
-                    placement='right'
+                    placement={isRtl() ? 'left' : 'right'}
                     transition='el-fade-in-linear'
                     offset={collapsed.value ? 32 : undefined}
                     content={t(msg => msg.button[collapsed.value ? 'expand' : 'collapse'])}
                 >
-                    <Flex onClick={toggle} cursor='pointer' paddingInline={4}>
-                        <ElIcon size={18} color={`var(${colorMenu('text')})`}>
+                    <div class='flex size-8 cursor-pointer items-center justify-center' role='button' onClick={toggle}>
+                        <Icon class='text-lg text-(--el-menu-text-color)'>
                             {collapsed.value !== isRtl() ? <Expand /> : <Fold />}
-                        </ElIcon>
-                    </Flex>
+                        </Icon>
+                    </div>
                 </ElTooltip>
-                <ElCollapseTransition>
-                    <ElText v-show={!collapsed.value} type='info' size='small'>
-                        v{getVersion()}
-                    </ElText>
-                </ElCollapseTransition>
-            </Flex>
-        </Flex >
+                <span v-show={!collapsed.value} class='ms-2 cursor-pointer text-xs text-fg-weak'>
+                    v{getVersion()}
+                </span>
+            </div>
+        </div>
     )
 })
 
