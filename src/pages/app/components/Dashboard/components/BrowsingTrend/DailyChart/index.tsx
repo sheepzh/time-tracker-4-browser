@@ -3,7 +3,6 @@ import { t } from '@app/locale'
 import { trendColor } from '@app/util/echarts'
 import { useDayOffset, useEcharts, useRemoteValue, useRequest } from '@hooks'
 import { ptFmt } from '@i18n'
-import { Box, Flex } from '@pages/components'
 import { groupBy, sum } from '@util/array'
 import DateIterator from '@util/date-iterator'
 import type { StatDay } from '@util/day'
@@ -37,23 +36,21 @@ const DailyChart = defineComponent<{}>(() => {
     const { elRef } = useEcharts(Wrapper, rows)
 
     return () => <>
-        <div style={{ flex: 1, minHeight: 0 }} ref={elRef} v-loading={loading.value} />
+        <div ref={elRef} v-loading={loading.value} class='flex min-h-0' />
         {!!delta.value && <Teleport defer to={`#${DELTA_SLOT}`}>
-            <Flex
-                inline align='center' gap={4}
-                padding='0 8px'
-                fontSize={12} fontWeight={600}
+            <div
+                class={[
+                    'inline-flex items-center gap-1 px-2 text-xs font-semibold leading-4.5 rounded-[50vh]',
+                    'bg-[color-mixin(in srgb, currentColor 12%, transparent)]',
+                ]}
                 color={`var(${trendColor(delta.value > 0)})`}
-                bgColor='color-mixin(in srgb, currentColor 12%, transparent)'
-                lineHeight={18}
-                style={{ borderRadius: '50vh' }}
             >
                 <span>{delta.value > 0 ? '▲' : '▼'}</span>
                 <span>{ptFmt(2).format(delta.value)}</span>
-                <Box inline color='text-secondary' fontWeight={400} textTransform='lowercase'>
+                <div class='inline-block text-fg-weak font-normal lowercase'>
                     {t(msg => msg.calendar.range.priorDays, { n: DAILY_SPAN })}
-                </Box>
-            </Flex>
+                </div>
+            </div>
         </Teleport>}
     </>
 })
