@@ -1,5 +1,5 @@
 import { listSiteStats } from "@api/sw/stat"
-import { initDayOffset, useRequest } from "@hooks"
+import { initDayOffset, initRemote, useRequest } from "@hooks"
 import { DataLock, Flex } from '@pages/components'
 import { cvt2LocaleDate } from '@pages/util/time'
 import { type StatDay } from '@util/day'
@@ -10,6 +10,7 @@ import Search from "./components/Search"
 import { t } from "./locale"
 
 const _default = defineComponent<{}>(() => {
+    initRemote()
     const today = initDayOffset()
     const { data, refresh, loading } = useRequest(async (query: string, day: StatDay) => {
         const date = day.toString()
