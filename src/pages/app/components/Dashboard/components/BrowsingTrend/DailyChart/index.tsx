@@ -36,7 +36,7 @@ const DailyChart = defineComponent<{}>(() => {
     const { elRef } = useEcharts(Wrapper, rows)
 
     return () => <>
-        <div ref={elRef} v-loading={loading.value} class='flex min-h-0' />
+        <div ref={elRef} v-loading={loading.value} class='flex-1 min-h-0' />
         {!!delta.value && <Teleport defer to={`#${DELTA_SLOT}`}>
             <div
                 class={[

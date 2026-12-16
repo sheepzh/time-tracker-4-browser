@@ -3,9 +3,9 @@ import { t } from '@app/locale'
 import { Share } from '@element-plus/icons-vue'
 import { useDayOffset, useRequest } from '@hooks'
 import { dateFmt } from '@i18n'
-import { Box, Flex } from '@pages/components'
+import { Typo } from '@pages/ui'
 import { StatDay } from '@util/day'
-import { ElButton, ElText } from 'element-plus'
+import { ElButton } from 'element-plus'
 import { computed, defineComponent } from 'vue'
 
 const Header = defineComponent<{ onShare?: NoArgCallback }>(props => {
@@ -19,20 +19,18 @@ const Header = defineComponent<{ onShare?: NoArgCallback }>(props => {
 
     const fmt = dateFmt({ month: 'short', year: 'numeric', day: 'numeric' })
     return () => (
-        <Flex justify='space-between'>
-            <Flex gap={10} align='center' paddingInline={5}>
-                <Box fontSize='extra-large' fontWeight='bold' color='text-primary'>
+        <div class='flex justify-between'>
+            <div class='flex gap-2.5 items-center px-1.5'>
+                <div class='text-2xl font-bold text-fg'>
                     {t(msg => msg.menu.dashboard)}
-                </Box>
-                <ElText type='info'>
+                </div>
+                <Typo class='text-info'>
                     {range.value.format(fmt)}
-                </ElText>
-            </Flex>
-            <Flex>
-                <ElButton onClick={props.onShare} circle icon={Share} />
-            </Flex>
-        </Flex>
+                </Typo>
+            </div>
+            <ElButton onClick={props.onShare} circle icon={Share} />
+        </div>
     )
-})
+}, { props: ['onShare'] })
 
 export default Header
