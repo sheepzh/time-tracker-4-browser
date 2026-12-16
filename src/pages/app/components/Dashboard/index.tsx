@@ -5,8 +5,6 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { MediaSize, useMediaSize } from "@hooks"
-import { Flex } from '@pages/components'
 import { defineComponent } from "vue"
 import ContentContainer from '../common/ContentContainer'
 import BrowsingTrend from './components/BrowsingTrend'
@@ -17,44 +15,29 @@ import Timeline from './components/Timeline'
 import TopKVisit from "./components/TopKVisit"
 import DashboardCard from './DashboardCard'
 
-const CARD_GAP = 15
-
 const _default = defineComponent<{}>(() => {
-    const ms = useMediaSize()
-
     return () => (
         <ContentContainer>
-            <Flex gap={CARD_GAP} column>
+            <div class='flex flex-col gap-4'>
                 <Header onShare={() => {/* todo */ }} />
-                <Flex wrap={ms.value < MediaSize.lg} gap={CARD_GAP} shrink={0} style={{ containerType: 'inline-size' }}>
-                    <DashboardCard
-                        order={1} height={300}
-                        flex={ms.value === MediaSize.xs ? '1 1 100%' : '4 1 200px'}
-                    >
+                <div class='flex gap-4 contain-inline-size shrink-0 flex-wrap lg:flex-nowrap'>
+                    <DashboardCard class='flex-[4_1_200px] sm:flex-[1_1_100%] order-1 h-75'>
                         <Indicator />
                     </DashboardCard>
-                    <DashboardCard
-                        height={300}
-                        order={ms.value <= MediaSize.md ? 3 : 2}
-                        flex={ms.value <= MediaSize.md ? '1 1 100%' : '10 1 500px'}
-                    >
+                    <DashboardCard class='flex-[1_1_100%] md:flex-[10_1_500px] order-3 md:order-2 h-75'>
                         <BrowsingTrend />
                     </DashboardCard>
-                    <DashboardCard
-                        height={300}
-                        order={ms.value <= MediaSize.md ? 2 : 3}
-                        flex={ms.value === MediaSize.xs ? '1 1 100%' : '6 1 300px'}
-                    >
+                    <DashboardCard class='flex-[6_1_200px] sm:flex-[1_1_100%] order-2 md:order-3 h-75'>
                         <TopKVisit />
                     </DashboardCard>
-                </Flex>
+                </div>
                 <DashboardCard>
                     <Calendar />
                 </DashboardCard>
-                <Flex wrap gap={CARD_GAP} shrink={0}>
+                <div class='flex flex-wrap gap-4 shrink-0'>
                     <Timeline height={260} />
-                </Flex>
-            </Flex>
+                </div>
+            </div>
         </ContentContainer>
     )
 })

@@ -37,6 +37,7 @@
         "@rspack/core": "^2.3.7",
         "@rstest/core": "^0.12.6",
         "@rstest/coverage-istanbul": "^0.12.6",
+        "@tailwindcss/postcss": "^4.3.5",
         "@types/chrome": "0.3.10",
         "@types/decompress": "^4.2.7",
         "@types/firefox-webext-browser": "^143.0.1",
@@ -66,6 +67,7 @@
         "echarts": "^6.1.0",
         "element-plus": "2.14.9",
         "qrcode-generator": "^2.0.4",
+        "tailwindcss": "^4.3.5",
         "typescript-guard": "0.2.6",
         "vue": "^3.5.47",
         "vue-router": "^5.7.1"
