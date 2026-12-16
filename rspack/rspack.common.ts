@@ -2,6 +2,7 @@ import {
     CopyRspackPlugin, CssExtractRspackPlugin, DefinePlugin, HtmlRspackPlugin,
     type Chunk, type Configuration, type Module, type RspackPluginInstance, type RuleSetRule
 } from "@rspack/core"
+import tailwindcss from '@tailwindcss/postcss'
 import { default as VueBabelPluginJsx } from "@vue/babel-plugin-jsx"
 import path, { join } from "path"
 import postcssRTLCSS from 'postcss-rtlcss'
@@ -57,7 +58,7 @@ const POSTCSS_LOADER_CONF: RuleSetRule['use'] = {
     loader: 'postcss-loader',
     options: {
         postcssOptions: {
-            plugins: [postcssRTLCSS({ mode: 'combined' })],
+            plugins: [tailwindcss, postcssRTLCSS({ mode: 'combined' })],
         },
     },
 }
