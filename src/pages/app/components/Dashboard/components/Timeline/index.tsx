@@ -4,7 +4,6 @@ import DashboardCard from '@app/components/Dashboard/DashboardCard'
 import { t } from '@app/locale'
 import { Collection, Files, Link } from '@element-plus/icons-vue'
 import { localRef, useDayOffset, useRequest } from '@hooks'
-import { Flex } from '@pages/components'
 import { createStringUnionGuard } from 'typescript-guard'
 import { defineComponent, type Component } from 'vue'
 import TimelineChart from './Chart'
@@ -34,21 +33,21 @@ const Timeline = defineComponent<{ height: number }>(({ height }) => {
 
     return () => <>
         <DashboardCard flex='3 1 480px' height={height}>
-            <Flex height="100%" gap={6} column>
+            <div class='flex flex-col h-full gap-1.5'>
                 <ChartTitle>
-                    <Flex justify='space-between'>
-                        <Flex align="center">
+                    <div class='flex justify-between'>
+                        <div class='flex items-center'>
                             {t(msg => msg.dashboard.timeline.title, { n: TIMELINE_DAY_COUNT })}
-                        </Flex>
+                        </div>
                         <TitleRadio
                             modelValue={merge.value}
                             onChange={val => isMerge(val) && (merge.value = val)}
                             options={Object.entries(MERGE_CONFIG).map(([value, icon]) => ({ value, icon }))}
                         />
-                    </Flex>
+                    </div>
                 </ChartTitle>
                 <TimelineChart data={data.value} merge={merge.value} />
-            </Flex>
+            </div>
         </DashboardCard>
         <DashboardCard flex='1 1 160px' height={height}>
             <Summary data={data.value} />

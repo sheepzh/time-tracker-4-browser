@@ -57,7 +57,7 @@ const TimelineChart = defineComponent<Props>(props => {
         }
     })
 
-    return () => <div ref={elRef} style={{ flex: 1 }} />
+    return () => <div ref={elRef} class='flex-1' />
 }, { props: ['data', 'merge'] })
 
 export default TimelineChart

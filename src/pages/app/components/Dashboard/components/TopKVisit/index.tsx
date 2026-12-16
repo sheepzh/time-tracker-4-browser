@@ -8,7 +8,6 @@ import { listSiteStats } from '@api/sw/stat'
 import { ChartTitle, TitleRadio } from '@app/components/Dashboard/ChartTitle'
 import { durFmt, t } from '@app/locale'
 import { localRef, useDayOffset, useRemoteValue, useRequest } from '@hooks'
-import { Flex } from '@pages/components'
 import { BarChart as BarChartIcon, RoseChart } from '@pages/icons'
 import { sum } from '@util/array'
 import type { StatDay } from '@util/day'
@@ -62,13 +61,13 @@ const _default = defineComponent(() => {
     const { data, loading } = useRequest(() => query(today.value, day.value, remote.value), { defaultValue: [] })
 
     return () => (
-        <Flex column gap={4} height="100%">
-            <Flex justify='space-between'>
+        <div class='flex flex-col gap-1 h-full'>
+            <div class='flex justify-between'>
                 <ChartTitle
                     remote={remote.value}
                     text={t(msg => msg.dashboard.topK.title)}
                 />
-                <Flex align='center' gap={8}>
+                <div class='flex items-center gap-2'>
                     <TitleRadio
                         modelValue={mode.value}
                         onChange={v => isMode(v) && (mode.value = v)}
@@ -87,12 +86,12 @@ const _default = defineComponent(() => {
                             value,
                         }))}
                     />
-                </Flex>
-            </Flex>
-            <Flex v-loading={loading.value} flex={1} minHeight>
+                </div>
+            </div>
+            <div class='flex-1 min-h-0' v-loading={loading.value}>
                 {mode.value === 'bar' ? <BarChart rows={data.value} /> : <PieChart rows={data.value} />}
-            </Flex>
-        </Flex>
+            </div>
+        </div>
     )
 })
 

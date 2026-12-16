@@ -12,7 +12,6 @@ import { t, unitFmt } from "@app/locale"
 import { RECORD_ROUTE, type RecordQuery } from '@app/router/constants'
 import { isCalendarValue } from '@app/util/echarts'
 import { useDayOffset, useEcharts, useRemoteValue } from "@hooks"
-import { Flex } from '@pages/components'
 import { groupBy, sum } from "@util/array"
 import { getAppPageUrl } from "@util/constant/url"
 import { MILL_PER_HOUR, StatDay } from '@util/day'
@@ -51,10 +50,10 @@ const _default = defineComponent<{}>(() => {
     })
 
     return () => (
-        <Flex height={240} gap={4} column>
+        <div class='flex flex-col gap-1 h-60'>
             <ChartTitle text={titleText(data.value, yearAgo.value)} remote={remote.value} />
-            <div ref={elRef} style={{ flex: 1 }} />
-        </Flex>
+            <div ref={elRef} class='flex-1' />
+        </div>
     )
 })
 

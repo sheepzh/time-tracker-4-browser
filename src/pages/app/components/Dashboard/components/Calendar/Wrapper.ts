@@ -174,6 +174,7 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
                 orient: 'horizontal',
                 left: 'center',
                 bottom: (legend.lines.length - 1 - idx) * legend.step,
+                itemSymbol: 'roundRect',
                 itemWidth: LEGEND.swatchSize,
                 itemHeight: LEGEND.swatchSize,
                 itemGap: legend.itemGap,

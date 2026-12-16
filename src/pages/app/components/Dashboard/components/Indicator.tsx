@@ -8,14 +8,15 @@
 import { listPeriods } from "@api/sw/period"
 import { listSiteStats } from "@api/sw/stat"
 import { dateFmt, durFmt, t, tNum } from "@app/locale"
-import { useDayOffset, useRequest, useWindowSize } from "@hooks"
+import { useDayOffset, useRequest } from "@hooks"
 import type { DashboardMessage } from '@i18n/message/app/dashboard'
-import { Box, Flex } from '@pages/components'
+import { Box } from '@pages/components'
 import { indicatorColor } from '@pages/styles/variable'
+import { Scrollbar } from '@pages/ui'
 import { getStartOfDay } from "@pages/util/time"
 import { groupBy, sum } from '@util/array'
 import { MILL_PER_HOUR, MILL_PER_MINUTE, StatDay } from '@util/day'
-import { ElDivider, ElScrollbar, ElTooltip } from "element-plus"
+import { ElDivider, ElTooltip } from "element-plus"
 import { computed, defineComponent, type FunctionalComponent } from "vue"
 
 type _Value = {
@@ -75,26 +76,14 @@ type MetricRowProps = {
     value?: string | number
 }
 const MetricRow: FunctionalComponent<MetricRowProps> = ({ label, value }, { slots }) => (
-    <Flex justify='space-between' align='center' gap={12} width>
-        <Flex
-            fontSize='small'
-            color='text-regular'
-            style={{ textAlign: 'start' }}
-            wrap
-        >
+    <div class='flex justify-between items-center gap-3 w-full'>
+        <div class='text-wrap text-sm text-fg text-start'>
             {t(msg => msg.dashboard.indicator[label])}
-        </Flex>
-        <Flex
-            fontSize="base"
-            fontWeight={700}
-            color='text-primary'
-            justify='end'
-            wrap
-            style={{ marginInlineStart: 'auto', textAlign: 'end' }}
-        >
+        </div>
+        <div class='text-sm font-bold text-fg text-wrap text-end'>
             {typeof value === 'number' ? tNum(value) : value ?? slots.default?.()}
-        </Flex>
-    </Flex>
+        </div>
+    </div>
 )
 
 const TotalPart: FunctionalComponent<Intl.DurationFormatPart> = ({ unit, type, value }) => {
@@ -136,30 +125,17 @@ const _default = defineComponent(() => {
         return CLK_FMT.formatRange(new Date(2000, 0, 1, start), new Date(2000, 0, 1, start + 2))
     })
 
-    const ws = useWindowSize()
-
     return () => (
-        <ElScrollbar style={{ flex: 1 }} viewStyle={{ height: '100%' }}>
-            <Flex width height column gap={4} align={ws.value.w <= 420 ? 'center' : 'start'}>
-                <Box
-                    fontSize='extra-small'
-                    fontWeight={700}
-                    color='text-regular'
-                    textTransform='uppercase'
-                    style={{ letterSpacing: '0.05em' }}
-                >
+        <Scrollbar class='h-full'>
+            <div class='flex flex-col w-full h-full gap-1 items-center sm:items-start'>
+                <div class='text-xs font-bold text-fg uppercase tracking-wider'>
                     {t(msg => msg.dashboard.indicator.totalBrowsing)}
-                </Box>
-                <Box
-                    fontSize={34}
-                    fontWeight={700}
-                    marginTop={6}
-                    style={{ fontVariantNumeric: 'tabular-nums' }}
-                >
+                </div>
+                <div class='text-4xl font-bold mt-1.5 tabular-nums'>
                     {totalParts.value.map((p, i) => <TotalPart key={i} {...p} />)}
-                </Box>
+                </div>
                 <ElDivider style={{ margin: '14px 0 16px' }} />
-                <Flex column width flex={1} justify='space-around'>
+                <div class='flex flex-col w-full flex-1 justify-around'>
                     <MetricRow label='busiestDay'>
                         <BusiestDay value={data.value?.busiestDay} />
                     </MetricRow>
@@ -167,9 +143,9 @@ const _default = defineComponent(() => {
                     <MetricRow label='siteVisited' value={data.value?.sites ?? 0} />
                     <MetricRow label='pageVisits' value={data.value?.visits ?? 0} />
                     <MetricRow label='mostActive' value={mostActive.value} />
-                </Flex>
-            </Flex>
-        </ElScrollbar>
+                </div>
+            </div>
+        </Scrollbar>
     )
 })
 

@@ -1,19 +1,18 @@
 import { css } from '@emotion/css'
-import { Box, Flex } from '@pages/components'
 import { Icon } from '@pages/ui'
 import { ElRadioButton, ElRadioGroup, useNamespace } from 'element-plus'
 import { h, type Component, type FunctionalComponent } from "vue"
 import { RemoteIcon } from '../common/RemoteIcon'
 
 export const ChartTitle: FunctionalComponent<{ text?: string, remote?: boolean }> = ({ text, remote }, { slots }) => (
-    <Box fontSize={15} fontWeight={700} color='text-primary'>
+    <div class='text-base font-bold text-fg'>
         {slots.default?.() ?? (
-            <Flex as='span' align='center' gap={3}>
+            <span class='flex items-center gap-1'>
                 {text ?? '-'}
                 <RemoteIcon visible={remote} />
-            </Flex>
+            </span>
         )}
-    </Box>
+    </div>
 )
 
 type Option = {

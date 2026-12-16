@@ -42,7 +42,7 @@ const WeeklyChart = defineComponent<{}>(() => {
     const rows = computed(() => data.value ?? [])
     const { elRef } = useEcharts(Wrapper, rows)
 
-    return () => <div ref={elRef} v-loading={loading.value} style={{ flex: 1, minHeight: 0 }} />
+    return () => <div ref={elRef} v-loading={loading.value} class='flex-1 min-h-0' />
 })
 
 export default WeeklyChart
