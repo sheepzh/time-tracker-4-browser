@@ -9,7 +9,7 @@ import { getIconUrl, getVersion } from '@api/chrome/runtime'
 import { t } from '@app/locale'
 import { Expand, Fold } from '@element-plus/icons-vue'
 import { localRef, useShadow } from '@hooks'
-import { Icon } from '@pages/ui'
+import { Icon, Scrollbar } from '@pages/ui'
 import { isRtl } from '@util/document'
 import { ElTooltip } from "element-plus"
 import { isBoolean } from 'typescript-guard'
@@ -20,7 +20,7 @@ import { handleClick, initTitle } from "./route"
 
 type ItemProps = {
     item: MenuItem
-    collapsed: boolean
+    collapsed?: boolean
     active: boolean
     onSelect: NoArgCallback
 }
@@ -56,14 +56,14 @@ const _default = defineComponent(() => {
     const menus = menuGroups()
 
     return () => (
-        <div class='flex h-full flex-col bg-(--el-menu-bg-color) text-fg-string'>
+        <div class='flex h-full flex-col bg-(--el-menu-bg-color) text-fg-strong'>
             <div class={['flex items-center gap-2.5 p-[20px_22px]', collapsed.value && 'justify-center']}>
                 <img class='size-8' src={getIconUrl()} />
                 <span v-show={!collapsed.value} class='text-base font-bold tracking-wide'>
                     {t(msg => msg.meta.name)}
                 </span>
             </div>
-            <div class='flex-1 overflow-auto px-3'>
+            <Scrollbar class='flex-1 ps-3 pe-0.5'>
                 <div class='flex justify-center'>
                     <ul class={[
                         'm-0 flex min-w-0 list-none flex-col p-0 [transition:width_.2_ease]',
@@ -87,7 +87,6 @@ const _default = defineComponent(() => {
                                         <Item
                                             key={indexOfItem(item)}
                                             item={item}
-                                            collapsed
                                             active={indexOfItem(item) === curr.value}
                                             onSelect={() => handleClick(item, router, curr)}
                                         />
@@ -97,7 +96,7 @@ const _default = defineComponent(() => {
                         ))}
                     </ul>
                 </div>
-            </div>
+            </Scrollbar>
             <div class={['flex h-12 items-center gap-1', collapsed.value ? 'justify-center' : 'px-2.5']}>
                 <ElTooltip
                     visible={tooltipVisible.value}
