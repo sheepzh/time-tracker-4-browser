@@ -34,7 +34,7 @@ const Item: FunctionalComponent<ItemProps> = ({ item, collapsed, active, onSelec
         ]}
         onClick={() => onSelect()}
     >
-        <Icon class={['text-2xl', collapsed && 'px-1']}>
+        <Icon class={['text-lg', collapsed && 'px-1']}>
             {h(item.icon)}
         </Icon>
         <span v-show={!collapsed} class='truncate text-sm'>{t(item.title)}</span>
