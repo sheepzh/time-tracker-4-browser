@@ -66,7 +66,7 @@ const _default = defineComponent(() => {
             <Scrollbar class='flex-1 ps-3 pe-0.5'>
                 <div class='flex justify-center'>
                     <ul class={[
-                        'm-0 flex min-w-0 list-none flex-col p-0 [transition:width_.2_ease]',
+                        'm-0 flex min-w-0 list-none flex-col p-0 [transition:width_.2s_ease]',
                         collapsed.value ? 'w-10' : 'w-52',
                     ]}>
                         {collapsed.value ? menus.flatMap(g => g.children).map(item => (
