@@ -1,6 +1,7 @@
 import { css } from '@emotion/css'
 import { Box, Flex } from '@pages/components'
-import { ElIcon, ElRadioButton, ElRadioGroup, useNamespace } from 'element-plus'
+import { Icon } from '@pages/ui'
+import { ElRadioButton, ElRadioGroup, useNamespace } from 'element-plus'
 import { h, type Component, type FunctionalComponent } from "vue"
 import { RemoteIcon } from '../common/RemoteIcon'
 
@@ -71,10 +72,10 @@ export const TitleRadio: FunctionalComponent<Props> = ({ modelValue, onChange, o
     >
         {options.map(({ value, icon, label }) => (
             <ElRadioButton value={value}>
-                <Flex gap={2}>
-                    {!!icon && <ElIcon size={14}>{h(icon)}</ElIcon>}
+                <div class='flex gap-0.5'>
+                    {!!icon && <Icon class='text-sm'>{h(icon)}</Icon>}
                     {!!label && <span>{label}</span>}
-                </Flex>
+                </div>
             </ElRadioButton>
         ))}
     </ElRadioGroup>
