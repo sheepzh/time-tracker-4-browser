@@ -1,6 +1,7 @@
 import { injectGlobal } from '@emotion/css'
 import '@pages/element-ui/dark-theme.css'
 import { injectEchartsCss } from '@pages/styles/echarts'
+import '@pages/ui/index.css'
 import { injectElementCss } from './element'
 
 export const injectAppCss = () => {
