@@ -26,7 +26,7 @@ export class Wrapper extends EchartsWrapper<WeeklyRow[], EcOption> {
         const xAxisData = rows.map((row, idx) => {
             const start = row.range.start
             const prevStart = rows[idx - 1]?.range.start
-            return prevStart?.m !== start.m ? MONTH_FMT.format(start.toDate()) : ''
+            return prevStart?.m !== start.m ? start.format(MONTH_FMT) : ''
         })
         const totalMax = Math.max(0, ...rows.map(({ weekday, weekend }) => weekday + weekend))
         return {

@@ -119,7 +119,7 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
                     if (!isCalendarValue(value) || value[2] <= 0) return ''
                     const day = StatDay.parse(value[3])
                     if (!day) return ''
-                    return `${tooltipDateFmt.format(day.toDate())}<br /><b>${fmtDur(value[2])}</b>`
+                    return `${day.format(tooltipDateFmt)}<br /><b>${fmtDur(value[2])}</b>`
                 },
             },
             grid: {
