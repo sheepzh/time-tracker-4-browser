@@ -13,7 +13,7 @@ import Header from './components/Header'
 import Indicator from "./components/Indicator"
 import Timeline from './components/Timeline'
 import TopKVisit from "./components/TopKVisit"
-import DashboardCard from './DashboardCard'
+import { DashboardCard } from './components/common'
 
 const _default = defineComponent<{}>(() => {
     return () => (

@@ -81,7 +81,7 @@ html[data-theme='dark'] {
     --ui-line-lighter: #363637;
     --ui-line-extra-light: #2b2b2c;
     --ui-fill: #303030;
-    --ui-file-light: #262727;
+    --ui-fill-light: #262727;
     --ui-surface: #262727;
     --ui-surface-overlay: #1d1e1f;
     --ui-shadow: 0 0 12px rgba(0 0 0 .72);

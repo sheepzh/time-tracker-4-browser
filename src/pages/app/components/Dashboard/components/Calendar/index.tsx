@@ -7,7 +7,6 @@
 
 import { createTabAfterCurrent } from "@api/chrome/tab"
 import { listSiteStats } from '@api/sw/stat'
-import { ChartTitle } from '@app/components/Dashboard/ChartTitle'
 import { t, unitFmt } from "@app/locale"
 import { RECORD_ROUTE, type RecordQuery } from '@app/router/constants'
 import { isCalendarValue } from '@app/util/echarts'
@@ -16,6 +15,7 @@ import { groupBy, sum } from "@util/array"
 import { getAppPageUrl } from "@util/constant/url"
 import { MILL_PER_HOUR, StatDay } from '@util/day'
 import { computed, defineComponent } from "vue"
+import { ChartTitle } from '../common'
 import Wrapper, { type BizOption } from "./Wrapper"
 
 const titleText = (option: BizOption | undefined, yearAgo: StatDay) => {
