@@ -1,11 +1,10 @@
 import { sendMsg2Runtime } from '@api/sw/common'
-import { ChartTitle, TitleRadio } from '@app/components/Dashboard/ChartTitle'
-import DashboardCard from '@app/components/Dashboard/DashboardCard'
 import { t } from '@app/locale'
 import { Collection, Files, Link } from '@element-plus/icons-vue'
 import { localRef, useDayOffset, useRequest } from '@hooks'
 import { createStringUnionGuard } from 'typescript-guard'
 import { defineComponent, type Component } from 'vue'
+import { ChartTitle, DashboardCard, TitleRadio } from '../common'
 import TimelineChart from './Chart'
 import Summary from './Summary'
 

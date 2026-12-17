@@ -40,7 +40,7 @@ export const injectEchartsCss = () => {
             --echarts-series-color-2: #00c5c9;
             --echarts-series-color-3: #ffd600;
             --echarts-series-color-4: #b36bff;
-            --echarts-series-color-5: #6d8dff;
+            --echarts-series-color-5: #6d8dff;| 'style'
             --echarts-series-color-6: #ff7a45;
             --echarts-series-color-7: #a3e635;
             --echarts-series-color-other: #94a3b8;

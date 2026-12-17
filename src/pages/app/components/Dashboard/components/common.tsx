@@ -1,6 +1,15 @@
-import { Icon, RadioButton, RadioGroup } from '@pages/ui'
-import { h, type Component, type FunctionalComponent } from "vue"
-import { RemoteIcon } from '../common/RemoteIcon'
+import { RemoteIcon } from '@app/components/common/RemoteIcon'
+import { Card, Icon, RadioButton, RadioGroup, type AttrProps } from '@pages/ui'
+import { h, type Component, type FunctionalComponent } from 'vue'
+
+export const DashboardCard: FunctionalComponent<AttrProps> = (_, { slots, attrs }) => (
+    <Card
+        class={attrs.class}
+        bodyClass='overflow-hidden contain-inline-size'
+        v-slots={slots}
+    />
+)
+DashboardCard.displayName = 'DashboardCard'
 
 export const ChartTitle: FunctionalComponent<{ text?: string, remote?: boolean }> = ({ text, remote }, { slots }) => (
     <div class='text-base font-bold text-fg'>
@@ -26,6 +35,7 @@ type Props = ModelValue<string> & {
 
 export const TitleRadio: FunctionalComponent<Props> = ({ modelValue, onChange, options }) => (
     <RadioGroup
+        size='small'
         class='[--ui-primary:var(--echarts-series-color-1)]'
         modelValue={modelValue}
         onChange={val => onChange?.(val)}

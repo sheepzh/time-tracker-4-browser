@@ -29,10 +29,3 @@
 .ui-scroll-always::-webkit-scrollbar-thumb {
     background-color: color-mix(in srgb, var(--ui-fg-weak) 30%, transparent);
 }
-
-@supports (-moz-appearance: none) {
-    .ui-scroll {
-        scrollbar-width: thin;
-        scrollbar-color: color-mix(in srgb, var(--ui-fg-weak) 30%, transparent) transparent;
-    }
-}

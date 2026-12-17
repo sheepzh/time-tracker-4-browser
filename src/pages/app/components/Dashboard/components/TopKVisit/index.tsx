@@ -5,7 +5,6 @@
  * https://opensource.org/licenses/MIT
  */
 import { listSiteStats } from '@api/sw/stat'
-import { ChartTitle, TitleRadio } from '@app/components/Dashboard/ChartTitle'
 import { durFmt, t } from '@app/locale'
 import { localRef, useDayOffset, useRemoteValue, useRequest } from '@hooks'
 import { BarChart as BarChartIcon, RoseChart } from '@pages/icons'
@@ -14,6 +13,7 @@ import type { StatDay } from '@util/day'
 import { ElSelect } from 'element-plus'
 import { createStringUnionGuard, isInt } from 'typescript-guard'
 import { defineComponent, type StyleValue } from "vue"
+import { ChartTitle, TitleRadio } from '../common'
 import BarChart from './BarChart'
 import PieChart from "./PieChart"
 import type { TopKRow } from './types'
