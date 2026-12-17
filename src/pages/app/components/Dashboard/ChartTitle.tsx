@@ -1,6 +1,4 @@
-import { css } from '@emotion/css'
-import { Icon } from '@pages/ui'
-import { ElRadioButton, ElRadioGroup, useNamespace } from 'element-plus'
+import { Icon, RadioButton, RadioGroup } from '@pages/ui'
 import { h, type Component, type FunctionalComponent } from "vue"
 import { RemoteIcon } from '../common/RemoteIcon'
 
@@ -14,6 +12,7 @@ export const ChartTitle: FunctionalComponent<{ text?: string, remote?: boolean }
         )}
     </div>
 )
+ChartTitle.props = ['text', 'remote']
 
 type Option = {
     value: string
@@ -25,57 +24,19 @@ type Props = ModelValue<string> & {
     options: Option[]
 }
 
-const useRadioStyle = () => {
-    const ns = useNamespace('radio')
-    const inner = `.${ns.be('button', 'inner')}`
-    const idleButton = `.${ns.b('button')}:not(.${ns.is('active')})`
-    const selectedColor = '--echarts-series-color-1'
-
-    return css`
-        &&& {
-            display: inline-flex;
-            align-items: center;
-            padding: 2px;
-            border-radius: 7px;
-            background-color: var(--el-fill-color-light);
-        }
-        &&& .${ns.b('button')} {
-            --el-radio-button-checked-bg-color: var(${selectedColor});
-            --el-radio-button-checked-border-color: var(${selectedColor});
-        }
-
-        &&& ${inner}{
-            padding: 4px 6px;
-            font-size: 12px;
-            line-height: 14px;
-            border: none;
-            outline: none;
-            border-radius: 5px;
-            background-color: transparent;
-            box-shadow: none !important;
-        }
-
-        &&& ${idleButton} ${inner}:hover {
-            color: var(${selectedColor});
-        }
-    `
-}
-
-const RADIO_CLS = useRadioStyle()
-
 export const TitleRadio: FunctionalComponent<Props> = ({ modelValue, onChange, options }) => (
-    <ElRadioGroup
-        class={RADIO_CLS}
+    <RadioGroup
+        class='[--ui-primary:var(--echarts-series-color-1)]'
         modelValue={modelValue}
-        onChange={val => onChange?.(String(val))}
+        onChange={val => onChange?.(val)}
     >
         {options.map(({ value, icon, label }) => (
-            <ElRadioButton value={value}>
+            <RadioButton value={value}>
                 <div class='flex gap-0.5'>
                     {!!icon && <Icon class='text-sm'>{h(icon)}</Icon>}
                     {!!label && <span>{label}</span>}
                 </div>
-            </ElRadioButton>
+            </RadioButton>
         ))}
-    </ElRadioGroup>
+    </RadioGroup>
 )

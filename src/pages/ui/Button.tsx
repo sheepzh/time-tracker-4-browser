@@ -36,18 +36,34 @@ export const Button: FunctionalComponent<ButtonProps> = (
             'focus-visible:outline-solid focus-visible:outline-offset-1',
             effect === 'link' ? 'h-auto p-0.5' : [
                 shape === 'circle' && [
+                    'rounded-full',
                     size === 'default' && 'size-8 p-2',
                     size === 'small' && 'size-6 p-1.25',
                     size === 'large' && 'size-10 p-3'
                 ],
                 shape === 'round' && [
+                    'rounded',
                     size === 'default' && 'h-8 px-3.75 py-2',
-                    size === 'small' && 'h-6 px-2.75 py-1.25',
+                    size === 'small' && 'h-6 px-2.75 py-1.25 rounded-[3px]',
                     size === 'large' && 'h-10 px-4.75 py-3',
                 ]
             ],
             size === 'small' ? 'text-xs' : 'text-sm',
-            // todo
+            (disabled || loading) && 'cursor-not-allowed',
+            type === 'primary' && [
+                'focus-visible:outline-primary-border-strong',
+                effect === 'solid' && [
+                    disabled || loading
+                        ? 'text-white bg-primary-border-strong border-primary-border-strong '
+                        : 'text-white bg-primary hover:text-white hover:bg-primary-hover hover:border-primary-hover active:bg-primary-active active:border-primary-active',
+                ],
+                effect === 'link' && [
+                    'bg-transparent border-transparent',
+                    disabled || loading ? 'text-primary-border-strong'
+                        : 'text-primary hover:text-primary-border-strong hover:bg-transparent hover:border-transparent active:text-primary-active active:bg-transparent active:border-transparent',
+                ],
+                // todo
+            ]
         ]}
     >
         {loading
