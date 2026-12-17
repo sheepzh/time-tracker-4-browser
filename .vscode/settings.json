@@ -62,4 +62,8 @@
         // Ignore i18n resources
         "src/i18n/message/**/*.json",
     ],
+    "tailwindCSS.classAttributes": [
+        "class",
+        ".+Class",
+    ],
 }

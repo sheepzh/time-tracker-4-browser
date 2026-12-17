@@ -4,8 +4,8 @@ import { Share } from '@element-plus/icons-vue'
 import { useDayOffset, useRequest } from '@hooks'
 import { dateFmt } from '@i18n'
 import { Typo } from '@pages/ui'
+import { Button } from '@pages/ui/Button'
 import { StatDay } from '@util/day'
-import { ElButton } from 'element-plus'
 import { computed, defineComponent } from 'vue'
 
 const Header = defineComponent<{ onShare?: NoArgCallback }>(props => {
@@ -28,7 +28,7 @@ const Header = defineComponent<{ onShare?: NoArgCallback }>(props => {
                     {range.value.format(fmt)}
                 </Typo>
             </div>
-            <ElButton onClick={props.onShare} circle icon={Share} />
+            <Button onClick={props.onShare} shape='circle' icon={Share} />
         </div>
     )
 }, { props: ['onShare'] })

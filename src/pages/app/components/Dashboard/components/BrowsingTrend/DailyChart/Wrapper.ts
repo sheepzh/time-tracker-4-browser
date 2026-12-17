@@ -36,7 +36,7 @@ export class Wrapper extends EchartsWrapper<DailyRow[], EcOption> {
                     if (!row) return ''
                     const fstLine = tooltipFlexLine(
                         `<span><b>${fmtDur(row.focus)}</b></span>`,
-                        `<span>${TOOLTIP_DATE_FMT.format(row.date.toDate())}</span>`
+                        `<span>${row.date.format(TOOLTIP_DATE_FMT)}</span>`
                     )
                     const secLine = tooltipFlexLine(
                         `<span>${fmtDur(row.average)}</span>`,
@@ -49,7 +49,7 @@ export class Wrapper extends EchartsWrapper<DailyRow[], EcOption> {
             xAxis: {
                 ...axisBase(),
                 type: 'category',
-                data: rows.map(r => axisFmt.format(r.date.toDate())),
+                data: rows.map(r => r.date.format(axisFmt)),
                 axisLabel: { ...axisLabelBase(), hideOverlap: true },
             },
             yAxis: hourAxis(Math.max(0, ...rows.map(r => r.focus))),

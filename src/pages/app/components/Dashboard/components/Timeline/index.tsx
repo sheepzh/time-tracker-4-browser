@@ -19,7 +19,7 @@ const MERGE_CONFIG: Record<tt4b.timeline.MergeMethod, Component> = {
 
 const isMerge = createStringUnionGuard<tt4b.timeline.MergeMethod>('cate', 'domain', 'none')
 
-const Timeline = defineComponent<{ height: number }>(({ height }) => {
+const Timeline = defineComponent<{}>(() => {
     const merge = localRef<tt4b.timeline.MergeMethod>('dashboard-timeline-merge', isMerge, 'none')
     const { today, dayStart } = useDayOffset()
     const { data } = useRequest(async () => {
@@ -31,8 +31,8 @@ const Timeline = defineComponent<{ height: number }>(({ height }) => {
         return { dateRange, activities, dayStart: dayStartVal }
     }, { defaultValue: { dateRange: today.value.rangeTo(0), activities: [], dayStart: dayStart.value } })
 
-    return () => <>
-        <DashboardCard flex='3 1 480px' height={height}>
+    return () => <div class='flex flex-wrap gap-4 shrink-0'>
+        <DashboardCard class='grow-3 shrink basis-120 h-65'>
             <div class='flex flex-col h-full gap-1.5'>
                 <ChartTitle>
                     <div class='flex justify-between'>
@@ -49,10 +49,10 @@ const Timeline = defineComponent<{ height: number }>(({ height }) => {
                 <TimelineChart data={data.value} merge={merge.value} />
             </div>
         </DashboardCard>
-        <DashboardCard flex='1 1 160px' height={height}>
+        <DashboardCard class='grow shrink basis-40 h-65'>
             <Summary data={data.value} />
         </DashboardCard>
-    </>
-}, { props: ['height'] })
+    </div>
+})
 
 export default Timeline

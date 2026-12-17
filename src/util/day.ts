@@ -108,6 +108,10 @@ export class StatDay {
     rangeTo(end: StatDay | number): StatRange {
         return StatRange.of(this, typeof end === 'number' ? this.addDays(end) : end)
     }
+
+    format(fmt: Intl.DateTimeFormat) {
+        return fmt.format(this.toDate())
+    }
 }
 
 export const BIRTHDAY = StatDay.ofLabel(new Date(2021, 2, 3))
