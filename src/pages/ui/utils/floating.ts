@@ -53,7 +53,7 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
 
             if (prefSide === 'top' && !fitsAbove && fitsBelow) finalSide = 'bottom'
             else if (prefSide === 'bottom' && fitsAbove && !fitsBelow) finalSide = 'top'
-            const top = prefSide === 'top' ? above : below
+            const top = finalSide === 'top' ? above : below
 
             const left = align === 'center'
                 ? rect.left + (rect.width - size.width) / 2
@@ -70,8 +70,8 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
             if (prefSide === 'left' && !fitsLeft && fitsRight) finalSide = 'right'
             else if (prefSide === 'right' && fitsLeft && !fitsRight) finalSide = 'left'
             position.value = {
-                top: clamp(finalSide === 'left' ? left : right, VIEWPORT_GAP, vw - size.width - VIEWPORT_GAP),
-                left: clamp(rect.top + (rect.height - size.height) / 2, VIEWPORT_GAP, vh - size.height - VIEWPORT_GAP)
+                top: clamp(rect.top + (rect.height - size.height) / 2, VIEWPORT_GAP, vh - size.height - VIEWPORT_GAP),
+                left: clamp(finalSide === 'top' ? left : right, VIEWPORT_GAP, vw - size.width - VIEWPORT_GAP),
             }
         }
         side.value = finalSide

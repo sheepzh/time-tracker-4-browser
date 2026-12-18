@@ -35,6 +35,7 @@ export const Tooltip = defineComponent<TooltipProps>((props, { slots, attrs }) =
         onClose: () => setVisible(false),
         placement: () => ({ side: props.placement ?? 'top', align: 'center' }),
         offset: () => props.offset,
+        closeOnOutsideClick: () => trigger.value === 'click',
     })
 
     const setTrigger = (el: Element | ComponentPublicInstance | null) => {
@@ -81,7 +82,7 @@ export const Tooltip = defineComponent<TooltipProps>((props, { slots, attrs }) =
 
     return () => <>
         {renderTrigger()}
-        {inner.value && (
+        {!props.disabled && inner.value && (
             <Teleport to='body'>
                 <div
                     ref={panelRef}
@@ -90,6 +91,7 @@ export const Tooltip = defineComponent<TooltipProps>((props, { slots, attrs }) =
                         'wrap-break-word text-xs leading-5 border border-solid',
                         effect.value === 'light' && 'bg-surface-overlay border-line-light text-fg shadow-card',
                         effect.value === 'dark' && 'bg-fg-strong border-fg-strong text-surface',
+                        props.panelClass,
                     ]}
                     style={{ top: `${position.value.top}px`, left: `${position.value.left}px` }}
                 >
@@ -101,9 +103,8 @@ export const Tooltip = defineComponent<TooltipProps>((props, { slots, attrs }) =
                         side.value === 'bottom' && 'left-1/2 -top-1.25 -translate-x-1/2 border-b-transparent! border-r-transparent!',
                         side.value === 'left' && 'top-1/2 -right-1.25 -translate-y-1/2 border-b-transparent! border-l-transparent!',
                         side.value === 'right' && 'top-1/2 -left-1.25 -translate-y-1/2 border-t-transparent! border-r-transparent!',
-                    ]}>
-                        {slots.content?.() ?? props.content}
-                    </span>
+                    ]} />
+                    {slots.content?.() ?? props.content}
                 </div>
             </Teleport>
         )}
