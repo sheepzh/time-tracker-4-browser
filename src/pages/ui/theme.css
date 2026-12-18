@@ -40,8 +40,12 @@
     --ui-line-extra-light: #f2f6fc;
     --ui-fill: #f0f2f5;
     --ui-fill-light: #f5f7fa;
+    --ui-page: #f2f3f5;
     --ui-surface: #fff;
     --ui-surface-overlay: #fff;
+    --ui-menu-surface: #1d222d;
+    --ui-menu-hover: #262f3e;
+    --ui-menu-fg: #c1c6c8;
     --ui-shadow: 0 0 12px #0000001f;
 }
 
@@ -82,7 +86,9 @@ html[data-theme='dark'] {
     --ui-line-extra-light: #2b2b2c;
     --ui-fill: #303030;
     --ui-fill-light: #262727;
+    --ui-page: #0a0a0a;
     --ui-surface: #262727;
     --ui-surface-overlay: #1d1e1f;
+    --ui-menu-surface: #191919;
     --ui-shadow: 0 0 12px rgba(0 0 0 .72);
 }

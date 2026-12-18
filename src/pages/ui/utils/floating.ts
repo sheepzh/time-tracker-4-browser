@@ -1,0 +1,132 @@
+import { useMounted } from '@hooks'
+import { isRtl } from '@util/document'
+import { clamp } from '@util/number'
+import { nextTick, ref, watch, type ComputedGetter } from 'vue'
+
+type Side = 'top' | 'bottom' | 'left' | 'right'
+type Align = 'center' | 'start' | 'end'
+type Placement = {
+    side: Side
+    align?: Align
+}
+
+type Options = {
+    visible: ComputedGetter<boolean>
+    onClose: NoArgCallback
+    placement: ComputedGetter<Placement>
+    offset: ComputedGetter<number | undefined>
+    closeOnOutsideClick?: ComputedGetter<boolean>
+}
+
+const VIEWPORT_GAP = 8
+const DEFAULT_OFFSET = 12
+
+export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOutsideClick }: Options) => {
+    const triggerRef = ref<HTMLElement>()
+    const panelRef = ref<HTMLElement>()
+
+    const position = ref({ top: 0, left: 0 })
+    const side = ref(placement().side)
+    const triggerWidth = ref(0)
+
+    const calcPosition = () => {
+        const trigger = triggerRef.value
+        if (!trigger) return
+        const rect = trigger.getBoundingClientRect()
+        triggerWidth.value = rect.width
+        const panel = panelRef.value
+        const size = {
+            width: panel?.offsetWidth ?? 0,
+            height: panel?.offsetHeight ?? 0
+        }
+        const offsetVal = offset() ?? DEFAULT_OFFSET
+        const { side: prefSide, align = 'center' } = placement()
+        const vw = window.innerWidth
+        const vh = window.innerHeight
+
+        let finalSide = prefSide
+        if (prefSide === 'top' || prefSide === 'bottom') {
+            const above = rect.top - offsetVal - size.height
+            const below = rect.bottom + offsetVal
+            const fitsAbove = above >= VIEWPORT_GAP
+            const fitsBelow = below + size.height <= vh - VIEWPORT_GAP
+
+            if (prefSide === 'top' && !fitsAbove && fitsBelow) finalSide = 'bottom'
+            else if (prefSide === 'bottom' && fitsAbove && !fitsBelow) finalSide = 'top'
+            const top = prefSide === 'top' ? above : below
+
+            const left = align === 'center'
+                ? rect.left + (rect.width - size.width) / 2
+                : align === 'start' !== isRtl() ? rect.left : rect.right - size.width
+            position.value = {
+                top: clamp(top, VIEWPORT_GAP, vh - size.height - VIEWPORT_GAP),
+                left: clamp(left, VIEWPORT_GAP, vw - size.width - VIEWPORT_GAP),
+            }
+        } else {
+            const left = rect.left - offsetVal - size.width
+            const right = rect.right + offsetVal
+            const fitsLeft = left >= VIEWPORT_GAP
+            const fitsRight = right + size.width <= vw - VIEWPORT_GAP
+            if (prefSide === 'left' && !fitsLeft && fitsRight) finalSide = 'right'
+            else if (prefSide === 'right' && fitsLeft && !fitsRight) finalSide = 'left'
+            position.value = {
+                top: clamp(finalSide === 'left' ? left : right, VIEWPORT_GAP, vw - size.width - VIEWPORT_GAP),
+                left: clamp(rect.top + (rect.height - size.height) / 2, VIEWPORT_GAP, vh - size.height - VIEWPORT_GAP)
+            }
+        }
+        side.value = finalSide
+    }
+
+    const handleViewportChange = () => visible() && calcPosition()
+    const handleScroll = (ev: Event) => {
+        if (!visible()) return
+        if (ev.target instanceof Node && panelRef.value?.contains(ev.target)) return
+        calcPosition()
+    }
+    const handleMouseDown = (ev: MouseEvent) => {
+        if (!visible()) return
+        if (!closeOnOutsideClick?.()) return
+        const target = ev.target
+        if (!(target instanceof Node)) return
+        if (triggerRef.value?.contains(target) || panelRef.value?.contains(target)) return
+        onClose()
+    }
+    const handleKeyDown = (ev: KeyboardEvent) => ev.key === 'Escape' && visible() && onClose()
+
+    let attached = false
+    const attach = () => {
+        if (attached) return
+        attached = true
+        window.addEventListener('resize', handleViewportChange)
+        window.addEventListener('scroll', handleScroll, true)
+        document.addEventListener('mousedown', handleMouseDown, true)
+        document.addEventListener('keydown', handleKeyDown)
+    }
+    const detach = () => {
+        if (!attached) return
+        attached = false
+        window.removeEventListener('resize', handleViewportChange)
+        window.removeEventListener('scroll', handleScroll, true)
+        document.removeEventListener('mousedown', handleMouseDown, true)
+        document.removeEventListener('keydown', handleKeyDown)
+    }
+
+
+    watch(visible, val => {
+        if (!val) return detach()
+        attach()
+        calcPosition()
+        nextTick(calcPosition)
+    }, { flush: 'pre' })
+
+    useMounted(() => {
+        if (visible()) {
+            attach()
+            nextTick(calcPosition)
+        }
+        return detach
+    })
+
+
+    return { triggerRef, panelRef, position, side, triggerWidth, calcPosition }
+}
