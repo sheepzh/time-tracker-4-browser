@@ -54,7 +54,6 @@
         "knip": "^6.56.0",
         "postcss": "^8.5.35",
         "postcss-loader": "^8.2.2",
-        "postcss-rtlcss": "^6.0.0",
         "puppeteer": "^26.1.0",
         "ts-checker-rspack-plugin": "^1.9.1",
         "tsx": "^4.23.16",

@@ -4,5 +4,5 @@ export * from './common'
 export * from './Icon'
 export * from './Radio'
 export * from './Scrollbar'
+export * from './Tooltip'
 export * from './Typo'
-

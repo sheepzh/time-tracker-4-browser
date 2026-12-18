@@ -47,8 +47,12 @@
     --color-line-extra-light: var(--ui-line-extra-light);
     --color-fill: var(--ui-fill);
     --color-fill-light: var(--ui-fill-light);
+    --color-page: var(--ui-page);
     --color-surface: var(--ui-surface);
     --color-surface-overlay: var(--ui-surface-overlay);
+    --color-menu-surface: var(--ui-menu-surface);
+    --color-menu-hover: var(--ui-menu-hover);
+    --color-menu-fg: var(--ui-menu-fg);
     --shadow-card: var(--ui-shadow);
     --animate-rotating: ui-rotating 2s linear infinite;
 }

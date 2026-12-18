@@ -1,11 +1,9 @@
 import { listAllCategories } from "@api/sw/cate"
-import { MediaSize, useMediaSize, useProvide, useProvider, useRequest } from "@hooks"
+import { useProvide, useProvider, useRequest } from "@hooks"
 import { toMap } from '@util/array'
 import { CATE_NOT_SET_ID } from '@util/site'
-import { computed, reactive } from "vue"
+import { reactive } from "vue"
 import { t } from './locale'
-
-type MenuLayout = 'nav' | 'sidebar'
 
 interface CategoryInstance {
     all: tt4b.site.Cate[]
@@ -28,16 +26,12 @@ export const initAppContext = () => {
             category.nameMap = map
         }
     })
-    const mediaSize = useMediaSize()
-    const layout = computed<MenuLayout>(() => mediaSize.value > MediaSize.sm ? 'sidebar' : 'nav')
     const category = reactive<CategoryInstance>({
         all: [],
         nameMap: {},
         refresh: refreshCategories,
     })
     useProvide<AppContextValue>(NAMESPACE, { category })
-
-    return { layout }
 }
 
 export const useCategory = () => useProvider<AppContextValue, "category">(NAMESPACE, "category").category
