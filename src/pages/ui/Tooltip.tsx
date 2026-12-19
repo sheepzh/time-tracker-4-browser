@@ -1,5 +1,8 @@
 import { useShadow } from '@hooks'
-import { cloneVNode, defineComponent, Fragment, isRef, nextTick, Teleport, toRef, watch, type ClassValue, type ComponentPublicInstance, type Events, type VNode, type VNodeRef } from 'vue'
+import {
+    cloneVNode, Comment, defineComponent, Fragment, isRef, nextTick, Teleport, toRef, watch,
+    type ClassValue, type ComponentPublicInstance, type Events, type VNode, type VNodeRef,
+} from 'vue'
 import type { AttrProps } from './common'
 import { useFloatingPos } from './utils/floating'
 
@@ -54,8 +57,9 @@ export const Tooltip = defineComponent<TooltipProps>((props, { slots, attrs }) =
         if (ev.currentTarget instanceof HTMLElement) triggerRef.value = ev.currentTarget
         setVisible(!inner.value)
     }
-    const mergeRef = (original: VNodeRef | VNode['ref'] | undefined): VNodeRef => (el, refs) => {
+    const mergeRef = (child: VNode): VNodeRef => (el, refs) => {
         setTrigger(el)
+        const original = child.ref ?? child.props?.ref
         if (typeof original === 'function') original(el, refs)
         else if (isRef(original)) original.value = el
     }
@@ -66,15 +70,12 @@ export const Tooltip = defineComponent<TooltipProps>((props, { slots, attrs }) =
         const listeners: TriggerListeners = trigger.value === 'click'
             ? { onClick }
             : { onMouseenter, onMouseleave }
-        if (children.length === 1) {
-            const [child] = children
-            if (child && child.type !== Fragment && child.type !== Text) {
-                const childRef = child.ref ?? child.props?.ref
-                return cloneVNode(child, { ...attrs, ...listeners, ref: mergeRef(childRef) })
-            }
+        const [child] = children
+        if (children.length === 1 && child && child.type !== Fragment && child.type !== Text) {
+            return cloneVNode(child, { ...attrs, ...listeners, ref: mergeRef(child) })
         }
         return (
-            <span ref={setTrigger}{...attrs} {...listeners} class='inline-flex items-center'>
+            <span ref={setTrigger} {...attrs} {...listeners} class='inline-flex items-center'>
                 {children}
             </span>
         )
@@ -87,7 +88,7 @@ export const Tooltip = defineComponent<TooltipProps>((props, { slots, attrs }) =
                 <div
                     ref={panelRef}
                     class={[
-                        'ui-tooltip-panel fixed z-3000 box-border min-w-2.5 rounded px-2.75 py-1.25',
+                        'ui-tooltip-panel fixed z-3000 box-border w-max max-w-[calc(100vw-16px)] min-w-2.5 rounded px-2.75 py-1.25',
                         'wrap-break-word text-xs leading-5 border border-solid',
                         effect.value === 'light' && 'bg-surface-overlay border-line-light text-fg shadow-card',
                         effect.value === 'dark' && 'bg-fg-strong border-fg-strong text-surface',
