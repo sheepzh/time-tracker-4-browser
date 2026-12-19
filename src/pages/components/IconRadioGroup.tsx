@@ -11,8 +11,8 @@ type Props = ModelValue<string> & {
     options: IconRadioOption[]
 }
 
-const IconRadioGroup: FunctionalComponent<Props> = ({ modelValue, options }) => (
-    <RadioGroup modelValue={modelValue}>
+const IconRadioGroup: FunctionalComponent<Props> = ({ modelValue, onChange, options }) => (
+    <RadioGroup modelValue={modelValue} onChange={val => onChange?.(String(val))}>
         {options.map(({ value, icon, tooltip }) => {
             const iconComp = <Icon class='text-sm'>{h(icon)}</Icon>
             return (

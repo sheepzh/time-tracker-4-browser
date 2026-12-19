@@ -5,7 +5,7 @@ import { nextTick, ref, watch, type ComputedGetter } from 'vue'
 
 type Side = 'top' | 'bottom' | 'left' | 'right'
 type Align = 'center' | 'start' | 'end'
-type Placement = {
+export type FloatingPlacement = {
     side: Side
     align?: Align
 }
@@ -13,7 +13,7 @@ type Placement = {
 type Options = {
     visible: ComputedGetter<boolean>
     onClose: NoArgCallback
-    placement: ComputedGetter<Placement>
+    placement: ComputedGetter<FloatingPlacement>
     offset: ComputedGetter<number | undefined>
     closeOnOutsideClick?: ComputedGetter<boolean>
 }

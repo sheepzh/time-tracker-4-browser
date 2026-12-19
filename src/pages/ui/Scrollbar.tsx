@@ -7,13 +7,14 @@ type Direction = 'vert' | 'horiz' | 'both'
 type ScrollbarProps = AttrProps & {
     direction?: Direction
     always?: boolean
+    onScroll?: ArgCallback<Event>
 }
 
 export const Scrollbar: FunctionalComponent<ScrollbarProps> = (
-    { direction = 'both', always },
-    { slots, attrs: { class: cls, ...rest } },
+    { direction = 'both', always, onScroll },
+    { slots, attrs: { class: cls, ...attrs } },
 ) => (
-    <div {...rest} class={[
+    <div {...attrs} onScroll={onScroll} class={[
         'ui-scroll scrollbar-gutter-stable',
         direction === 'vert' && 'overflow-y-auto overflow-x-hidden',
         direction === 'horiz' && 'overflow-y-hidden overflow-x-auto',
@@ -24,4 +25,4 @@ export const Scrollbar: FunctionalComponent<ScrollbarProps> = (
         {slots.default?.()}
     </div>
 )
-Scrollbar.props = ['direction', 'always']
+Scrollbar.props = ['direction', 'always', 'onScroll']

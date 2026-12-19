@@ -1,0 +1,69 @@
+import { useShadow } from '@hooks'
+import { defineComponent, Teleport, watch, type ClassValue } from 'vue'
+import type { AttrProps } from './common'
+import { useFloatingPos, type FloatingPlacement } from './utils/floating'
+
+export type PopoverPlacement = 'top' | 'bottom' | 'button-start' | 'bottom-end'
+
+type PopoverProps = AttrProps & {
+    visible?: boolean
+    onChange?: ArgCallback<boolean>
+    placement?: PopoverPlacement
+    offset?: number
+    trigger?: 'click' | 'manual'
+    bare?: boolean
+    panelClass?: ClassValue
+}
+
+const PLACEMENT_MAP: Record<PopoverPlacement, FloatingPlacement> = {
+    bottom: { side: 'bottom' },
+    top: { side: 'top' },
+    'button-start': { side: 'bottom', align: 'start' },
+    'bottom-end': { side: 'bottom', align: 'end' },
+}
+
+export const Popover = defineComponent<PopoverProps>((props, { slots, attrs }) => {
+    const [inner, setInner] = useShadow(() => props.visible ?? false)
+    watch(inner, val => props.onChange?.(val))
+
+    const { position, triggerRef, panelRef, triggerWidth } = useFloatingPos({
+        visible: () => inner.value,
+        placement: () => PLACEMENT_MAP[props.placement ?? 'bottom'],
+        offset: () => props.offset,
+        onClose: () => setInner(false),
+        closeOnOutsideClick: () => true,
+    })
+
+    const handleClick = () => {
+        if (props.trigger === 'manual') return
+        setInner(!inner.value)
+    }
+
+    return () => <>
+        <div {...attrs} ref={triggerRef} class='ui-popover inline-flex items-center' onClick={handleClick}>
+            {slots.reference?.()}
+        </div>
+        {inner.value && (
+            <Teleport to='body'>
+                <div
+                    ref={panelRef}
+                    class={[
+                        'ui-popover-panel fixed z-3000 box-border',
+                        !props.bare && [
+                            'p-3 min-w-37.5 rounded border border-solid border-line-lighter bg-surface-overlay shadow-card',
+                            'text-fg text-sm leading-[1.4] wrap-break-word',
+                        ],
+                        props.panelClass,
+                    ]}
+                    style={{
+                        top: `${position.value.top}px`,
+                        left: `${position.value.left}px`,
+                        minWidth: triggerWidth.value ? `${triggerWidth.value}px` : undefined,
+                    }}
+                >
+                    {slots.default?.()}
+                </div>
+            </Teleport>
+        )}
+    </>
+}, { props: ['visible', 'onChange', 'placement', 'offset', 'trigger', 'bare', 'panelClass'] })

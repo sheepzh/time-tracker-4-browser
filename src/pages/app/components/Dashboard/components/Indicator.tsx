@@ -105,7 +105,7 @@ const BusiestDay: FunctionalComponent<{ value?: _Value['busiestDay'] }> = ({ val
             <Box inline color='text-primary' fontWeight={700} style={{ marginInlineStart: '.35em' }}>
                 {MONTH_DAY_FMT.format(day.toDate())}
             </Box>
-        </Tooltip >
+        </Tooltip>
     )
 }
 

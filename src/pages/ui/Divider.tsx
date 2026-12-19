@@ -13,8 +13,8 @@ export const Divider: FunctionalComponent<Props> = ({ direction = 'horiz', label
             'ui-divider',
             direction === 'vert' && 'inline-block align-middle h-full w-px mx-2 bg-line',
             direction === 'horiz' && [
-                'my-2 flex items-center text-sm font-medium text-fg-strong',
-                'before:flex-1 before:h-px after:flex-1 after:h-px after:bg-line',
+                'w-full my-2 flex items-center text-sm font-medium text-fg-strong',
+                'before:flex-1 before:h-px before:bg-line after:flex-1 after:h-px after:bg-line',
             ]
         ]}
     >
