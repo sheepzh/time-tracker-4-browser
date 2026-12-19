@@ -4,11 +4,11 @@
  * This software is released under the MIT License.
  * https://opensource.org/licenses/MIT
  */
-import { getSeriesPalette } from "@app/util/echarts"
 import { dateFmt } from '@app/locale'
-import { fmtDur } from '@pages/util/time'
+import { getSeriesPalette } from "@app/util/echarts"
 import { EchartsWrapper } from "@hooks"
-import { getPrimaryTextColor } from '@pages/util/style'
+import { getPrimaryTextColor } from '@pages/styles/variable'
+import { fmtDur } from '@pages/util/time'
 import type { BarSeriesOption, ComposeOption, GridComponentOption, TooltipComponentOption } from "echarts"
 import type { TopLevelFormatterParams } from "echarts/types/dist/shared"
 import { formatXAxisTime, generateGridOption } from "../common"

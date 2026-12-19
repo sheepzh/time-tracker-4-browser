@@ -4,8 +4,8 @@
  * This software is released under the MIT License.
  * https://opensource.org/licenses/MIT
  */
-import { deleteSites, fillInitialAlias, getSitePage, modifySite } from '@api/sw/site'
-import Category from '@app/components/common/Category'
+import { changeSitesCate, deleteSites, fillInitialAlias, getSitePage, modifySite } from '@api/sw/site'
+import CateEdit from '@app/components/common/CateEdit'
 import ColumnHeader from '@app/components/common/ColumnHeader'
 import ContentCard from '@app/components/common/ContentCard'
 import HostAlert from '@app/components/common/HostAlert'
@@ -63,7 +63,7 @@ const _default = defineComponent<{}>((_, ctx) => {
                             label={t(msg => msg.item.host)}
                             minWidth={220}
                             align="center"
-                            v-slots={({ row }: RenderParam) => <HostAlert value={row} />}
+                            v-slots={({ row }: RenderParam) => <HostAlert value={row} hideIcon />}
                         />
                         <ElTableColumn
                             minWidth={130}
@@ -108,7 +108,13 @@ const _default = defineComponent<{}>((_, ctx) => {
                             minWidth={140}
                             align="center"
                             v-slots={({ row }: RenderParam) => (
-                                <Category.Editable siteKey={row} modelValue={row?.cate} onChange={val => row.cate = val} />
+                                <CateEdit
+                                    modelValue={row.cate}
+                                    onChange={val => {
+                                        changeSitesCate(val, row)
+                                        row.cate = val
+                                    }}
+                                />
                             )}
                         />
                         <OptionsColumn onChanged={refresh} />

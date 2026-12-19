@@ -6,6 +6,9 @@
  */
 import { isAllowedFileSchemeAccess } from "@api/chrome/runtime"
 import { sendMsg2Runtime } from '@api/sw/common'
+import { OptionItem, OptionLines, OptionTag, OptionTooltip } from '@app/components/Option/components'
+import type { CategoryInstance } from '@app/components/Option/types'
+import { useOption } from "@app/components/Option/useOption"
 import { locale, t, tWeekDays } from '@app/locale'
 import { useDayOffset, useManualRequest, usePermissionCheck, useRequest } from '@hooks'
 import { rotate } from "@util/array"
@@ -14,9 +17,6 @@ import { DEFAULT_TRACKING } from "@util/constant/option"
 import { MILL_PER_SECOND } from '@util/day'
 import { ElMessage, ElMessageBox, ElSelect, ElSwitch, ElTimePicker, ElTooltip } from "element-plus"
 import { computed, defineComponent } from "vue"
-import { OptionItem, OptionLines, OptionTag, OptionTooltip } from '../../components'
-import type { CategoryInstance } from '../../types'
-import { useOption } from "../../useOption"
 import DataPassword from "./DataPassword"
 
 const ALL_STORAGES: Record<tt4b.option.StorageType, string> = {

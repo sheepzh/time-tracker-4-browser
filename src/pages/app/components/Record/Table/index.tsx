@@ -9,35 +9,35 @@ import ContentCard from '@app/components/common/ContentCard'
 import Editable from '@app/components/common/Editable'
 import HostAlert from '@app/components/common/HostAlert'
 import Pagination, { useStoredPage } from '@app/components/common/Pagination'
+import TableSelection from '@app/components/common/TableSelection'
 import { t } from '@app/locale'
-import { Histogram } from "@element-plus/icons-vue"
 import { useDocumentVisibility, useManualRequest, useRemoteValue, useRequest, useState } from '@hooks'
-import { Flex, TooltipWrapper } from '@pages/components'
+import { Flex } from '@pages/components'
 import { cvt2LocaleDate } from '@pages/util/time'
-import { isRtl } from "@util/document"
 import { identifySiteKey } from '@util/site'
 import { getAlias, getComposition, isSite } from "@util/stat"
-import { Effect, ElLink, ElTable, ElTableColumn, ElText, ElTooltip, type TableInstance } from "element-plus"
+import { Effect, ElTable, ElTableColumn, ElText, ElTooltip, type TableInstance } from "element-plus"
 import { createObjectGuard, createStringUnionGuard, isAny } from 'typescript-guard'
 import { computed, defineComponent, ref, watch, type FunctionalComponent } from "vue"
 import { queryPage } from "../common"
+import BatchDelete from '../components/BatchDelete'
 import CompositionTable from '../components/CompositionTable'
 import TooltipSiteList from '../components/TooltipSiteList'
-import { useRecordFilter, useRecordSort, useSummary } from "../context"
+import { useRecord, useSummary } from "../context"
 import type { DisplayComponent, RecordFilterOption, RecordSort, RowData, SiteMerge } from "../types"
 import CateColumn from "./columns/CateColumn"
 import GroupColumn from "./columns/GroupColumn"
 import OperationColumn from "./columns/OperationColumn"
 import TimeColumn from "./columns/TimeColumn"
 
-type ColumnVisible = Record<'index' | 'date' | 'site' | 'cate' | 'group', boolean>
-
-const computeVisible = ({ siteMerge, mergeDate }: RecordFilterOption): ColumnVisible => ({
+const computeVisible = ({ siteMerge, mergeDate }: RecordFilterOption, list: tt4b.stat.Row[]) => ({
     index: !siteMerge || siteMerge === 'group',
     date: !mergeDate,
     site: !siteMerge || siteMerge === 'domain',
     cate: !siteMerge || siteMerge === 'cate',
     group: siteMerge === 'group',
+    run: list.some(r => r.run),
+    media: list.some(r => r.media),
 })
 
 const isRecordSort = createObjectGuard<RecordSort>({
@@ -49,8 +49,8 @@ const isRecordSort = createObjectGuard<RecordSort>({
 
 const HostCell: FunctionalComponent<{ row: tt4b.stat.Row, merge?: SiteMerge }> = ({ row, merge }) => isSite(row) ? (
     <Flex key={identifySiteKey(row.siteKey)} justify="center">
-        <TooltipWrapper
-            usePopover={merge === 'domain'}
+        <ElTooltip
+            disabled={merge !== 'domain'}
             effect={Effect.LIGHT}
             offset={10}
             placement="left"
@@ -63,19 +63,16 @@ const HostCell: FunctionalComponent<{ row: tt4b.stat.Row, merge?: SiteMerge }> =
 ) : null
 
 const _default = defineComponent<{}>((_, ctx) => {
-    const rtl = isRtl()
     const page = useStoredPage('record_table')
-    const sort = useRecordSort()
-    const filter = useRecordFilter()
+    const { sort, filter } = useRecord()
     const remote = useRemoteValue()
-    const visible = computed(() => computeVisible(filter))
+    const visible = computed(() => computeVisible(filter, data.value.list))
     const { data, refresh, loading } = useRequest(() => queryPage(filter, sort.value, page, remote.value), {
         loadingTarget: () => table.value?.$el,
         defaultValue: { list: [], total: 0 },
     })
+    const focusMax = computed(() => Math.max(0, ...data.value.list.map(r => r.focus)))
     const summary = useSummary()
-    const runVisible = computed(() => data.value.list.some(r => r.run))
-    const mediaVisible = computed(() => data.value.list.some(r => r.media))
     // Query data if document become visible
     const docVisible = useDocumentVisibility()
     watch(docVisible, () => docVisible.value && refresh())
@@ -101,11 +98,15 @@ const _default = defineComponent<{}>((_, ctx) => {
     return () => (
         <ContentCard>
             <Flex gap={23} width="100%" height="100%" column>
-                <Flex flex={1} height={0}>
+                <Flex flex={1} height column>
+                    <TableSelection count={selection.value.length}>
+                        <BatchDelete />
+                    </TableSelection>
                     <ElTable
                         ref={table}
                         data={data.value.list}
-                        border fit highlightCurrentRow
+                        fit highlightCurrentRow
+                        rowClassName={({ row }) => selection.value.includes(row) ? 'current-row' : ''}
                         height="100%"
                         defaultSort={sort.value}
                         onSelection-change={setSelection}
@@ -147,14 +148,14 @@ const _default = defineComponent<{}>((_, ctx) => {
                                 v-slots={({ row }: { row: tt4b.stat.Row }) => (
                                     <Editable
                                         modelValue={getAlias(row)}
-                                        onChange={newAlias => 'siteKey' in row && changeAlias(row, newAlias)}
+                                        onChange={newAlias => isSite(row) && changeAlias(row, newAlias)}
                                     />
                                 )}
                             />
                         </>}
                         {visible.value.group && <GroupColumn />}
                         {visible.value.cate && <CateColumn onChange={refresh} />}
-                        <TimeColumn dimension="focus" />
+                        <TimeColumn dimension="focus" max={focusMax.value} />
                         <ElTableColumn
                             prop={'time' satisfies RecordSort['prop']}
                             label={t(msg => msg.item.time)}
@@ -163,8 +164,8 @@ const _default = defineComponent<{}>((_, ctx) => {
                             sortable="custom"
                         >
                             {({ row }: RowData) => (
-                                <TooltipWrapper
-                                    usePopover={remote.value}
+                                <ElTooltip
+                                    disabled={!remote.value}
                                     placement="top"
                                     effect={Effect.LIGHT}
                                     offset={10}
@@ -175,25 +176,15 @@ const _default = defineComponent<{}>((_, ctx) => {
                                 />
                             )}
                         </ElTableColumn>
-                        {runVisible.value && <TimeColumn dimension="run" sortable={false} />}
-                        {mediaVisible.value && <TimeColumn dimension="media" sortable={false} />}
+                        {visible.value.run && <TimeColumn dimension="run" sortable={false} />}
+                        {visible.value.media && <TimeColumn dimension="media" sortable={false} />}
                         <OperationColumn onDelete={refresh} />
                     </ElTable>
                 </Flex>
-                <Flex justify="center" width="100%" gap={8} align="center">
-                    <ElTooltip
-                        effect="light"
-                        placement={rtl ? 'right' : 'left'}
-                        onUpdate:visible={val => val && summary.refresh()}
-                        v-slots={{
-                            content: () => (
-                                <ElText v-loading={summary.loading.value}>
-                                    {t(msg => msg.record.total, { ...summary.data.value })}
-                                </ElText>
-                            ),
-                            default: () => <ElLink underline="never" icon={Histogram} />,
-                        }}
-                    />
+                <Flex justify="space-between" width="100%" gap={8} align="center">
+                    <ElText v-loading={summary.loading.value}>
+                        {t(msg => msg.record.total, { ...summary.data.value })}
+                    </ElText>
                     <Pagination
                         disabled={loading.value}
                         defaultValue={page}

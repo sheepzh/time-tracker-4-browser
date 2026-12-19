@@ -1,11 +1,11 @@
+import type { RowData } from '@app/components/Record/types'
 import { t } from '@app/locale'
 import { useTabGroups } from "@hooks"
 import { Flex } from '@pages/components'
-import { cvtGroupColor } from '@pages/util/style'
+import { cvtGroupColor } from '@pages/styles/variable'
 import { isGroup } from "@util/stat"
 import { ElTableColumn } from "element-plus"
 import { type CSSProperties, defineComponent, type FunctionalComponent } from "vue"
-import type { RowData } from '../../types'
 
 type CellProps = {
     row: tt4b.stat.Row

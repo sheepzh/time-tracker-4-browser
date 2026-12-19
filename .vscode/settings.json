@@ -15,6 +15,7 @@
     "js/ts.preferences.preferTypeOnlyAutoImports": true,
     "js/ts.format.insertSpaceBeforeFunctionParenthesis": false,
     "js/ts.experimental.useTsgo": true,
+    "css.lint.unknownAtRules": "ignore",
     "files.eol": "\n",
     "cSpell.words": [
         "Arrayable",
@@ -60,5 +61,9 @@
         ".vscode",
         // Ignore i18n resources
         "src/i18n/message/**/*.json",
+    ],
+    "tailwindCSS.classAttributes": [
+        "class",
+        ".+Class",
     ],
 }

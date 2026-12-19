@@ -5,115 +5,38 @@
  * https://opensource.org/licenses/MIT
  */
 
-import RemoteFloat from '@app/Layout/RemoteFloat'
-import { isTranslatingLocale, locale, t } from "@app/locale"
-import { HELP_ROUTE } from '@app/router/constants'
-import { MediaSize, useMediaSize, useRequest, useXsState } from "@hooks"
-import { Flex } from '@pages/components'
-import { rateClicked, recommendRate } from '@pages/util/rate'
-import { REVIEW_PAGE } from "@util/constant/url"
-import { ElRow, ElScrollbar } from "element-plus"
-import { computed, defineComponent, type FunctionalComponent } from "vue"
-import { useRouter } from "vue-router"
+import { defineComponent } from "vue"
 import ContentContainer from '../common/ContentContainer'
+import BrowsingTrend from './components/BrowsingTrend'
 import Calendar from "./components/Calendar"
+import Header from './components/Header'
 import Indicator from "./components/Indicator"
-import MonthOnMonth from "./components/MonthOnMonth"
 import Timeline from './components/Timeline'
 import TopKVisit from "./components/TopKVisit"
-import DashboardCard, { type DashboardCardProps } from './DashboardCard'
-
-const ROW_GUTTER = 15
-
-const Link: FunctionalComponent<{ onClick?: NoArgCallback }> = ({ onClick }, ctx) => (
-    <Flex
-        width="100%"
-        cursor="pointer"
-        color="text-primary"
-        justify="center"
-        align="center"
-        fontSize={14}
-        onClick={onClick}
-        v-slots={ctx.slots}
-    />
-)
+import { DashboardCard } from './components/common'
 
 const _default = defineComponent<{}>(() => {
-    const router = useRouter()
-    const jump2Help = () => router.push({ path: HELP_ROUTE })
-    const isNotEnOrZhCn = locale !== "en" && locale !== "zh_CN"
-    const showHelp = isTranslatingLocale() || isNotEnOrZhCn
-    const { data: showRate, refresh } = useRequest(recommendRate)
-    const onRateClicked = () => {
-        rateClicked()
-        refresh()
-    }
-
-    const mediaSize = useMediaSize()
-    const isXs = useXsState()
-
-    const indicatorCardProps = computed<DashboardCardProps>(() => isXs.value ? {
-        span: 24,
-        height: 'fit-content',
-        bodyHeight: 'fit-content',
-    } : { span: 8 })
-
     return () => (
-        <ElScrollbar>
-            <ContentContainer class="dashboard-container">
-                <ElRow gutter={ROW_GUTTER}>
-                    {mediaSize.value <= MediaSize.md
-                        ? <>
-                            <DashboardCard {...indicatorCardProps.value}>
-                                <Indicator />
-                            </DashboardCard>
-                            <DashboardCard span={isXs.value ? 24 : 16}>
-                                <TopKVisit />
-                            </DashboardCard>
-                            <DashboardCard span={24}>
-                                <MonthOnMonth />
-                            </DashboardCard>
-                        </>
-                        : <>
-                            <DashboardCard span={4}>
-                                <Indicator />
-                            </DashboardCard>
-                            <DashboardCard span={12}>
-                                <MonthOnMonth />
-                            </DashboardCard>
-                            <DashboardCard span={8}>
-                                <TopKVisit />
-                            </DashboardCard>
-                        </>}
-                    {mediaSize.value >= MediaSize.lg && <>
-                        <DashboardCard span={24} height={290}>
-                            <Calendar />
-                        </DashboardCard>
-                        <Timeline height={260} />
-                    </>}
-                </ElRow>
-                <Flex v-show={showHelp || showRate.value}>
-                    {showRate.value ? (
-                        <Link>
-                            🌟 {t(msg => msg.about.text.greet)}&ensp;
-                            <a
-                                href={REVIEW_PAGE}
-                                target="_blank"
-                                onClick={onRateClicked}
-                                style={{ color: 'inherit' }}
-                            >
-                                {t(msg => msg.about.text.rate)}
-                            </a>
-                        </Link>
-                    ) : (
-                        <Link onClick={jump2Help}>
-                            💡 Help us translate this extension/addon into your native language!
-                        </Link>
-                    )}
-                </Flex>
-            </ContentContainer>
-            <RemoteFloat />
-        </ElScrollbar>
+        <ContentContainer>
+            <div class='flex flex-col gap-4'>
+                <Header onShare={() => {/* todo */ }} />
+                <div class='flex gap-4 contain-inline-size shrink-0 flex-wrap xl:flex-nowrap'>
+                    <DashboardCard class='grow shrink basis-full md:grow-4 md:shrink md:basis-50 order-1 h-75'>
+                        <Indicator />
+                    </DashboardCard>
+                    <DashboardCard class='grow shrink basis-full xl:grow-10 xl:shrink xl:basis-125 xl:flex-[10_1_500px] order-3 xl:order-2 h-75'>
+                        <BrowsingTrend />
+                    </DashboardCard>
+                    <DashboardCard class='grow shrink basis-full md:grow-6 md:shrink md:basis-75 order-2 xl:order-3 h-75'>
+                        <TopKVisit />
+                    </DashboardCard>
+                </div>
+                <DashboardCard>
+                    <Calendar />
+                </DashboardCard>
+                <Timeline />
+            </div>
+        </ContentContainer>
     )
 })
 

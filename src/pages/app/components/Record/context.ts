@@ -1,4 +1,3 @@
-import { listCateStats, listGroupStats, listSiteStats } from '@api/sw/stat'
 import type { RecordQuery } from '@app/router/constants'
 import { isOptionalIntArray, isTimeFormat } from '@app/util/types'
 import { localReactive, useDayOffset, useProvide, useProvider, useRemoteValue, useRequest } from '@hooks'
@@ -11,6 +10,7 @@ import {
 } from 'typescript-guard'
 import { ref, watch, type ShallowRef } from "vue"
 import { useRoute, useRouter } from "vue-router"
+import { queryAll } from './common'
 import type { DisplayComponent, RecordFilterOption, RecordSort } from "./types"
 
 type Context = {
@@ -78,30 +78,16 @@ export const initRecordContext = () => {
     return context
 }
 
-export const useRecordFilter = (): RecordFilterOption => useProvider<Context, 'filter'>(NAMESPACE, "filter").filter
-
-export const useRecordSort = (): ShallowRef<RecordSort> => useProvider<Context, 'sort'>(NAMESPACE, 'sort').sort
-
-export const useRecordComponent = () => useProvider<Context, 'comp'>(NAMESPACE, 'comp').comp
+export const useRecord = () => useProvider<Context>(NAMESPACE, 'comp', 'filter', 'sort')
 
 export const useSummary = () => {
-    const filter = useRecordFilter()
+    const { filter } = useRecord()
     const remote = useRemoteValue()
     const { data, refresh, loading } = useRequest(async () => {
-        const { siteMerge, dateRange, query, cateIds, timeFormat } = filter
-        const date = dateRange?.toRangeStr()
-        let rows: tt4b.stat.Row[] = []
-        if (siteMerge === 'group') {
-            rows = await listGroupStats({ date, query })
-        } else if (siteMerge === 'cate') {
-            rows = await listCateStats({ date, query, cateIds, remote: remote.value })
-        } else {
-            const mergeHost = siteMerge === 'domain'
-            rows = await listSiteStats({ date, query, cateIds, remote: remote.value, mergeHost })
-        }
+        const rows = await queryAll(filter, remote.value)
         const visit = sum(rows.map(e => e.time))
         const focus = sum(rows.map(e => e.focus))
-        return { visit, focus: fmtDur(focus, { format: timeFormat }) }
+        return { visit, focus: fmtDur(focus, { format: filter.timeFormat }) }
     }, { defaultValue: { visit: 0, focus: '0s' } })
     return { data, refresh, loading }
 }

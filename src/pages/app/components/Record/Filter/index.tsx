@@ -12,8 +12,7 @@ import { useDayOffset } from '@hooks'
 import { Flex } from '@pages/components'
 import { type StatDay } from '@util/day'
 import { defineComponent } from "vue"
-import { useRecordFilter } from "../context"
-import BatchDelete from "./BatchDelete"
+import { useRecord } from '../context'
 import DownloadFile from "./DownloadFile"
 import MergeFilterItem from "./MergeFilterItem"
 import RangeFilter from './RangeFilter'
@@ -28,7 +27,7 @@ const buildShortCuts = (today: StatDay): DateRangeShortcut[] => [
 ]
 
 const _default = defineComponent<{}>(() => {
-    const filter = useRecordFilter()
+    const { filter } = useRecord()
     const { today } = useDayOffset()
 
     return () => (
@@ -62,10 +61,7 @@ const _default = defineComponent<{}>(() => {
                 />
                 <MergeFilterItem />
             </Flex>
-            <Flex gap={4}>
-                <BatchDelete />
-                <DownloadFile />
-            </Flex>
+            <DownloadFile />
         </Flex>
     )
 })

@@ -43,7 +43,7 @@ export async function handleDelete(row: tt4b.stat.Row, filterOption: RecordFilte
     isGroup(row) && await deleteSiteStatByGroup(row.groupKey, range)
 }
 
-const cvtOrderDir = (order: RecordSort['order']): tt4b.common.SortDirection | undefined => {
+const cvtOrderDir = (order?: RecordSort['order']): tt4b.common.SortDirection | undefined => {
     if (order === 'ascending') return 'ASC'
     else if (order === 'descending') return 'DESC'
     else return undefined
@@ -51,34 +51,34 @@ const cvtOrderDir = (order: RecordSort['order']): tt4b.common.SortDirection | un
 
 const cvt2GroupQuery = (
     { query, mergeDate, dateRange: date, focusRange, timeRange }: RecordFilterOption,
-    { prop, order }: RecordSort,
+    sort?: RecordSort,
 ): tt4b.stat.GroupQuery => ({
     date: date?.toRangeStr(), mergeDate, query,
-    sortKey: prop !== 'host' ? prop : undefined,
-    sortDirection: cvtOrderDir(order),
+    sortKey: sort?.prop !== 'host' ? sort?.prop : undefined,
+    sortDirection: cvtOrderDir(sort?.order),
     focusRange, timeRange,
 })
 
 const cvt2SiteQuery = (
     { dateRange: date, mergeDate, siteMerge, query, cateIds, focusRange, timeRange }: RecordFilterOption,
-    { prop, order }: RecordSort,
+    sort?: RecordSort,
 ): Omit<tt4b.stat.SiteQuery, 'remote'> => ({
     date: date?.toRangeStr(), mergeDate,
     mergeHost: siteMerge === 'domain',
     query, cateIds,
     virtual: true,
-    sortKey: prop,
-    sortDirection: cvtOrderDir(order),
+    sortKey: sort?.prop,
+    sortDirection: cvtOrderDir(sort?.order),
     focusRange, timeRange,
 })
 
 const cvt2CateQuery = (
     { dateRange: date, mergeDate, query, cateIds, focusRange, timeRange }: RecordFilterOption,
-    { prop, order }: RecordSort,
+    sort?: RecordSort,
 ): Omit<tt4b.stat.CateQuery, 'remote'> => ({
     date: date?.toRangeStr(), mergeDate, query, cateIds,
-    sortKey: prop !== 'host' ? prop : undefined,
-    sortDirection: cvtOrderDir(order),
+    sortKey: sort?.prop !== 'host' ? sort?.prop : undefined,
+    sortDirection: cvtOrderDir(sort?.order),
     focusRange, timeRange,
 })
 
@@ -99,7 +99,7 @@ export const queryPage = async (
 }
 
 export const queryAll = async (
-    filter: RecordFilterOption, sort: RecordSort, remote: boolean,
+    filter: RecordFilterOption, remote: boolean, sort?: RecordSort
 ): Promise<tt4b.stat.Row[]> => {
     const { siteMerge } = filter
     if (siteMerge === 'group') {

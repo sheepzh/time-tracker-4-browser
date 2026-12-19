@@ -1,11 +1,11 @@
 import { t } from '@app/locale'
 import { InfoFilled } from '@element-plus/icons-vue'
-import { Flex } from '@pages/components'
+import { Icon, Typo } from '@pages/ui'
 import { groupBy } from '@util/array'
 import { MILL_PER_HOUR, MILL_PER_MINUTE } from '@util/day'
-import { ElIcon, ElRate, ElText, ElTooltip } from 'element-plus'
-import { computed, defineComponent, type FunctionalComponent } from 'vue'
-import { useTimelineContext } from './context'
+import { ElRate, ElTooltip } from 'element-plus'
+import type { FunctionalComponent } from 'vue'
+import type { TimelineData } from './types'
 
 const MAX_SCORE = 5
 
@@ -72,39 +72,36 @@ const analyze = (activities: tt4b.timeline.Activity[]): { busy: number, focus: n
 }
 
 const Score: FunctionalComponent<{ score: number, label: string, desc: string }> = props => (
-    <Flex align='center' column justify='center' gap={10}>
-        <ElText>
+    <div class='flex items-center flex-col justify-center gap-2.5'>
+        <Typo>
             {`${props.label} `}
             <ElTooltip content={props.desc}>
-                <ElText size='small'>
-                    <ElIcon>
-                        <InfoFilled />
-                    </ElIcon>
-                </ElText>
+                <Typo class='text-sm'>
+                    <Icon><InfoFilled /></Icon>
+                </Typo>
             </ElTooltip>
-        </ElText>
+        </Typo>
         <ElRate disabled modelValue={parseFloat(props.score.toFixed(1))} showScore />
-    </Flex>
+    </div>
 )
 
-const Summary = defineComponent<{}>(() => {
-    const { data } = useTimelineContext()
-    const scores = computed(() => analyze(data.value.activities))
+const Summary: FunctionalComponent<{ data: TimelineData }> = ({ data }) => {
+    const { busy, focus } = analyze(data.activities)
 
-    return () => (
-        <Flex column justify='center' gap={30} height='100%'>
+    return (
+        <div class='flex flex-col justify-center gap-7.5 h-full'>
             <Score
-                score={scores.value.busy}
+                score={busy}
                 label={t(msg => msg.dashboard.timeline.busyScore)}
                 desc={t(msg => msg.dashboard.timeline.busyScoreDesc)}
             />
             <Score
-                score={scores.value.focus}
+                score={focus}
                 label={t(msg => msg.dashboard.timeline.focusScore)}
                 desc={t(msg => msg.dashboard.timeline.focusScoreDesc)}
             />
-        </Flex>
+        </div>
     )
-})
+}
 
 export default Summary

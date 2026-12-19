@@ -5,7 +5,7 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { getRegularTextColor } from '@pages/util/style'
+import { getRegularTextColor } from '@pages/styles/variable'
 import type { StatDay, StatRange } from '@util/day'
 import { type TitleComponentOption } from "echarts/components"
 

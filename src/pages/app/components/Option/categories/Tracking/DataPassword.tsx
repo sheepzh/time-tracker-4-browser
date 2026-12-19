@@ -1,3 +1,4 @@
+import { usePswEdit } from "@app/components/Option/usePswEdit"
 import { t } from "@app/locale"
 import { Edit } from "@element-plus/icons-vue"
 import { t as t_ } from "@i18n"
@@ -5,7 +6,6 @@ import sharedMessages from "@i18n/message/common/shared"
 import { releaseLock } from '@pages/components/DataLock'
 import { ElButton, ElInput, ElMessage, ElMessageBox, ElSwitch } from "element-plus"
 import { defineComponent } from "vue"
-import { usePswEdit } from "../../usePswEdit"
 
 const _default = defineComponent<ModelValue<string>>(props => {
     const editPsw = usePswEdit()

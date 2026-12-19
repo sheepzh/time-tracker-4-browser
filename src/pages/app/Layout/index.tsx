@@ -5,63 +5,36 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { css, injectGlobal } from '@emotion/css'
 import { initDayOffset, initRemote } from '@hooks'
 import { DataLock } from '@pages/components'
-import { ElAside, ElContainer, ElHeader, useNamespace } from "element-plus"
-import { defineComponent, type StyleValue } from "vue"
+import { Scrollbar } from '@pages/ui'
+import { defineComponent } from "vue"
 import { RouterView } from "vue-router"
 import { initAppContext } from "../context"
 import HeadNav from "./menu/Nav"
 import SideMenu from "./menu/Side"
 
-const HEADER_STYLE: StyleValue = {
-    padding: 0,
-    height: 'fit-content',
-}
-
-const CONTENT_CLS = css`
-    width: 100%;
-    margin: auto;
-    background: var(--el-fill-color-blank);
-
-    html[data-theme='dark'] & {
-        background: var(--el-fill-color-lighter);
-    }
-`
-
-const injectCss = () => {
-    const containerNs = useNamespace('container')
-    injectGlobal`
-        .${containerNs.b()} {
-            height: 100%;
-            overflow-y: auto;
-        }
-    `
-}
-
 const _default = defineComponent(() => {
-    const { layout } = initAppContext()
+    initAppContext()
     initRemote()
     initDayOffset()
-    injectCss()
 
     return () => (
-        <ElContainer style={{ height: '100vh', width: '100vw' }}>
-            <ElHeader v-show={layout.value === 'nav'} style={HEADER_STYLE}>
+        <div class='flex flex-col box-border h-screen w-screen overflow-hidden'>
+            <div class='box-border h-14 shrink-0 lg:hidden'>
                 <HeadNav />
-            </ElHeader>
-            <ElContainer>
-                <ElAside v-show={layout.value === 'sidebar'} style={{ width: 'fit-content' }}>
+            </div>
+            <div class='box-border flex min-h-0 min-w-0 flex-1'>
+                <div class='box-border h-full w-fit shrink-0 hidden lg:block'>
                     <SideMenu />
-                </ElAside>
-                <ElContainer class={CONTENT_CLS}>
+                </div>
+                <Scrollbar direction='vert' class='h-full flex-1 min-w-0 bg-page scrollbar-gutter-stable'>
                     <DataLock>
-                        <RouterView />
+                        <RouterView class='p-3 md:p-4 lg:p-5' />
                     </DataLock>
-                </ElContainer>
-            </ElContainer>
-        </ElContainer>
+                </Scrollbar>
+            </div>
+        </div>
     )
 })
 

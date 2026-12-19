@@ -1,6 +1,6 @@
 import { listSites } from '@api/sw/site'
 import { useRequest } from '@hooks'
-import { Flex } from '@pages/components'
+import { Box, Flex } from '@pages/components'
 import { EXCLUDING_PREFIX } from '@util/constant/remain-host'
 import { judgeVirtualFast } from '@util/pattern'
 import { ElAutocomplete, ElMessage, ElScrollbar, ElTag, ElText, type AutocompleteInstance, type TagProps } from 'element-plus'
@@ -76,7 +76,7 @@ const AUTOCOMPLETE_STYLE: StyleValue = {
 }
 
 const TagList: FunctionalComponent<{ list: string[], onRemove: ArgCallback<string> }> = ({ list, onRemove }) => (
-    <div v-show={list.length} style={{ minHeight: 0, overflow: 'hidden' }}>
+    <Box v-show={list.length} minHeight style={{ overflow: 'hidden' }}>
         <ElScrollbar height="100%">
             <Flex width="100%" wrap gap={4}>
                 {list.map(url => (
@@ -91,7 +91,7 @@ const TagList: FunctionalComponent<{ list: string[], onRemove: ArgCallback<strin
                 ))}
             </Flex>
         </ElScrollbar>
-    </div>
+    </Box>
 )
 
 type CondEditorProps = ModelValue<string[]> & {
