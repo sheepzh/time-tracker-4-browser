@@ -37,7 +37,7 @@ const ButtonBase: FunctionalComponent<ButtonProps> = (
             'ui-button inline-flex items-center justify-center box-border align-middle whitespace-nowrap',
             'cursor-pointer select-none appearance-none font-[inherit] font-medium leading-none text-center',
             'border border-solid outline-none transition-all duration-100 focus-visible:outline-2',
-            'focus-visible:outline-solid focus-visible:outline-offset-1 [.ui-button+&]:ms-3',
+            'focus-visible:outline-solid focus-visible:outline-offset-1',
             (type === 'default' || type === 'primary') && 'focus-visible:outline-primary-border-strong',
             type === 'success' && 'focus-visible:outline-success-border-strong',
             type === 'info' && 'focus-visible:outline-info-border-strong',
@@ -82,78 +82,93 @@ const ButtonBase: FunctionalComponent<ButtonProps> = (
         </span>}
     </button>
 )
+ButtonBase.props = ['type', 'size', 'effect', 'shape', 'loading', 'disabled', 'icon', 'nativeType', 'onClick']
 
 const Solid: FunctionalComponent<SubProps> = ({ type, inactive, ...attrs }, { slots }) => (
-    <ButtonBase {...attrs} type={type} effect='solid' class={[
-        type !== 'default' && 'text-white',
-        type !== 'default' && inactive && 'hover:text-white',
-        inactive ? [
-            type === 'default' && 'text-fg-placeholder bg-surface border-line-light',
-            type === 'primary' && 'bg-primary-border-strong border-primary-border-strong',
-            type === 'success' && 'bg-success-border-strong border-success-border-strong',
-            type === 'info' && 'bg-info-border-strong border-info-border-strong',
-            type === 'warning' && 'bg-warning-border-strong border-warning-border-strong',
-            type === 'danger' && 'bg-danger-border-strong border-danger-border-strong',
-        ] : [
-            type === 'default' && 'text-fg bg-surface border-line hover:text-primary hover:bg-primary-bg hover:border-primary-border active:text-primary active:bg-primary-bg active:border-primary',
-            type === 'primary' && 'bg-primary hover:bg-primary-hover hover:border-primary-hover active:bg-primary-active active:border-primary-active',
-            type === 'success' && 'bg-success hover:bg-success-hover hover:border-success-hover active:bg-success-active active:border-success-active',
-            type === 'info' && 'bg-info hover:bg-info-hover hover:border-info-hover active:bg-info-active active:border-info-active',
-            type === 'warning' && 'bg-warning hover:bg-warning-hover hover:border-warning-hover active:bg-warning-active active:border-warning-active',
-            type === 'danger' && 'bg-danger hover:bg-danger-hover hover:border-danger-hover active:bg-danger-active active:border-danger-active',
-        ]
-    ]}>
-        {slots.default?.()}
-    </ButtonBase>
+    <ButtonBase
+        {...attrs}
+        type={type}
+        effect='solid'
+        class={[
+            type !== 'default' && 'text-white',
+            type !== 'default' && inactive && 'hover:text-white',
+            inactive ? [
+                type === 'default' && 'text-fg-placeholder bg-surface border-line-light',
+                type === 'primary' && 'bg-primary-border-strong border-primary-border-strong',
+                type === 'success' && 'bg-success-border-strong border-success-border-strong',
+                type === 'info' && 'bg-info-border-strong border-info-border-strong',
+                type === 'warning' && 'bg-warning-border-strong border-warning-border-strong',
+                type === 'danger' && 'bg-danger-border-strong border-danger-border-strong',
+            ] : [
+                type === 'default' && 'text-fg bg-surface border-line hover:text-primary hover:bg-primary-bg hover:border-primary-border active:text-primary active:bg-primary-bg active:border-primary',
+                type === 'primary' && 'bg-primary hover:bg-primary-hover hover:border-primary-hover active:bg-primary-active active:border-primary-active',
+                type === 'success' && 'bg-success hover:bg-success-hover hover:border-success-hover active:bg-success-active active:border-success-active',
+                type === 'info' && 'bg-info hover:bg-info-hover hover:border-info-hover active:bg-info-active active:border-info-active',
+                type === 'warning' && 'bg-warning hover:bg-warning-hover hover:border-warning-hover active:bg-warning-active active:border-warning-active',
+                type === 'danger' && 'bg-danger hover:bg-danger-hover hover:border-danger-hover active:bg-danger-active active:border-danger-active',
+            ]
+        ]}
+        v-slots={slots}
+    />
 )
 
 const Link: FunctionalComponent<SubProps> = ({ type, inactive, ...attrs }, { slots }) => (
-    <ButtonBase {...attrs} type={type} effect='link' class={[
-        'bg-transparent border-transparent',
-        inactive ? [
-            type === 'default' && 'text-fg-placeholder',
-            type === 'primary' && 'text-primary-border-strong',
-            type === 'success' && 'text-success-border-strong',
-            type === 'info' && 'text-info-border-strong',
-            type === 'warning' && 'text-warning-border-strong',
-            type === 'danger' && 'text-danger-border-strong',
-        ] : [
-            type !== 'default' && 'hover:bg-transparent hover:border-transparent active:bg-transparent active:border-transparent',
-            type === 'default' && 'text-fg hover:text-fg-weak hover:bg-transparent hover:border-transparent active:text-fg-strong active:bg-transparent active:border-transparent',
-            type === 'primary' && 'text-primary hover:text-primary-border-strong active:text-primary-active',
-            type === 'success' && 'text-success hover:text-success-border-strong active:text-success-active',
-            type === 'info' && 'text-info hover:text-info-border-strong active:text-info-active',
-            type === 'warning' && 'text-warning hover:text-warning-border-strong active:text-warning-active',
-            type === 'danger' && 'text-danger hover:text-danger-border-strong active:text-danger-active',
-        ]
-    ]}>
-        {slots.default?.()}
-    </ButtonBase>
+    <ButtonBase
+        {...attrs}
+        type={type}
+        effect='link'
+        class={[
+            'bg-transparent border-transparent',
+            inactive ? [
+                type === 'default' && 'text-fg-placeholder',
+                type === 'primary' && 'text-primary-border-strong',
+                type === 'success' && 'text-success-border-strong',
+                type === 'info' && 'text-info-border-strong',
+                type === 'warning' && 'text-warning-border-strong',
+                type === 'danger' && 'text-danger-border-strong',
+            ] : [
+                type !== 'default' && 'hover:bg-transparent hover:border-transparent active:bg-transparent active:border-transparent',
+                type === 'default' && 'text-fg hover:text-fg-weak hover:bg-transparent hover:border-transparent active:text-fg-strong active:bg-transparent active:border-transparent',
+                type === 'primary' && 'text-primary hover:text-primary-border-strong active:text-primary-active',
+                type === 'success' && 'text-success hover:text-success-border-strong active:text-success-active',
+                type === 'info' && 'text-info hover:text-info-border-strong active:text-info-active',
+                type === 'warning' && 'text-warning hover:text-warning-border-strong active:text-warning-active',
+                type === 'danger' && 'text-danger hover:text-danger-border-strong active:text-danger-active',
+            ]
+        ]}
+        v-slots={slots}
+    />
 )
 
 const Text: FunctionalComponent<SubProps> = ({ type, inactive, ...attrs }, { slots }) => (
-    <ButtonBase {...attrs} type={type} effect='text' class={[
-        'bg-transparent border-transparent',
-        inactive ? [
-            type === 'default' && 'text-fg-placeholder',
-            type === 'primary' && 'text-primary-border-strong',
-            type === 'success' && 'text-success-border-strong',
-            type === 'info' && 'text-info-border-strong',
-            type === 'warning' && 'text-warning-border-strong',
-            type === 'danger' && 'text-danger-border-strong',
-        ] : [
-            'hover:bg-fill-light active:bg-fill',
-            type === 'default' && 'text-fg',
-            type === 'primary' && 'text-primary',
-            type === 'success' && 'text-success',
-            type === 'info' && 'text-info',
-            type === 'warning' && 'text-warning',
-            type === 'danger' && 'text-danger',
-        ]
-    ]}>
-        {slots.default?.()}
-    </ButtonBase>
+    <ButtonBase
+        {...attrs}
+        type={type}
+        effect='text'
+        class={[
+            'bg-transparent border-transparent',
+            inactive ? [
+                type === 'default' && 'text-fg-placeholder',
+                type === 'primary' && 'text-primary-border-strong',
+                type === 'success' && 'text-success-border-strong',
+                type === 'info' && 'text-info-border-strong',
+                type === 'warning' && 'text-warning-border-strong',
+                type === 'danger' && 'text-danger-border-strong',
+            ] : [
+                'hover:bg-fill-light active:bg-fill',
+                type === 'default' && 'text-fg',
+                type === 'primary' && 'text-primary',
+                type === 'success' && 'text-success',
+                type === 'info' && 'text-info',
+                type === 'warning' && 'text-warning',
+                type === 'danger' && 'text-danger',
+            ]
+        ]}
+        v-slots={slots}
+    />
 )
+
+Link.props = Text.props = Solid.props = ['inactive']
 
 const BUTTON_EFFECT: Record<ButtonEffect, FunctionalComponent<SubProps>> = {
     solid: Solid,
@@ -166,5 +181,5 @@ export const Button: FunctionalComponent<ButtonProps> = ({
 }, { slots }) => {
     const inactive = attrs.loading || attrs.disabled
     const Comp = BUTTON_EFFECT[effect]
-    return <Comp {...attrs} type={type} size={size} shape={shape} inactive={inactive}>{slots.default?.()}</Comp>
+    return <Comp {...attrs} type={type} size={size} shape={shape} inactive={inactive} v-slots={slots} />
 }

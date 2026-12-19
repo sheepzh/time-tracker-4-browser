@@ -71,7 +71,7 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
             else if (prefSide === 'right' && fitsLeft && !fitsRight) finalSide = 'left'
             position.value = {
                 top: clamp(rect.top + (rect.height - size.height) / 2, VIEWPORT_GAP, vh - size.height - VIEWPORT_GAP),
-                left: clamp(finalSide === 'top' ? left : right, VIEWPORT_GAP, vw - size.width - VIEWPORT_GAP),
+                left: clamp(finalSide === 'left' ? left : right, VIEWPORT_GAP, vw - size.width - VIEWPORT_GAP),
             }
         }
         side.value = finalSide

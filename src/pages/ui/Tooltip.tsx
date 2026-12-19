@@ -1,6 +1,6 @@
 import { useShadow } from '@hooks'
 import {
-    cloneVNode, Comment, defineComponent, Fragment, isRef, nextTick, Teleport, toRef, watch,
+    cloneVNode, Comment, defineComponent, Fragment, isRef, nextTick, Teleport, Text, toRef, watch,
     type ClassValue, type ComponentPublicInstance, type Events, type VNode, type VNodeRef,
 } from 'vue'
 import type { AttrProps } from './common'
