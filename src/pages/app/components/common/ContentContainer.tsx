@@ -6,7 +6,6 @@
  */
 
 import { css } from '@emotion/css'
-import { Flex } from '@pages/components'
 import { ElCard, useNamespace } from "element-plus"
 import type { FunctionalComponent } from "vue"
 import ContentCard from "./ContentCard"
@@ -24,18 +23,12 @@ export const FilterContainer: FunctionalComponent = (_, ctx) => {
     return <ElCard bodyClass={clz} v-slots={ctx.slots} />
 }
 
-const _default: FunctionalComponent<{}> = (_, { slots: { default: children, filter, content } }) => (
-    <Flex
-        column
-        flex={1}
-        width="100%" minHeight
-        boxSizing="border-box"
-        gap={15}
-    >
-        {filter && <FilterContainer>{filter()}</FilterContainer>}
-        {!!children && <Flex column gap={15} flex={1} height={0} width="100%">{children()}</Flex>}
+const ContentContainer: FunctionalComponent<{}> = (_, { slots: { default: children, filter, content } }) => (
+    <div class='flex flex-col flex-1 w-full min-h-0 box-border gap-3.5'>
+        {!!filter && <FilterContainer>{filter()}</FilterContainer>}
+        {!!children && <div class='flex flex-col gap-3.5 flex-1 min-h-0 w-full'>{children()}</div>}
         {!children && content && <ContentCard>{content()}</ContentCard>}
-    </Flex>
+    </div>
 )
 
-export default _default
+export default ContentContainer

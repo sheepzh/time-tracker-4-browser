@@ -1,9 +1,9 @@
 import { t } from '@app/locale'
 import { InfoFilled } from '@element-plus/icons-vue'
-import { Icon, Typo } from '@pages/ui'
+import { Icon, Tooltip, Typo } from '@pages/ui'
 import { groupBy } from '@util/array'
 import { MILL_PER_HOUR, MILL_PER_MINUTE } from '@util/day'
-import { ElRate, ElTooltip } from 'element-plus'
+import { ElRate } from 'element-plus'
 import type { FunctionalComponent } from 'vue'
 import type { TimelineData } from './types'
 
@@ -75,11 +75,11 @@ const Score: FunctionalComponent<{ score: number, label: string, desc: string }>
     <div class='flex items-center flex-col justify-center gap-2.5'>
         <Typo>
             {`${props.label} `}
-            <ElTooltip content={props.desc}>
+            <Tooltip content={props.desc}>
                 <Typo class='text-sm'>
                     <Icon><InfoFilled /></Icon>
                 </Typo>
-            </ElTooltip>
+            </Tooltip>
         </Typo>
         <ElRate disabled modelValue={parseFloat(props.score.toFixed(1))} showScore />
     </div>

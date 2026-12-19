@@ -13,8 +13,9 @@ import { OPTION_ROUTE } from '@app/router/constants'
 import { Delete, Open, Operation, Plus, SetUp, TurnOff, WarningFilled } from "@element-plus/icons-vue"
 import { useSwitch, useXsState } from '@hooks'
 import { Flex } from '@pages/components'
+import { Icon, Tooltip } from '@pages/ui'
 import { getAppPageUrl } from "@util/constant/url"
-import { ElIcon, ElText, ElTooltip } from 'element-plus'
+import { ElText } from 'element-plus'
 import { computed, defineComponent, type Ref, watch } from "vue"
 import { useLimitAction, useLimitBatch, useLimitFilter } from "../context"
 
@@ -96,16 +97,15 @@ const _default = defineComponent(() => {
                     icon={SetUp}
                     onClick={() => createTabAfterCurrent(optionPageUrl)}
                 />
-                <ElTooltip
+                <Tooltip
                     visible={tipVisible.value}
                     // Only close visible
-                    onUpdate:visible={val => !val && closeTip()}
+                    onChange={val => !val && closeTip()}
                     placement='bottom'
-                    effect='light'
                     content={t(msg => msg.limit.emptyTips)}
                     v-slots={{
                         content: () => (<Flex gap={4} align='center'>
-                            <ElText type='primary'><ElIcon><WarningFilled /></ElIcon></ElText>
+                            <ElText type='primary'><Icon><WarningFilled /></Icon></ElText>
                             <ElText>{t(msg => msg.limit.emptyTips)}</ElText>
                         </Flex>),
                         default: () => (

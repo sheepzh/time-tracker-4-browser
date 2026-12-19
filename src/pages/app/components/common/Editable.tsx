@@ -8,7 +8,8 @@
 import { Check, Close, Edit } from "@element-plus/icons-vue"
 import { useShadow, useSwitch } from "@hooks"
 import { Flex } from '@pages/components'
-import { ElButton, ElIcon, ElInput, InputInstance } from "element-plus"
+import { Icon } from '@pages/ui'
+import { ElButton, ElInput, InputInstance } from "element-plus"
 import { defineComponent, nextTick, ref, type StyleValue, toRef, useSlots } from "vue"
 
 type Props = {
@@ -81,9 +82,9 @@ const Editable = defineComponent<Props>(props => {
                 ? labelSlot(inputVal.value)
                 : inputVal.value && <span style={{ minWidth: 0, wordBreak: 'break-all' }}>{inputVal.value}</span>}
             <Flex align="center" wrap="wrap" shrink={0} paddingTop={2} onClick={handleEdit}>
-                <ElIcon style={{ cursor: 'pointer', lineHeight: '17px' }}>
+                <Icon class='cursor-pointer leading-4.25!'>
                     <Edit />
-                </ElIcon>
+                </Icon>
             </Flex>
         </Flex>
 }, { props: ['initialValue', 'modelValue', 'onChange'] })

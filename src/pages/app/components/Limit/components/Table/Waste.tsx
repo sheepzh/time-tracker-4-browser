@@ -1,8 +1,9 @@
 import { t } from '@app/locale'
 import { Flex } from '@pages/components'
+import { Tooltip } from '@pages/ui'
 import { fmtDur } from '@pages/util/time'
 import { meetLimit, meetTimeLimit } from "@util/limit"
-import { ElTag, ElTooltip, type TagProps } from "element-plus"
+import { ElTag, type TagProps } from "element-plus"
 import { type FunctionalComponent } from "vue"
 
 type Props = {
@@ -18,8 +19,7 @@ const visitType = ({ count, visit }: Props): TagProps['type'] => meetLimit(count
 const Waste: FunctionalComponent<Props> = props => (
     <Flex column gap={5}>
         <div>
-            <ElTooltip
-                trigger="hover"
+            <Tooltip
                 disabled={!props.delay.allow || !props.time}
                 placement="top"
                 v-slots={{

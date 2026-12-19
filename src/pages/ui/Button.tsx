@@ -168,7 +168,9 @@ const Text: FunctionalComponent<SubProps> = ({ type, inactive, ...attrs }, { slo
     />
 )
 
-Link.props = Text.props = Solid.props = ['inactive']
+Link.props = Text.props = Solid.props = [
+    'type', 'size', 'shape', 'loading', 'disabled', 'icon', 'nativeType', 'onClick', 'inactive',
+]
 
 const BUTTON_EFFECT: Record<ButtonEffect, FunctionalComponent<SubProps>> = {
     solid: Solid,
@@ -183,3 +185,4 @@ export const Button: FunctionalComponent<ButtonProps> = ({
     const Comp = BUTTON_EFFECT[effect]
     return <Comp {...attrs} type={type} size={size} shape={shape} inactive={inactive} v-slots={slots} />
 }
+Button.props = ['type', 'size', 'effect', 'shape', 'loading', 'disabled', 'icon', 'nativeType', 'onClick']

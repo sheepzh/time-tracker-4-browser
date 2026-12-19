@@ -5,9 +5,10 @@ import type { RowData } from '@app/components/Record/types'
 import { useCategory } from '@app/context'
 import { t } from '@app/locale'
 import { Flex } from '@pages/components'
+import { Tooltip } from '@pages/ui'
 import { CATE_NOT_SET_ID } from "@util/site"
 import { getRelatedCateId, identifyStatKey, isCate, isGroup, isSite } from "@util/stat"
-import { Effect, ElTableColumn, ElText, ElTooltip, type TagProps } from "element-plus"
+import { ElTableColumn, ElText, type TagProps } from "element-plus"
 import { defineComponent } from "vue"
 
 const renderMerged = (cateId: number, categories: tt4b.site.Cate[], merged?: tt4b.stat.SiteRow[]) => {
@@ -16,11 +17,10 @@ const renderMerged = (cateId: number, categories: tt4b.site.Cate[], merged?: tt4
     const type: TagProps['type'] = notSet ? 'info' : 'primary'
 
     return !!name && (
-        <ElTooltip
-            effect={Effect.LIGHT}
+        <Tooltip
             offset={10}
-            placement="left"
-            popperStyle={{ paddingInlineEnd: 0 }}
+            placement='left'
+            panelClass='pe-0'
             v-slots={{
                 content: () => <TooltipSiteList modelValue={merged} />,
                 default: () => <ElText size="small" type={type}>{name}</ElText>,

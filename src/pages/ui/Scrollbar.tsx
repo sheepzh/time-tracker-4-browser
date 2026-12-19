@@ -14,7 +14,7 @@ export const Scrollbar: FunctionalComponent<ScrollbarProps> = (
     { slots, attrs: { class: cls, ...rest } },
 ) => (
     <div {...rest} class={[
-        'ui-scroll',
+        'ui-scroll scrollbar-gutter-stable',
         direction === 'vert' && 'overflow-y-auto overflow-x-hidden',
         direction === 'horiz' && 'overflow-y-hidden overflow-x-auto',
         direction === 'both' && 'overflow-auto',

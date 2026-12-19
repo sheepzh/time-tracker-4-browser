@@ -11,11 +11,11 @@ import { css } from '@emotion/css'
 import { useDocumentVisibility } from '@hooks'
 import { fmtHourMinute, t as t_, tN, type I18nKey } from '@i18n'
 import sharedMessages, { type SharedMessage } from '@i18n/message/common/shared'
+import { Button, Icon, Typo } from '@pages/ui'
 import { MILL_PER_MINUTE } from '@util/day'
-import { ElButton, ElIcon, ElMessage, ElMessageBox, ElSelect, ElText, useNamespace } from 'element-plus'
+import { ElMessage, ElMessageBox, ElSelect, useNamespace } from 'element-plus'
 import { computed, defineComponent, inject, onBeforeUnmount, ref, watch } from 'vue'
 import { routerViewLocationKey } from 'vue-router'
-import Flex from './Flex'
 
 const NAMESPACE = 'data-lock'
 const EXPIRE_KEY = `${NAMESPACE}-expire`
@@ -130,7 +130,7 @@ const DataLock = defineComponent<{}>((_, { slots }) => {
         inputType: "password",
         modalClass: MODAL_CLS,
         message: () => (
-            <Flex gap={4} align='center'>
+            <div class='flex gap-1 items-center'>
                 {tN(sharedMessages, {
                     key: msg => msg.dataLock.durationLabel,
                     param: <ElSelect
@@ -140,7 +140,7 @@ const DataLock = defineComponent<{}>((_, { slots }) => {
                         options={DURATIONS.map(value => ({ value, label: fmtHourMinute(value) }))}
                     />,
                 })}
-            </Flex>
+            </div>
         ),
         beforeClose: (action, instance, done) => {
             if (action !== 'confirm') return done()
@@ -157,18 +157,18 @@ const DataLock = defineComponent<{}>((_, { slots }) => {
         if (!enabled.value) return slots.default?.()
         if (passed.value === undefined) return null
         return (
-            <Flex column position="relative" width="100%" height="100%">
+            <div class='flex flex-col relative w-full h-full'>
                 {passed.value ? <>
                     {slots.default?.()}
                     <RemoteFloat />
                 </> : (
-                    <Flex column align="center" justify="center" gap={14} height="100%">
-                        <ElIcon size={36} color="var(--el-text-color-secondary)"><Lock /></ElIcon>
-                        <ElText type="info" size="small">{t(msg => msg.dataLock.tip)}</ElText>
-                        <ElButton size="small" onClick={verify}>{t(msg => msg.dataLock.unlock)}</ElButton>
-                    </Flex>
+                    <div class='flex flex-col items-center justify-center gap-3.5 h-full'>
+                        <Icon class='text-4xl text-fg-weak'><Lock /></Icon>
+                        <Typo class='text-xs text-info'>{t(msg => msg.dataLock.tip)}</Typo>
+                        <Button size="small" onClick={verify}>{t(msg => msg.dataLock.unlock)}</Button>
+                    </div>
                 )}
-            </Flex>
+            </div>
         )
     }
 })

@@ -28,7 +28,7 @@ const _default = defineComponent(() => {
                 <div class='box-border h-full w-fit shrink-0 hidden lg:block'>
                     <SideMenu />
                 </div>
-                <Scrollbar direction='vert' class='h-full flex-1 min-w-0 bg-page scrollbar-gutter-stable'>
+                <Scrollbar direction='vert' class='h-full flex-1 min-w-0 bg-page'>
                     <DataLock>
                         <RouterView class='p-3 md:p-4 lg:p-5' />
                     </DataLock>

@@ -5,9 +5,10 @@ import { Calendar, Delete, Mouse, QuartzWatch } from "@element-plus/icons-vue"
 import { css } from '@emotion/css'
 import { useRemoteValue } from '@hooks'
 import { ConfirmButton, Flex } from '@pages/components'
+import { Icon, Tooltip } from '@pages/ui'
 import { cvt2LocaleDate, fmtDur } from '@pages/util/time'
 import { getComposition, isCate, isSite } from "@util/stat"
-import { Effect, ElCard, ElCheckbox, ElDivider, ElIcon, ElTag, ElText, ElTooltip, useNamespace } from "element-plus"
+import { ElCard, ElCheckbox, ElDivider, ElTag, ElText, useNamespace } from "element-plus"
 import { computed, defineComponent, StyleValue, type FunctionalComponent } from "vue"
 import { computeDeleteConfirmMsg, handleDelete } from "../common"
 import CompositionTable from "../components/CompositionTable"
@@ -37,9 +38,8 @@ const useContentStyle = () => {
 const SiteTitle: FunctionalComponent<{ value: tt4b.stat.SiteRow, cateNames: Record<number, string> }> = ({
     value: { siteKey, mergedRows, iconUrl, cateId }, cateNames,
 }) => <>
-        <ElTooltip
+        <Tooltip
             placement="bottom"
-            effect={Effect.LIGHT}
             offset={10}
             trigger="click"
             disabled={siteKey.type === 'merged'}
@@ -90,12 +90,11 @@ const Card = defineComponent<Props>(props => {
             <ElDivider style={{ margin: "5px 0" }} />
             <Flex wrap gap={5} class={contentCls}>
                 <ElTag v-show={!filter?.mergeDate} type="info" size="small">
-                    <ElIcon><Calendar /></ElIcon>
+                    <Icon><Calendar /></Icon>
                     <span>{cvt2LocaleDate(date)}</span>
                 </ElTag>
-                <ElTooltip
+                <Tooltip
                     placement="top"
-                    effect={Effect.LIGHT}
                     offset={10}
                     trigger="click"
                     v-slots={{
@@ -103,13 +102,12 @@ const Card = defineComponent<Props>(props => {
                     }}
                 >
                     <ElTag type="primary" size="small">
-                        <ElIcon><QuartzWatch /></ElIcon>
+                        <Icon><QuartzWatch /></Icon>
                         <span>{fmtDur(focus, { format: filter?.timeFormat })}</span>
                     </ElTag>
-                </ElTooltip>
-                <ElTooltip
+                </Tooltip>
+                <Tooltip
                     placement="top"
-                    effect={Effect.LIGHT}
                     offset={10}
                     trigger="click"
                     v-slots={{
@@ -117,12 +115,12 @@ const Card = defineComponent<Props>(props => {
                     }}
                 >
                     <ElTag type="warning" size="small">
-                        <ElIcon><Mouse /></ElIcon>
+                        <Icon><Mouse /></Icon>
                         <span>{time}</span>
                     </ElTag>
-                </ElTooltip>
-            </Flex>
-        </ElCard>
+                </Tooltip>
+            </Flex >
+        </ElCard >
     )
 }, { props: ['onDelete', 'onSelectedChange', 'value'] })
 

@@ -13,10 +13,11 @@ import TableSelection from '@app/components/common/TableSelection'
 import { t } from '@app/locale'
 import { useDocumentVisibility, useManualRequest, useRemoteValue, useRequest, useState } from '@hooks'
 import { Flex } from '@pages/components'
+import { Tooltip } from '@pages/ui'
 import { cvt2LocaleDate } from '@pages/util/time'
 import { identifySiteKey } from '@util/site'
 import { getAlias, getComposition, isSite } from "@util/stat"
-import { Effect, ElTable, ElTableColumn, ElText, ElTooltip, type TableInstance } from "element-plus"
+import { ElTable, ElTableColumn, ElText, type TableInstance } from "element-plus"
 import { createObjectGuard, createStringUnionGuard, isAny } from 'typescript-guard'
 import { computed, defineComponent, ref, watch, type FunctionalComponent } from "vue"
 import { queryPage } from "../common"
@@ -49,9 +50,8 @@ const isRecordSort = createObjectGuard<RecordSort>({
 
 const HostCell: FunctionalComponent<{ row: tt4b.stat.Row, merge?: SiteMerge }> = ({ row, merge }) => isSite(row) ? (
     <Flex key={identifySiteKey(row.siteKey)} justify="center">
-        <ElTooltip
+        <Tooltip
             disabled={merge !== 'domain'}
-            effect={Effect.LIGHT}
             offset={10}
             placement="left"
             v-slots={{
@@ -164,10 +164,9 @@ const _default = defineComponent<{}>((_, ctx) => {
                             sortable="custom"
                         >
                             {({ row }: RowData) => (
-                                <ElTooltip
+                                <Tooltip
                                     disabled={!remote.value}
                                     placement="top"
-                                    effect={Effect.LIGHT}
                                     offset={10}
                                     v-slots={{
                                         default: () => row.time,

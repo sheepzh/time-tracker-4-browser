@@ -10,8 +10,9 @@ import { useHotKey, useKeyPressed, useState } from "@hooks"
 import { Flex, cvtPxScale } from '@pages/components'
 import { Enter } from '@pages/icons'
 import { colorUsage, colorVariant, textColor } from '@pages/styles/variable'
+import { Icon } from '@pages/ui'
 import { IS_MAC, IS_MOBILE } from '@util/constant/environment'
-import { ElIcon, ElInput, type InputInstance } from "element-plus"
+import { ElInput, type InputInstance } from "element-plus"
 import { defineComponent, nextTick, ref, type FunctionalComponent, type StyleValue } from "vue"
 
 const SHORTCUT = "K"
@@ -96,7 +97,7 @@ const InputFilter = defineComponent<Props>(props => {
             v-slots={{
                 suffix: () => {
                     if (IS_MOBILE) return null
-                    if (focused.value) return <ElIcon><Enter /></ElIcon>
+                    if (focused.value) return <Icon><Enter /></Icon>
                     return (
                         <Flex gap={4} marginInline='0 2px'>
                             <KeyButtonIcon active={modifierPressed.value}>

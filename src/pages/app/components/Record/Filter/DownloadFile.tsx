@@ -8,7 +8,8 @@
 import { useCategory } from "@app/context"
 import { Download } from "@element-plus/icons-vue"
 import { useRemoteValue, useTabGroups } from "@hooks"
-import { ElButton, ElDropdown, ElDropdownItem, ElDropdownMenu, ElIcon } from "element-plus"
+import { Icon } from '@pages/ui'
+import { ElButton, ElDropdown, ElDropdownItem, ElDropdownMenu } from "element-plus"
 import { defineComponent } from "vue"
 import { queryAll } from "../common"
 import { useRecord } from "../context"
@@ -48,9 +49,9 @@ const DownloadFile = defineComponent(() => {
             }}
         >
             <ElButton size="small" style={{ width: '30px', height: '30px', padding: '7px' }}>
-                <ElIcon size={17} style={{ padding: "0 1px" }}>
+                <Icon class='px-px text-base'>
                     <Download />
-                </ElIcon>
+                </Icon>
             </ElButton>
         </ElDropdown>
     )

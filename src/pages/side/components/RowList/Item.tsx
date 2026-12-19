@@ -1,10 +1,11 @@
 import { createTab } from "@api/chrome/tab"
 import { Flex } from '@pages/components'
+import { Tooltip } from '@pages/ui'
 import { fmtDur } from '@pages/util/time'
 import { ptFmt } from '@side/locale'
 import { isRemainHost } from "@util/constant/remain-host"
 import { getAlias, getHost, isSite } from "@util/stat"
-import { ElAvatar, ElCard, ElLink, ElProgress, ElTag, ElText, ElTooltip } from "element-plus"
+import { ElAvatar, ElCard, ElLink, ElProgress, ElTag, ElText } from "element-plus"
 import { computed, defineComponent, toRef } from "vue"
 
 const renderTitle = (siteName: string | undefined, host: string | undefined, handleJump: NoArgCallback) => {
@@ -13,9 +14,9 @@ const renderTitle = (siteName: string | undefined, host: string | undefined, han
     const textNode = <ElLink onClick={handleJump}>{text}</ElLink>
     if (!tooltip) return textNode
     return (
-        <ElTooltip content={tooltip} placement="top" offset={4}>
+        <Tooltip content={tooltip} placement="top" offset={4} >
             {textNode}
-        </ElTooltip>
+        </Tooltip >
     )
 }
 

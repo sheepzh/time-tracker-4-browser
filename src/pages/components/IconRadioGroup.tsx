@@ -1,16 +1,5 @@
-import { css } from '@emotion/css'
-import { ElIcon, ElRadioButton, ElRadioGroup, ElTooltip, type RadioGroupProps, useNamespace } from 'element-plus'
+import { Icon, RadioButton, RadioGroup, Tooltip } from '@pages/ui'
 import { type Component, type FunctionalComponent, h } from 'vue'
-
-const useNarrowStyle = () => {
-    const radioNs = useNamespace('radio')
-    return css`
-        & .${radioNs.be('button', 'inner')} {
-            padding: 3px 5px;
-        }
-    `
-}
-const NARROW_CLS = useNarrowStyle()
 
 type IconRadioOption = {
     value: string
@@ -18,31 +7,21 @@ type IconRadioOption = {
     tooltip?: string
 }
 
-type Props = ModelValue<string> & Pick<RadioGroupProps, 'size'> & {
-    narrow?: boolean
-    iconSize?: number
+type Props = ModelValue<string> & {
     options: IconRadioOption[]
 }
 
-const IconRadioGroup: FunctionalComponent<Props> = ({
-    size, iconSize = 15, narrow,
-    modelValue, onChange,
-    options,
-}) => (
-    <ElRadioGroup
-        size={size}
-        modelValue={modelValue}
-        onChange={val => onChange?.(String(val))}
-    >
+const IconRadioGroup: FunctionalComponent<Props> = ({ modelValue, options }) => (
+    <RadioGroup modelValue={modelValue}>
         {options.map(({ value, icon, tooltip }) => {
-            const iconComp = <ElIcon size={iconSize}>{h(icon)}</ElIcon>
+            const iconComp = <Icon class='text-sm'>{h(icon)}</Icon>
             return (
-                <ElRadioButton value={value} class={narrow && NARROW_CLS}>
-                    {tooltip ? <ElTooltip content={tooltip}>{iconComp}</ElTooltip> : iconComp}
-                </ElRadioButton>
+                <RadioButton value={value}>
+                    {tooltip ? <Tooltip content={tooltip}>{iconComp}</Tooltip> : iconComp}
+                </RadioButton>
             )
         })}
-    </ElRadioGroup>
+    </RadioGroup >
 )
 IconRadioGroup.displayName = 'IconRadioGroup'
 

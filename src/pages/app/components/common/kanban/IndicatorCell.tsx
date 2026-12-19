@@ -10,7 +10,7 @@ import { BottomRight, InfoFilled, TopRight } from "@element-plus/icons-vue"
 import { useXsState } from '@hooks'
 import { Box, Flex } from '@pages/components'
 import { colorVariant, getCssVariable } from '@pages/styles/variable'
-import { ElIcon, ElTooltip } from "element-plus"
+import { Icon, Tooltip } from '@pages/ui'
 import { defineComponent, type CSSProperties, type FunctionalComponent } from "vue"
 import type { RingValue, ValueFormatter } from './types'
 
@@ -44,7 +44,7 @@ const ComparisonIcon: FunctionalComponent<{ value: RingValue }> = props => {
     const { color, count, Icon } = comp
     return (
         <Flex color={color}>
-            {Array.from({ length: count }).map((_, idx) => <ElIcon key={idx}><Icon /></ElIcon>)}
+            {Array.from({ length: count }).map((_, idx) => <Icon key={idx}><Icon /></Icon>)}
         </Flex>
     )
 }
@@ -84,12 +84,12 @@ const SubLine = defineComponent<SubProps>(props => {
                     {props.tips && tN(props.tips, { value: <SubVal value={props.value ?? '-'} /> })}
                     {!props.tips && props.value && <SubVal value={props.value} />}
                     {props.info && <Flex inline align="center" height="100%" marginInline='2px 0px'>
-                        <ElTooltip content={props.info} placement="bottom">
-                            <ElIcon><InfoFilled /></ElIcon>
-                        </ElTooltip>
+                        <Tooltip content={props.info} placement="bottom">
+                            <Icon><InfoFilled /></Icon>
+                        </Tooltip>
                     </Flex>}
                 </>}
-        </Flex>
+        </Flex >
     )
 }, { props: ['info', 'ring', 'tips', 'value', 'formatter'] })
 

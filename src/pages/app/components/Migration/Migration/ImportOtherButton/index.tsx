@@ -13,7 +13,8 @@ import { t } from "@app/locale"
 import { css } from '@emotion/css'
 import { useRequest, useState } from '@hooks'
 import { Flex } from '@pages/components'
-import { ElDropdown, ElDropdownItem, ElDropdownMenu, ElIcon, ElText } from "element-plus"
+import { Icon } from '@pages/ui'
+import { ElDropdown, ElDropdownItem, ElDropdownMenu, ElText } from "element-plus"
 import { type Component, computed, defineComponent, h, toRaw } from "vue"
 import { detectWatt } from './detector'
 import { parseFile } from './processor'
@@ -118,7 +119,7 @@ const _default = defineComponent(() => {
                     <ElDropdownMenu>
                         {Object.entries(EXTENSION_CONFIGS).map(([ext, { name, icon }]) => (
                             <ElDropdownItem key={ext} command={ext}>
-                                <ElIcon>{h(icon)}</ElIcon>{name}
+                                <Icon>{h(icon)}</Icon>{name}
                             </ElDropdownItem>
                         ))}
                     </ElDropdownMenu>
@@ -126,7 +127,7 @@ const _default = defineComponent(() => {
             }}
         >
             <Flex gap={2} align='center'>
-                <ElIcon size='1.4em'>{h(EXTENSION_CONFIGS[ext.value].icon)}</ElIcon>
+                <Icon class='text-lg'>{h(EXTENSION_CONFIGS[ext.value].icon)}</Icon>
                 <ElText truncated style={{ minWidth: 0, color: 'inherit', fontSize: 'inherit', lineHeight: 'inherit' }}>{buttonText.value}</ElText>
             </Flex>
         </ElDropdown>

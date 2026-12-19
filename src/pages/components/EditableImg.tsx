@@ -1,6 +1,7 @@
 import { t } from '@app/locale'
 import { Check, Close, Edit, Loading, Picture } from '@element-plus/icons-vue'
-import { ElButton, ElIcon, ElInput, ElPopover, ElText } from 'element-plus'
+import { Icon, Typo } from '@pages/ui'
+import { ElButton, ElInput, ElPopover } from 'element-plus'
 import { computed, CSSProperties, defineComponent, ref, shallowRef } from 'vue'
 import Flex from './Flex'
 import Img, { ALL_IMG_PROPS, type ImgProps } from './Img'
@@ -79,15 +80,15 @@ const ImgSetup = defineComponent<ImgSetupProps>(props => {
                     ...STATE_STYLES[state.value],
                 }}
             >
-                <ElIcon v-show={state.value === 'empty'} size={36} color="var(--el-color-info)">
+                <Icon v-show={state.value === 'empty'} class='text-4xl text-info'>
                     <Picture />
-                </ElIcon>
-                <ElIcon v-show={state.value === 'checking'} class="is-loading" size={36} color="var(--el-color-primary)">
+                </Icon>
+                <Icon v-show={state.value === 'checking'} class='animate-rotating text-4xl text-primary'>
                     <Loading />
-                </ElIcon>
-                <ElText v-show={!!STATE_HINTS[state.value]} type="danger">
+                </Icon>
+                <Typo v-show={!!STATE_HINTS[state.value]} class='text-sm text-danger'>
                     {STATE_HINTS[state.value]}
-                </ElText>
+                </Typo>
                 {/* Keep the <img> mounted while hidden, so its load/error events keep driving the state */}
                 <div v-show={state.value === 'ready'}>
                     <Img
@@ -138,7 +139,7 @@ export default defineComponent<EditableImgProps>(props => {
                 // Destroy when inactive to reset url
                 persistent={false}
                 v-slots={{
-                    reference: () => <ElIcon style={{ cursor: 'pointer' }}><Edit /></ElIcon>,
+                    reference: () => <Icon class='cursor-pointer'><Edit /></Icon>,
                     default: () => <ImgSetup initial={props.src ?? ''} onSave={handleSave} onClose={hide} />
                 }}
             />

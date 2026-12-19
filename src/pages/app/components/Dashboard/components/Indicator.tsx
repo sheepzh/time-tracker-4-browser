@@ -12,11 +12,10 @@ import { useDayOffset, useRequest } from "@hooks"
 import type { DashboardMessage } from '@i18n/message/app/dashboard'
 import { Box } from '@pages/components'
 import { indicatorColor } from '@pages/styles/variable'
-import { Scrollbar } from '@pages/ui'
+import { Divider, Scrollbar, Tooltip } from '@pages/ui'
 import { getStartOfDay } from "@pages/util/time"
 import { groupBy, sum } from '@util/array'
 import { MILL_PER_HOUR, MILL_PER_MINUTE, StatDay } from '@util/day'
-import { ElDivider, ElTooltip } from "element-plus"
 import { computed, defineComponent, type FunctionalComponent } from "vue"
 
 type _Value = {
@@ -101,13 +100,13 @@ const BusiestDay: FunctionalComponent<{ value?: _Value['busiestDay'] }> = ({ val
     const day = StatDay.parse(value?.date)
     if (!day || !value) return undefined
     const dur = fmtHrMin(value.browsingTime, (f, input) => f.format(input))
-    return <>
-        <ElTooltip placement='top' content={dur}>
+    return (
+        <Tooltip placement='top' content={dur}>
             <Box inline color='text-primary' fontWeight={700} style={{ marginInlineStart: '.35em' }}>
                 {MONTH_DAY_FMT.format(day.toDate())}
             </Box>
-        </ElTooltip>
-    </>
+        </Tooltip >
+    )
 }
 
 const _default = defineComponent(() => {
@@ -134,7 +133,7 @@ const _default = defineComponent(() => {
                 <div class='text-4xl font-bold mt-1.5 tabular-nums'>
                     {totalParts.value.map((p, i) => <TotalPart key={i} {...p} />)}
                 </div>
-                <ElDivider style={{ margin: '14px 0 16px' }} />
+                <Divider class='my-4' />
                 <div class='flex flex-col w-full flex-1 justify-around'>
                     <MetricRow label='busiestDay'>
                         <BusiestDay value={data.value?.busiestDay} />

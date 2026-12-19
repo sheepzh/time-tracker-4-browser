@@ -11,10 +11,11 @@ import type { RowData } from '@app/components/Record/types'
 import { t } from '@app/locale'
 import { Histogram } from '@element-plus/icons-vue'
 import { localRef, useRemoteValue } from '@hooks'
+import { Tooltip } from '@pages/ui'
 import { fmtDur } from '@pages/util/time'
 import { stopPropagationAfter } from '@util/document'
 import { getComposition, isDimension } from "@util/stat"
-import { Effect, ElButton, ElProgress, ElTableColumn, ElText, ElTooltip } from "element-plus"
+import { ElButton, ElProgress, ElTableColumn, ElText } from "element-plus"
 import { isBoolean } from 'typescript-guard'
 import { defineComponent } from "vue"
 
@@ -47,10 +48,10 @@ const TimeColumn = defineComponent<Props>(props => {
                     />}
                 </>,
                 default: ({ row }: RowData) => (
-                    <ElTooltip
-                        disabled={!bar.value && !(remote.value && isDimension(props.dimension))}
+                    <Tooltip
+                        disabled={!bar.value && !(remote.value && isDimension(props.dimension))
+                        }
                         placement="top"
-                        effect={Effect.LIGHT}
                         offset={10}
                         v-slots={{
                             default: () => props.max && bar.value ? (

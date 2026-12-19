@@ -7,9 +7,10 @@
 
 import { Monitor } from '@element-plus/icons-vue'
 import { Flex, Img } from '@pages/components'
+import { Icon } from '@pages/ui'
 import { IS_SAFARI } from "@util/constant/environment"
 import { isRemainHost } from '@util/constant/remain-host'
-import { ElIcon, ElLink } from "element-plus"
+import { ElLink } from "element-plus"
 import { type FunctionalComponent } from "vue"
 
 type Props = {
@@ -33,7 +34,7 @@ const HostAlert: FunctionalComponent<Props> = ({ clickable = true, value: { host
                     src={iconUrl}
                     style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'inline' }}
                 >
-                    <ElIcon><Monitor /></ElIcon>
+                    <Icon><Monitor /></Icon>
                 </Img>
             </Flex>
             <ElLink

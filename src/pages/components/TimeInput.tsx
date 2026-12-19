@@ -2,12 +2,13 @@ import { CircleClose, Clock } from "@element-plus/icons-vue"
 import { useDebounceFn, useState, useXsState } from '@hooks'
 import { durFmt } from '@i18n'
 import { getStyle } from '@pages/styles/variable'
+import { Icon } from '@pages/ui'
 import { range } from "@util/array"
 import { stopPropagationAfter } from '@util/document'
 import {
-    Effect, ElIcon, ElInput, ElMessage, ElPopover, ElScrollbar, InputProps,
+    ElInput, ElMessage, ElPopover, ElScrollbar, InputProps,
     useLocale, useNamespace,
-    type ScrollbarInstance, type TimePickerDefaultProps,
+    type ScrollbarInstance, type TimePickerDefaultProps
 } from "element-plus"
 import { computed, CSSProperties, defineComponent, nextTick, onMounted, ref, toRef, Transition, watch, type Ref } from "vue"
 
@@ -176,7 +177,6 @@ export default defineComponent<TimeInputProps>(props => {
     return () => (
         <ElPopover
             trigger='click'
-            effect={Effect.LIGHT}
             visible={popoverVisible.value}
             transition={`${nsDate.namespace.value}-zoom-in-top`}
             popperClass={`${nsDate.namespace.value}-picker__popper`}
@@ -195,9 +195,9 @@ export default defineComponent<TimeInputProps>(props => {
                         v-slots={{
                             suffix: () => inputAttr.value.clearable && (
                                 <div onClick={handleClear}>
-                                    <ElIcon class={[nsInput.e('icon'), 'clear-icon']}>
+                                    <Icon class={[nsInput.e('icon'), 'clear-icon']}>
                                         <CircleClose />
-                                    </ElIcon>
+                                    </Icon>
                                 </div>
                             )
                         }}

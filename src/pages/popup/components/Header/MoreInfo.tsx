@@ -2,15 +2,15 @@ import { createTab } from "@api/chrome/tab"
 import { Collection, MagicStick, MoreFilled } from '@element-plus/icons-vue'
 import { Flex } from '@pages/components'
 import { Bug, Discord, GitHub, Heart } from '@pages/icons'
-import { getColor, type ColorVariant } from '@pages/styles/variable'
+import { Icon } from '@pages/ui'
 import { rateClicked } from '@pages/util/rate'
 import { t, type I18nKey } from '@popup/locale'
 import {
     CHANGE_LOG_PAGE, GITHUB_ISSUE_BUG, GITHUB_ISSUE_FEATURE, REVIEW_PAGE, SOURCE_CODE_PAGE,
 } from "@util/constant/url"
-import { ElDropdown, ElDropdownItem, ElDropdownMenu, ElIcon } from "element-plus"
+import { ElDropdown, ElDropdownItem, ElDropdownMenu } from "element-plus"
 import { createStringUnionGuard } from 'typescript-guard'
-import { h, type Component, type FunctionalComponent, type StyleValue } from "vue"
+import { h, type ClassValue, type Component, type FunctionalComponent, type StyleValue } from "vue"
 
 const ALL_CMDS = ['github', 'changelog', 'rate', 'discord', 'bug', 'feature'] as const
 
@@ -21,11 +21,11 @@ const isCommand = createStringUnionGuard<Command>(...ALL_CMDS)
 type ItemLinkProps = {
     icon: Component
     text: I18nKey
-    iconColor?: ColorVariant
+    iconClass?: ClassValue
 }
-const ItemLink: FunctionalComponent<ItemLinkProps> = ({ icon, text, iconColor }) => (
+const ItemLink: FunctionalComponent<ItemLinkProps> = ({ icon, text, iconClass }) => (
     <Flex gap={2} align='center'>
-        <ElIcon color={iconColor ? getColor(iconColor) : undefined}>{h(icon)}</ElIcon>
+        <Icon class={iconClass}>{h(icon)}</Icon>
         {t(text)}
     </Flex>
 )
@@ -46,7 +46,7 @@ const REGISTRY: Record<Command, Config> = {
     rate: {
         text: msg => msg.header.rating,
         icon: Heart,
-        iconColor: "danger",
+        iconClass: 'text-danger',
         handler: () => {
             rateClicked()
             createTab(REVIEW_PAGE)
@@ -69,7 +69,7 @@ const MoreInfo: FunctionalComponent<{}> = () => (
         onCommand={val => isCommand(val) && REGISTRY[val].handler()}
         style={{ cursor: 'pointer' } satisfies StyleValue}
         v-slots={{
-            default: () => <ElIcon><MoreFilled /></ElIcon>,
+            default: () => <Icon><MoreFilled /></Icon>,
             dropdown: () => (
                 <ElDropdownMenu>
                     {ITEMS.flatMap((g, gi) => g.map((cmd, ci) => (

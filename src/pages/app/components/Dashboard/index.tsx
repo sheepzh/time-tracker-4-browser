@@ -18,7 +18,7 @@ import { DashboardCard } from './components/common'
 const _default = defineComponent<{}>(() => {
     return () => (
         <ContentContainer>
-            <div class='flex flex-col gap-4'>
+            <div class='flex flex-col gap-4 pb-5'>
                 <Header onShare={() => {/* todo */ }} />
                 <div class='flex gap-4 contain-inline-size shrink-0 flex-wrap xl:flex-nowrap'>
                     <DashboardCard class='grow shrink basis-full md:grow-4 md:shrink md:basis-50 order-1 h-75'>

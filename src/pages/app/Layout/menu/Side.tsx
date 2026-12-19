@@ -9,9 +9,7 @@ import { getIconUrl, getVersion } from '@api/chrome/runtime'
 import { t } from '@app/locale'
 import { Expand, Fold } from '@element-plus/icons-vue'
 import { localRef, useShadow } from '@hooks'
-import { Icon, Scrollbar } from '@pages/ui'
-import { isRtl } from '@util/document'
-import { ElTooltip } from "element-plus"
+import { Icon, Scrollbar, Tooltip } from '@pages/ui'
 import { isBoolean } from 'typescript-guard'
 import { defineComponent, type FunctionalComponent, h, nextTick, onMounted, ref } from "vue"
 import { useRouter } from "vue-router"
@@ -30,7 +28,7 @@ const Item: FunctionalComponent<ItemProps> = ({ item, collapsed, active, onSelec
         class={[
             'my-0.5 flex h-10 cursor-pointer items-center rounded-lg',
             collapsed ? 'justify-center px-2' : 'gap-1 px-2.5',
-            active ? 'bg-[#2f6bff] font-semibold text-white' : 'hover:bg-(--el-menu-hover-bg-color)',
+            active ? 'bg-[#2f6bff] font-semibold text-white' : 'hover:bg-menu-hover',
         ]}
         onClick={() => onSelect()}
     >
@@ -98,21 +96,19 @@ const _default = defineComponent(() => {
                 </div>
             </Scrollbar>
             <div class={['flex h-12 items-center gap-1', collapsed.value ? 'justify-center' : 'px-2.5']}>
-                <ElTooltip
+                <Tooltip
                     visible={tooltipVisible.value}
-                    onUpdate:visible={val => tooltipVisible.value = val}
+                    onChange={val => tooltipVisible.value = val}
                     effect='dark'
-                    placement={isRtl() ? 'left' : 'right'}
-                    transition='el-fade-in-linear'
                     offset={collapsed.value ? 32 : undefined}
                     content={t(msg => msg.button[collapsed.value ? 'expand' : 'collapse'])}
                 >
                     <div class='flex size-8 cursor-pointer items-center justify-center' role='button' onClick={toggle}>
-                        <Icon class='text-lg text-(--el-menu-text-color)'>
-                            {collapsed.value !== isRtl() ? <Expand /> : <Fold />}
+                        <Icon class='text-lg text-menu-fg rtl:-scale-x-100'>
+                            {collapsed.value ? <Expand /> : <Fold />}
                         </Icon>
                     </div>
-                </ElTooltip>
+                </Tooltip>
                 <span v-show={!collapsed.value} class='ms-2 cursor-pointer text-xs text-fg-weak'>
                     v{getVersion()}
                 </span>

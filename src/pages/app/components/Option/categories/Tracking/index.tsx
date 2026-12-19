@@ -11,11 +11,12 @@ import type { CategoryInstance } from '@app/components/Option/types'
 import { useOption } from "@app/components/Option/useOption"
 import { locale, t, tWeekDays } from '@app/locale'
 import { useDayOffset, useManualRequest, usePermissionCheck, useRequest } from '@hooks'
+import { Tooltip } from '@pages/ui'
 import { rotate } from "@util/array"
 import { IS_FIREFOX, IS_MOBILE } from "@util/constant/environment"
 import { DEFAULT_TRACKING } from "@util/constant/option"
 import { MILL_PER_SECOND } from '@util/day'
-import { ElMessage, ElMessageBox, ElSelect, ElSwitch, ElTimePicker, ElTooltip } from "element-plus"
+import { ElMessage, ElMessageBox, ElSelect, ElSwitch, ElTimePicker } from "element-plus"
 import { computed, defineComponent } from "vue"
 import DataPassword from "./DataPassword"
 
@@ -136,7 +137,7 @@ const _default = defineComponent((_props, ctx) => {
                     localFileTime: () => <OptionTag>{t(msg => msg.option.tracking.localFileTime)}</OptionTag>,
                     default: () => fileAccess.value || IS_FIREFOX
                         ? <ElSwitch modelValue={option.countLocalFiles} onChange={val => option.countLocalFiles = !!val} />
-                        : <ElTooltip
+                        : <Tooltip
                             placement="top"
                             v-slots={{
                                 content: () => t(msg => msg.option.tracking.fileAccessDisabled),

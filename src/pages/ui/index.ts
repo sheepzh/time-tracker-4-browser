@@ -1,6 +1,7 @@
 export * from './Button'
 export * from './Card'
 export * from './common'
+export * from './Divider'
 export * from './Icon'
 export * from './Radio'
 export * from './Scrollbar'
