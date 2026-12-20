@@ -1,9 +1,11 @@
 import { computed, defineComponent, inject, provide, useId, type ComputedRef, type InjectionKey } from 'vue'
-import type { AttrProps, Size } from './common'
+import type { AttrProps } from './common'
+
+type RadioSize = 'small' | 'default'
 
 type RadioGroupContext = {
     modelValue: ComputedRef<string | undefined>
-    size: ComputedRef<Size>
+    size: ComputedRef<RadioSize>
     name: string
     change: ArgCallback<string>
 }
@@ -11,7 +13,7 @@ type RadioGroupContext = {
 const KEY: InjectionKey<RadioGroupContext> = Symbol('RadioGroup')
 
 type RadioGroupProps = AttrProps & ModelValue<string> & {
-    size?: Size
+    size?: RadioSize
 }
 
 export const RadioGroup = defineComponent<RadioGroupProps>((props, { slots }) => {
@@ -55,7 +57,6 @@ export const RadioButton = defineComponent<AttrProps & { value: string }>((props
                 checked.value ? 'z-1 bg-primary text-white' : 'bg-transparent text-fg hover:text-primary',
                 group?.size.value === 'small' && 'px-1.5 py-1 text-xs leading-3.5',
                 group?.size.value === 'default' && 'h-8 px-3.75 py-2 text-sm leading-4',
-                group?.size.value === 'large' && 'h-10 px-4.75 py-3 text-sm leading-5',
             ]}>
                 {slots.default?.()}
             </span>
