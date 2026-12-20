@@ -15,18 +15,17 @@ export type SelectBaseProps = AttrProps & {
     placeholder?: string
     size?: 'small' | 'default'
     clearable?: boolean
-    filterMethod?: ArgCallback<string>
     disabled?: boolean
 }
 
 export const labelOf = (opt?: SelectOption) => (opt?.label ?? opt?.value)?.toString()
 
 type Props = ToRefs<Pick<SelectBaseProps, 'options' | 'disabled'>> & {
-    iseSelected: (val: SelectValue) => boolean
+    isSelected: (val: SelectValue) => boolean
     onPick: ArgCallback<SelectOption>
 }
 
-export const useSelectMenu = ({ iseSelected, onPick, options, disabled }: Props) => {
+export const useSelectMenu = ({ isSelected, onPick, options, disabled }: Props) => {
     const menuOpen = ref(false)
     const [active, setActive, resetActive] = useState(-1)
     const listRef = ref<HTMLElement>()
@@ -45,7 +44,7 @@ export const useSelectMenu = ({ iseSelected, onPick, options, disabled }: Props)
         if (!val) return
         resetActive()
         nextTick(() => {
-            const newActive = options.value.findIndex(opt => !opt.disabled && iseSelected(opt.value))
+            const newActive = options.value.findIndex(opt => !opt.disabled && isSelected(opt.value))
             setActive(newActive)
             scrollToActive()
         })
@@ -76,10 +75,8 @@ export const useSelectMenu = ({ iseSelected, onPick, options, disabled }: Props)
     const onKeydown = (ev: KeyboardEvent) => {
         if (disabled?.value) return
         const { key } = ev
-        if (key === 'ArrowDown') {
-            menuOpen.value ? moveActive(-1) : menuOpen.value = true
-        } else if (key === 'ArrowUp' && menuOpen.value) {
-            moveActive(1)
+        if (key === 'ArrowDown' || key === 'ArrowUp') {
+            menuOpen.value ? moveActive(key === 'ArrowDown' ? 1 : -1) : menuOpen.value = true
         } else if (key === 'Escape' && menuOpen.value) {
             menuOpen.value = false
         } else if (key === 'Enter' && menuOpen.value) {

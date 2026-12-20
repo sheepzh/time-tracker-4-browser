@@ -10,7 +10,7 @@ import { labelOf, useSelectMenu, type SelectBaseProps, type SelectOption, type S
 export type { SelectOption, SelectValue } from './utils/select'
 
 type SelectProps = SelectBaseProps & ModelValue<SelectValue | undefined> & {
-    filterMethod?: true | ArgCallback<string>
+    filterMethod?: ArgCallback<string>
 }
 
 export type SelectInstance = {
@@ -22,7 +22,7 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
     const formItem = inject(FORM_ITEM_KEY, undefined)
     const selected = computed(() => props.options.find(opt => opt.value === props.modelValue))
     const pick = (opt: SelectOption) => {
-        if (!opt.disabled) return
+        if (opt.disabled) return
         props.onChange?.(opt.value)
         menuOpen.value = false
     }
@@ -31,7 +31,7 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
     const { menuOpen, active, listRef, onTriggerClick, onKeydown } = useSelectMenu({
         options: toRef(props, 'options'),
         disabled: toRef(props, 'disabled'),
-        iseSelected: val => selected.value?.value === val,
+        isSelected: val => selected.value?.value === val,
         onPick: pick,
     })
 
@@ -53,7 +53,7 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
             visible={menuOpen.value}
             onChange={val => menuOpen.value = val}
             trigger='manual'
-            class={['ui-select w-full', attrs.class]}
+            class={['ui-select', attrs.class]}
             panelClass={'ui-select-panel p-1.5! max-w-[min(480px,calc(100vw-16px))]'}
             v-slots={{
                 reference: () => (
@@ -101,7 +101,7 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
                     </div>
                 ),
                 default: () => (
-                    <Scrollbar ref={listRef} direction='vert' class='max-h-65'>
+                    <Scrollbar ref={listRef} direction='vert' gutter='auto' class='max-h-65'>
                         {props.options.map((opt, idx) => (
                             <div
                                 key={idx}
@@ -110,7 +110,7 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
                                     opt.disabled
                                         ? 'text-fg-disabled cursor-not-allowed'
                                         : [
-                                            'text-fg hover:bg-fill-light',
+                                            'text-fg',
                                             active.value === idx && 'bg-fill-light',
                                             selected.value?.value === opt.value && 'text-primary font-medium',
                                         ]
