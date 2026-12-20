@@ -1,7 +1,7 @@
 import { Loading } from '@element-plus/icons-vue'
 import { h, isVNode, type ButtonHTMLAttributes, type Component, type FunctionalComponent, type VNode } from 'vue'
-import type { AttrProps, Size, Variant } from './common'
 import { Icon } from './Icon'
+import type { AttrProps, Size, Variant } from './utils/common'
 
 type ButtonEffect = 'solid' | 'link' | 'text'
 type ButtonShape = 'round' | 'circle'

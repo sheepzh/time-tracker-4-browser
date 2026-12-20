@@ -1,5 +1,5 @@
 import { h, type FunctionalComponent } from 'vue'
-import type { AttrProps } from './common'
+import type { AttrProps } from './utils/common'
 
 type TypoProps = AttrProps & {
     as?: keyof HTMLElementTagNameMap

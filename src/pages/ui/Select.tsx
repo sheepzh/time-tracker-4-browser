@@ -1,145 +1,53 @@
 import { ArrowDown, CircleClose } from '@element-plus/icons-vue'
-import { useShadow, useState } from '@hooks'
 import { stopPropagationAfter } from '@util/document'
-import { computed, defineComponent, inject, ref, toRef, watch, type ClassValue, type Ref } from 'vue'
-import type { AttrProps } from './common'
+import { computed, defineComponent, inject, ref, toRef, type ClassValue } from 'vue'
 import { Icon } from './Icon'
 import { Popover } from './Popover'
 import { Scrollbar } from './Scrollbar'
-import { Tag } from './Tag'
 import { FORM_ITEM_KEY } from './utils/form'
+import { useSelectMenu, type SelectBaseProps, type SelectOption, type SelectValue } from './utils/select'
 
-type Value = string | number | null
+export type { SelectOption, SelectValue } from './utils/select'
 
-export type SelectOption = {
-    value: Value
-    label?: string | number
-    disabled?: boolean
-}
-
-export type SelectProps = AttrProps & {
-    modelValue?: Value | Value[] | undefined
-    onChange?: (first: Value | undefined, selected: Value[]) => void
-    options: SelectOption[]
-    placeholder?: string
-    size?: 'small' | 'default'
-    multiple?: boolean
-    clearable?: boolean
+type SelectProps = SelectBaseProps & ModelValue<SelectValue | undefined> & {
     filterMethod?: true | ArgCallback<string>
-    maxCollapseTags?: number
-    disabled?: boolean
 }
 
-const useFilter = (method: Ref<SelectProps['filterMethod']>) => {
-    const [query, setQuery, clear] = useState('')
-    watch(query, val => typeof method.value === 'function' && method.value(val))
-    const inputRef = ref<HTMLInputElement>()
-    const handleInput = ({ target }: Event) => {
-        if (method.value === undefined || !(target instanceof HTMLInputElement)) return
-        setQuery(target.value)
+export type SelectInstance = {
+    openMenu: NoArgCallback
+}
+
+const labelOf = (opt?: SelectOption) => (opt?.label ?? opt?.value)?.toString()
+
+export const Select = defineComponent<SelectProps>((props, { slots, attrs, expose }) => {
+    const formItem = inject(FORM_ITEM_KEY, undefined)
+    const selected = computed(() => props.options.find(opt => opt.value === props.modelValue))
+    const pick = (opt: SelectOption) => {
+        if (!opt.disabled) return
+        props.onChange?.(opt.value)
+        menuOpen.value = false
     }
-    const local = computed(() => method.value === true ? query.value : '')
+    const showClear = computed(() => props.clearable && selected.value != undefined)
+
+    const { menuOpen, active, listRef, onTriggerClick, onKeydown } = useSelectMenu({
+        options: toRef(props, 'options'),
+        disabled: toRef(props, 'disabled'),
+        iseSelected: val => selected.value?.value === val,
+        onPick: pick,
+    })
+
+    const inputRef = ref<HTMLInputElement>()
     const renderInput = (cls: ClassValue, placeholder?: string) => <input
         ref={inputRef}
         class={[
             'm-0 p-0 border-0 outline-none bg-transparent font-[inherit] text-start text-fg placeholder:text-fg-placeholder',
             cls,
         ]}
-        value={query.value}
         placeholder={placeholder}
-        onInput={handleInput}
+        onInput={({ target }) => target instanceof HTMLInputElement && props.filterMethod?.(target.value)}
     />
-    return { local, renderInput, clear }
-}
 
-const useSelection = (props: SelectProps) => {
-    const [selected] = useShadow<Value[]>(() => {
-        const { modelValue } = props
-        if (modelValue === undefined) return []
-        return Array.isArray(modelValue) ? modelValue : [modelValue]
-    })
-    const setSelected = (val: Value[]) => {
-        selected.value = val
-        props.onChange?.(val[0], val)
-    }
-    const onClick = (val?: Value) => {
-        if (props.multiple) {
-            const curr = selected.value
-            if (val === undefined) return
-            const newVal = curr.includes(val) ? curr.filter(v => v !== val) : [...curr, val]
-            setSelected(newVal)
-        } else {
-            setSelected(val === undefined ? [] : [val])
-        }
-    }
-    const onRemove = (val: Value) => {
-        if (!props.multiple) return
-        const newVal = selected.value.filter(value => value !== val)
-        setSelected(newVal)
-    }
-    return { selected, setSelected, onClick, onRemove }
-}
-
-const labelOf = (opt?: SelectOption) => (opt?.label ?? opt?.value)?.toString()
-
-export const Select = defineComponent<SelectProps>((props, { slots, attrs, expose }) => {
-    const size = toRef(props, 'size', 'default')
-    const formItem = inject(FORM_ITEM_KEY, undefined)
-    const menuOpen = ref(false)
-    watch(menuOpen, val => {
-        if (!val) return
-        filter.clear()
-        activeIndex.value = -1
-    })
-    const activeIndex = ref(-1)
-    const filter = useFilter(toRef(props, 'filterMethod'))
-    const selection = useSelection(props)
-    const available = computed(() => {
-        const key = filter.local.value?.trim()?.toLowerCase()
-        if (!key) return props.options
-        return props.options.filter(opt => labelOf(opt)?.toLowerCase().includes(key))
-    })
-    const showClear = computed(() => props.clearable && selection.selected.value.length)
-
-    const eventToDo = () => {
-        /** todo */
-    }
-
-    const renderOption = (item: SelectOption) => slots.default?.({ item }) ?? labelOf(item)
-
-    const renderTriggerContent = () => {
-        const { filterMethod, placeholder, multiple, maxCollapseTags } = props
-        const filtering = filterMethod && menuOpen.value
-        const tags = selection.selected.value.map(
-            value => props.options.find(o => o.value === value) ?? { value }
-        )
-        if (!filtering && !tags.length) {
-            return <span class='flex-1 min-w-0 truncate text-fg-placeholder'>{placeholder ?? ''}</span>
-        }
-        if (!multiple) {
-            const curr = tags[0]
-            return filtering
-                ? filter.renderInput('h-full w-full min-w-0', labelOf(curr)?.toString() ?? placeholder)
-                : <span class={['flex-1 min-w-0', slots.default ? 'flex items-center overflow-hidden' : 'truncate']}>
-                    {curr && renderOption(curr)}
-                </span>
-        }
-
-        const shown = tags.slice(0, maxCollapseTags || tags.length)
-        const left = tags.length - shown.length
-        return <>
-            {shown.map((opt, i) => (
-                <Tag
-                    key={`${opt.value}-${i}`} size='small'
-                    closable={!props.disabled} onClose={() => selection.onRemove(opt.value)}
-                >
-                    {renderOption(opt)}
-                </Tag>
-            ))}
-            {left > 0 && <Tag size='small' type='info'>+{left}</Tag>}
-            {filtering && filter.renderInput('min-w-4', tags.length ? undefined : placeholder)}
-        </>
-    }
+    expose({ openMenu: () => menuOpen.value = true } satisfies SelectInstance)
 
     return () => (
         <Popover
@@ -155,14 +63,8 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
                         class={[
                             'ui-select-trigger group flex flex-wrap items-center box-border gap-1 w-full min-w-0 py-0.5',
                             'border border-solid rounded bg-surface transition-colors duration-100 cursor-pointer outline-none',
-                            size.value === 'small' && [
-                                'px-2 text-xs',
-                                props.multiple ? 'min-h-6' : 'h-6',
-                            ],
-                            size.value === 'default' && [
-                                'px-2.5 text-sm',
-                                props.multiple ? 'min-h-8' : 'h-8',
-                            ],
+                            props.size === 'small' && 'px-2 text-xs h-6',
+                            props.size === 'default' && 'px-2.5 text-sm h-8',
                             props.disabled
                                 ? 'border-line-lighter bg-fill-light text-fg-disabled cursor-not-allowed'
                                 : formItem?.error.value
@@ -170,12 +72,18 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
                                     : ['border-line hover:border-primary', menuOpen.value && 'border-primary'],
                         ]}
                         tabindex={props.disabled ? undefined : 0}
-                        onClick={eventToDo}
-                        onKeydown={eventToDo}
+                        onClick={onTriggerClick}
+                        onKeydown={onKeydown}
                     >
                         {slots.prefix && <span class='flex-none text-fg'>{slots.prefix()}</span>}
                         <span class='flex-1 min-w-0 flex flex-wrap items-center gap-1'>
-                            {renderTriggerContent()}
+                            {props.filterMethod && menuOpen.value
+                                ? renderInput('h-full w-full min-w-0', labelOf(selected.value) ?? props.placeholder)
+                                : selected.value ? (
+                                    <span class={['flex-1 min-w-0', slots.default ? 'flex items-center overflow-hidden' : 'truncate']}>
+                                        {slots.default?.({ item: selected.value }) ?? labelOf(selected.value)}
+                                    </span>
+                                ) : <span class='flex-1 min-w-0 truncate text-fg-placeholder'>{props.placeholder ?? ''}</span>}
                         </span>
                         <Icon class={[
                             'flex-none text-fg-placeholder text-xs transition-transform duration-200',
@@ -187,16 +95,15 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
                         <span
                             v-show={showClear.value}
                             class='hidden group-hover:inline-flex items-center flex-none text-fg-placeholder text-sm cursor-pointer hover:text-fg-weak'
-                            onMousedown={eventToDo}
-                            onClick={ev => stopPropagationAfter(ev, () => selection.setSelected([]))}
+                            onClick={ev => stopPropagationAfter(ev, () => props.onChange?.(undefined))}
                         >
                             <Icon><CircleClose /></Icon>
                         </span>
-                    </div >
+                    </div>
                 ),
                 default: () => (
-                    <Scrollbar direction='vert' class='max-h-65'>
-                        {available.value.map((opt, idx) => (
+                    <Scrollbar ref={listRef} direction='vert' class='max-h-65'>
+                        {props.options.map((opt, idx) => (
                             <div
                                 key={idx}
                                 class={[
@@ -205,19 +112,19 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
                                         ? 'text-fg-disabled cursor-not-allowed'
                                         : [
                                             'text-fg hover:bg-fill-light',
-                                            activeIndex.value === idx && 'bg-fill-light',
-                                            selection.selected.value.some(v => v === opt.value) && 'text-primary font-medium',
+                                            active.value === idx && 'bg-fill-light',
+                                            selected.value?.value === opt.value && 'text-primary font-medium',
                                         ]
                                 ]}
                                 onMousedown={ev => ev.preventDefault()}
-                                onMouseenter={() => !opt.disabled && (activeIndex.value = idx)}
-                                onClick={() => selection.onClick(opt.value)}
+                                onMouseenter={() => !opt.disabled && (active.value = idx)}
+                                onClick={() => pick(opt)}
                             >
                                 <span class={[
                                     'min-w-0 flex-1',
                                     slots.default ? 'flex items-center overflow-hidden whitespace-nowrap' : 'truncate',
                                 ]}>
-                                    {renderOption(opt)}
+                                    {slots.default?.({ item: opt }) ?? labelOf(opt)}
                                 </span>
                             </div>
                         ))}

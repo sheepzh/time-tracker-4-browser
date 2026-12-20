@@ -1,6 +1,6 @@
 import type { FunctionalComponent } from 'vue'
-import type { AttrProps } from './common'
 import './scrollbar.css'
+import type { AttrProps } from './utils/common'
 
 type Direction = 'vert' | 'horiz' | 'both'
 

@@ -1,5 +1,5 @@
 import { computed, defineComponent, inject, provide, useId, type ComputedRef, type InjectionKey } from 'vue'
-import type { AttrProps } from './common'
+import type { AttrProps } from './utils/common'
 
 type RadioSize = 'small' | 'default'
 

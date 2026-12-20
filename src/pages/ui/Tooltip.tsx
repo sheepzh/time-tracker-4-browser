@@ -3,7 +3,7 @@ import {
     cloneVNode, Comment, defineComponent, Fragment, isRef, nextTick, Teleport, Text, toRef, watch,
     type ClassValue, type ComponentPublicInstance, type Events, type VNode, type VNodeRef,
 } from 'vue'
-import type { AttrProps } from './common'
+import type { AttrProps } from './utils/common'
 import { useFloatingPos } from './utils/floating'
 
 type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right'

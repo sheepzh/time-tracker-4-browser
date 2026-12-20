@@ -1,6 +1,6 @@
 import { useShadow } from '@hooks'
 import { defineComponent, Teleport, watch, type ClassValue } from 'vue'
-import type { AttrProps } from './common'
+import type { AttrProps } from './utils/common'
 import { useFloatingPos, type FloatingPlacement } from './utils/floating'
 
 type PopoverPlacement = 'top' | 'bottom' | 'bottom-start' | 'bottom-end'

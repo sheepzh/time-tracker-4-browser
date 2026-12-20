@@ -1,8 +1,8 @@
 import { Close } from '@element-plus/icons-vue'
 import { stopPropagationAfter } from '@util/document'
 import type { FunctionalComponent } from 'vue'
-import type { AttrProps, Size, Variant } from './common'
 import { Icon } from './Icon'
+import type { AttrProps, Size, Variant } from './utils/common'
 
 type TagEffect = 'light' | 'plain'
 
@@ -69,7 +69,11 @@ export const Tag: FunctionalComponent<Props> = (
             ]}
             onClick={ev => stopPropagationAfter(ev, () => onClose?.())}
         >
-            <Icon class={size === 'small' && 'scale-80'}><Close /></Icon>
+            <Icon class={[
+                size === 'small' && 'text-xs scale-80',
+                size === 'default' && 'text-xs',
+                size === 'large' && 'text-sm',
+            ]}><Close /></Icon>
         </button>
     </span>
 )

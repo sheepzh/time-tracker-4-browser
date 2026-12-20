@@ -1,5 +1,5 @@
 import type { ClassValue, FunctionalComponent } from 'vue'
-import type { AttrProps } from './common'
+import type { AttrProps } from './utils/common'
 
 type CardShadow = 'always' | 'hover' | 'never'
 
