@@ -18,6 +18,7 @@ export type SelectInstance = {
 }
 
 export const Select = defineComponent<SelectProps>((props, { slots, attrs, expose }) => {
+    const size = toRef(props, 'size')
     const formItem = inject(FORM_ITEM_KEY, undefined)
     const selected = computed(() => props.options.find(opt => opt.value === props.modelValue))
     const pick = (opt: SelectOption) => {
@@ -61,8 +62,8 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
                         class={[
                             'ui-select-trigger group flex flex-wrap items-center box-border gap-1 w-full min-w-0 py-0.5',
                             'border border-solid rounded bg-surface transition-colors duration-100 cursor-pointer outline-none',
-                            props.size === 'small' && 'px-2 text-xs h-6',
-                            props.size === 'default' && 'px-2.5 text-sm h-8',
+                            size.value === 'small' && 'px-2 text-xs h-6',
+                            size.value === 'default' && 'px-2.5 text-sm h-8',
                             props.disabled
                                 ? 'border-line-lighter bg-fill-light text-fg-disabled cursor-not-allowed'
                                 : formItem?.error.value

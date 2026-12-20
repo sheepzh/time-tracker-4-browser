@@ -28,7 +28,7 @@ export const RadioGroup = defineComponent<RadioGroupProps>((props, { slots }) =>
         <div
             role='radiogroup'
             class={[
-                'ui-radio-group inline-flex flex-wrap items-center p-0.5 rounded-md border border-solid',
+                'ui-radio-group inline-flex flex-nowrap items-center p-0.5 rounded-md border border-solid',
                 'border-line/80 bg-surface',
             ]}
         >
