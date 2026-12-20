@@ -3,7 +3,7 @@ import { defineComponent, Teleport, watch, type ClassValue } from 'vue'
 import type { AttrProps } from './common'
 import { useFloatingPos, type FloatingPlacement } from './utils/floating'
 
-export type PopoverPlacement = 'top' | 'bottom' | 'bottom-start' | 'bottom-end'
+type PopoverPlacement = 'top' | 'bottom' | 'bottom-start' | 'bottom-end'
 
 type PopoverProps = AttrProps & {
     visible?: boolean

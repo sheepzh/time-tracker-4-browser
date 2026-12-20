@@ -23,4 +23,4 @@ export const Scrollbar: FunctionalComponent<ScrollbarProps> = (
         {slots.default?.()}
     </div>
 )
-Scrollbar.props = ['direction', 'always', 'onScroll']
+Scrollbar.props = ['direction', 'onScroll']
