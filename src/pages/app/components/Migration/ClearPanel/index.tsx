@@ -8,14 +8,14 @@
 import { batchDeleteStats, listGroupStats, listSiteStats } from "@api/sw/stat"
 import { t } from "@app/locale"
 import { useDayOffset } from '@hooks'
-import { BIRTHDAY, MILL_PER_SECOND, type StatDay } from '@util/day'
+import { BIRTHDAY, MILL_PER_SECOND, type Day } from '@util/day'
 import { ElCard, ElMessage, ElMessageBox } from "element-plus"
 import { defineComponent, type StyleValue } from "vue"
 import { useDataMemory } from "../context"
 import DataManageAlert from '../DataManageAlert'
 import ClearFilter, { type FilterOption } from "./ClearFilter"
 
-function buildClearStatQuery(option: FilterOption, today: StatDay): tt4b.stat.BaseQuery {
+function buildClearStatQuery(option: FilterOption, today: Day): tt4b.stat.BaseQuery {
     const { date = BIRTHDAY.rangeTo(today.prev()), focus, visit } = option
     const focusMax = str2Num(focus, MILL_PER_SECOND)
     const visitMax = str2Num(visit)

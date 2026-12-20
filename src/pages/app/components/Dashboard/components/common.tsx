@@ -50,3 +50,4 @@ export const TitleRadio: FunctionalComponent<Props> = ({ modelValue, onChange, o
         ))}
     </RadioGroup>
 )
+// TitleRadio.props = ['modelValue', 'onChange', 'options']

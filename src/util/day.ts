@@ -4,36 +4,40 @@ export const MILL_PER_SECOND = 1000
 export const MILL_PER_MINUTE = MILL_PER_SECOND * 60
 export const MILL_PER_HOUR = MILL_PER_MINUTE * 60
 
-export class StatDay {
+export class Day {
     private constructor(readonly y: number, readonly m: number, readonly d: number) { }
 
-    static ofLabel(label: Date): StatDay {
-        return new StatDay(label.getFullYear(), label.getMonth() + 1, label.getDate())
+    static ofLabel(label: Date): Day {
+        return new Day(label.getFullYear(), label.getMonth() + 1, label.getDate())
     }
 
-    static ofPeriod(key: tt4b.period.Key): StatDay {
-        return new StatDay(key.year, key.month, key.date)
+    static ofYmd(y: number, m: number, d: number) {
+        return new Day(y, m, d)
     }
 
-    static of(instant: Date, offset: number): StatDay {
+    static ofPeriod(key: tt4b.period.Key): Day {
+        return new Day(key.year, key.month, key.date)
+    }
+
+    static of(instant: Date, offset: number): Day {
         const ts = instant.getTime()
         const shifted = new Date(
             instant.getFullYear(), instant.getMonth(), instant.getDate(),
             instant.getHours(), instant.getMinutes() - offset,
         )
-        const guess = StatDay.ofLabel(shifted)
+        const guess = Day.ofLabel(shifted)
         if (guess.startTime(offset) > ts) return guess.prev()
         if (guess.next().startTime(offset) <= ts) return guess.next()
         return guess
     }
 
-    static today(offset: number): StatDay {
-        return StatDay.of(new Date(), offset)
+    static today(offset: number): Day {
+        return Day.of(new Date(), offset)
     }
 
-    static parse(label: string | undefined): StatDay | undefined {
+    static parse(label: string | undefined): Day | undefined {
         if (!label || !/^\d{8}$/.test(label)) return undefined
-        return new StatDay(
+        return new Day(
             Number(label.substring(0, 4)),
             Number(label.substring(4, 6)),
             Number(label.substring(6, 8)),
@@ -44,27 +48,19 @@ export class StatDay {
         return new Date(this.y, this.m - 1, this.d, 0, offset).getTime()
     }
 
-    prev(): StatDay {
+    prev(): Day {
         return this.addDays(-1)
     }
 
-    next(): StatDay {
+    next(): Day {
         return this.addDays(1)
     }
 
-    addDays(day: number): StatDay {
-        return StatDay.ofLabel(new Date(this.y, this.m - 1, this.d + day))
+    addDays(day: number): Day {
+        return Day.ofLabel(new Date(this.y, this.m - 1, this.d + day))
     }
 
-    monthStart(): StatDay {
-        return StatDay.ofLabel(new Date(this.y, this.m - 1, 1))
-    }
-
-    monthEnd(): StatDay {
-        return StatDay.ofLabel(new Date(this.y, this.m, 0))
-    }
-
-    weekStart(weekStart: tt4b.WeekStart): StatDay {
+    weekStart(weekStart: tt4b.WeekStart): Day {
         return this.addDays(-((this.weekday() - weekStart + 7) % 7))
     }
 
@@ -81,6 +77,10 @@ export class StatDay {
         return new Temporal.PlainDate(this.y, this.m, this.d)
     }
 
+    toMonth(): Month {
+        return Month.ofYm(this.y, this.m)
+    }
+
     toString(): string {
         return `${pad(this.y, 4)}${pad(this.m)}${pad(this.d)}`
     }
@@ -89,7 +89,7 @@ export class StatDay {
         return { year: this.y, month: this.m, date: this.d, order }
     }
 
-    equals(other: StatDay): boolean {
+    equals(other: Day): boolean {
         return this.y === other.y && this.m === other.m && this.d === other.d
     }
 
@@ -100,13 +100,13 @@ export class StatDay {
     /**
      * @returns days count inclusive this and the end
      */
-    daysTo(end: StatDay): number {
+    daysTo(end: Day): number {
         const delta = end.valueOf() - this.valueOf()
         return delta < 0 ? 0 : delta / MILL_PER_HOUR / 24 + 1
     }
 
-    rangeTo(end: StatDay | number): StatRange {
-        return StatRange.of(this, typeof end === 'number' ? this.addDays(end) : end)
+    rangeTo(end: Day | number): DayRange {
+        return DayRange.of(this, typeof end === 'number' ? this.addDays(end) : end)
     }
 
     format(fmt: Intl.DateTimeFormat) {
@@ -114,18 +114,18 @@ export class StatDay {
     }
 }
 
-export const BIRTHDAY = StatDay.ofLabel(new Date(2021, 2, 3))
+export const BIRTHDAY = Day.ofLabel(new Date(2021, 2, 3))
 
-export class StatRange {
-    private constructor(readonly start: StatDay, readonly end: StatDay) { }
+export class DayRange {
+    private constructor(readonly start: Day, readonly end: Day) { }
 
-    static of(start: StatDay, end: StatDay) {
-        return start > end ? new StatRange(end, start) : new StatRange(start, end)
+    static of(start: Day, end: Day) {
+        return start > end ? new DayRange(end, start) : new DayRange(start, end)
     }
 
-    static parse(startStr: string | undefined, endStr: string | undefined): StatRange | undefined {
-        const start = StatDay.parse(startStr)
-        const end = StatDay.parse(endStr)
+    static parse(startStr: string | undefined, endStr: string | undefined): DayRange | undefined {
+        const start = Day.parse(startStr)
+        const end = Day.parse(endStr)
         return start && end && this.of(start, end)
     }
 
@@ -140,7 +140,7 @@ export class StatRange {
         return this.start.daysTo(this.end)
     }
 
-    shift(days: number): StatRange {
+    shift(days: number): DayRange {
         return this.start.addDays(days).rangeTo(this.end.addDays(days))
     }
 
@@ -153,14 +153,14 @@ export class StatRange {
     }
 }
 
-export class StatMap<T> implements Iterable<[StatDay, T]> {
-    private inner = new Map<number, { value: T, day: StatDay }>()
+export class DayMap<T> implements Iterable<[Day, T]> {
+    private inner = new Map<number, { value: T, day: Day }>()
 
-    set(day: StatDay, value: T) {
+    set(day: Day, value: T) {
         this.inner.set(day.valueOf(), { value, day })
     }
 
-    get(day: StatDay): T | undefined {
+    get(day: Day): T | undefined {
         return this.inner.get(day.valueOf())?.value
     }
 
@@ -168,15 +168,15 @@ export class StatMap<T> implements Iterable<[StatDay, T]> {
         return this.inner.size
     }
 
-    [Symbol.iterator](): IterableIterator<[StatDay, T]> {
+    [Symbol.iterator](): IterableIterator<[Day, T]> {
         return this.inner.values().map(({ day, value }) => [day, value])
     }
 }
 
-export const splitStatDays = (start: number, end: number, offset: number): StatMap<number> => {
-    const res = new StatMap<number>()
+export const splitDays = (start: number, end: number, offset: number): DayMap<number> => {
+    const res = new DayMap<number>()
     while (start < end) {
-        const day = StatDay.of(new Date(start), offset)
+        const day = Day.of(new Date(start), offset)
         const newStart = Math.min(end, day.next().startTime(offset))
         if (newStart <= start) {
             res.set(day, end - start)
@@ -186,4 +186,65 @@ export const splitStatDays = (start: number, end: number, offset: number): StatM
         start = newStart
     }
     return res
+}
+
+export class Month {
+    private constructor(private readonly y: number, readonly m: number) { }
+
+    static ofYm(y: number, m: number) {
+        return new Month(y, m)
+    }
+
+    next(): Month {
+        return this.addMonths(1)
+    }
+
+    addMonths(delta: number) {
+        const ym = new Temporal.PlainYearMonth(this.y, this.m).add({ months: delta })
+        return new Month(ym.year, ym.month)
+    }
+
+    firstDay(): Day {
+        return Day.ofYmd(this.y, this.m, 1)
+    }
+
+    lastDay(): Day {
+        return Day.ofLabel(new Date(this.y, this.m, 0))
+    }
+
+    contains(day: Day) {
+        return this.y === day.y && this.m === day.m
+    }
+
+    format(fmt: Intl.DateTimeFormat) {
+        return fmt.format(new Temporal.PlainDate(this.y, this.m, 1))
+    }
+
+    valueOf(): number {
+        return this.y << 4 | this.m
+    }
+
+    equals(another: Month): boolean {
+        return this.valueOf() === another.valueOf()
+    }
+
+    toString(): string {
+        return `${pad(this.y, 4)}${pad(this.m, 2)}`
+    }
+}
+
+export class MonthRange {
+    private constructor(readonly start: Month, readonly end: Month) { }
+
+    static of(start: Month, end: Month) {
+        return start > end ? new MonthRange(end, start) : new MonthRange(start, end)
+    }
+}
+
+export class YearRange {
+    private constructor(readonly start: number, readonly end: number) { }
+
+    format(fmt: Intl.DateTimeFormat): string {
+        return fmt.formatRange(new Temporal.PlainDate(this.start, 1, 1), new Temporal.PlainDate(this.end, 1, 1))
+    }
 }

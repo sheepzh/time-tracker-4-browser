@@ -4,11 +4,11 @@ import {
 } from "@api/sw/stat"
 import { t } from '@app/locale'
 import { cvt2LocaleDate } from '@pages/util/time'
-import type { StatRange } from '@util/day'
+import type { DayRange } from '@util/day'
 import { getGroupName, isGroup, isSite } from "@util/stat"
 import type { RecordFilterOption, RecordSort } from "./types"
 
-type DeleteScope = StatRange | 'all' | 'row'
+type DeleteScope = DayRange | 'all' | 'row'
 
 export const detectScope = ({ mergeDate, dateRange }: RecordFilterOption): DeleteScope =>
     mergeDate ? (dateRange ?? 'all') : 'row'

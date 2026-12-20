@@ -1,4 +1,4 @@
-import type { StatRange } from '@util/day'
+import type { DayRange } from '@util/day'
 import type { RenderRowData, Sort } from "element-plus"
 
 export type RecordSort = Omit<Sort, 'prop'> & {
@@ -11,7 +11,7 @@ export type RowData = RenderRowData<tt4b.stat.Row>
 
 export type RecordFilterOption = {
     query?: string
-    dateRange: StatRange | undefined
+    dateRange: DayRange | undefined
     mergeDate: boolean
     siteMerge?: SiteMerge
     cateIds?: number[]

@@ -9,7 +9,7 @@ import { calJumpUrl } from "@popup/components/stat/common"
 import { useCateNameMap } from "@popup/context"
 import { ptFmt, t } from '@popup/locale'
 import { isRemainHost } from "@util/constant/remain-host"
-import { type StatRange } from '@util/day'
+import { type DayRange } from '@util/day'
 import { getGroupName, getIconUrl, isCate, isGroup, isNormalSite, isSite } from "@util/stat"
 import { ElAvatar, ElCard, ElLink, ElProgress, ElTag, ElText } from "element-plus"
 import { computed, defineComponent, type StyleValue } from "vue"
@@ -84,7 +84,7 @@ type ItemProps = {
     value: tt4b.stat.Row
     max?: number
     total?: number
-    date?: StatRange
+    date?: DayRange
     displaySiteName?: boolean
     onJump?: NoArgCallback
 }

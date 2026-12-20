@@ -10,7 +10,7 @@ import { EchartsWrapper } from "@hooks"
 import { getCssVariable, getSecondaryTextColor } from '@pages/styles/variable'
 import { fmtDur, getWeekDays } from '@pages/util/time'
 import DateIterator from '@util/date-iterator'
-import { MILL_PER_HOUR, MILL_PER_MINUTE, StatDay, type StatRange } from '@util/day'
+import { Day, MILL_PER_HOUR, MILL_PER_MINUTE, type DayRange } from '@util/day'
 import { clamp } from '@util/number'
 import type {
     ComposeOption, DataZoomComponentOption, GridComponentOption, ScatterSeriesOption, TooltipComponentOption,
@@ -26,7 +26,7 @@ type EcOption = ComposeOption<
 >
 
 export type BizOption = {
-    dateRange: StatRange
+    dateRange: DayRange
     weekStart: tt4b.WeekStart
     value: { [date: string]: number }
 }
@@ -64,7 +64,7 @@ const bandLabel = (max: HeatBin['max'], prev: HeatBin['max']): string => {
 const CELL = { gap: 6 }
 const GRID = { left: 40, top: 4, right: 6, scrollBottom: 64, fitBottom: 52 }
 
-const colLabels = (dateRange: StatRange): string[] => {
+const colLabels = (dateRange: DayRange): string[] => {
     const fmt = dateFmt({ month: 'short' })
     const labels: string[] = []
     let lastMonth: number | undefined
@@ -117,7 +117,7 @@ class Wrapper extends EchartsWrapper<BizOption, EcOption> {
                 formatter: params => {
                     const value = getTooltipValue(params)
                     if (!isCalendarValue(value) || value[2] <= 0) return ''
-                    const day = StatDay.parse(value[3])
+                    const day = Day.parse(value[3])
                     if (!day) return ''
                     return `${day.format(tooltipDateFmt)}<br /><b>${fmtDur(value[2])}</b>`
                 },

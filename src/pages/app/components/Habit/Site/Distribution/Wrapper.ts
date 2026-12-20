@@ -3,7 +3,7 @@ import { getPieBorderColor, getSeriesPalette } from "@app/util/echarts"
 import { EchartsWrapper } from '@hooks'
 import { getPrimaryTextColor, getRegularTextColor } from '@pages/styles/variable'
 import { groupBy, sum } from "@util/array"
-import { type StatDay, type StatRange } from '@util/day'
+import { type Day, type DayRange } from '@util/day'
 import { DURATION_CONFIG, type DurationUnit } from '@util/duration'
 import { getHost } from "@util/stat"
 import type { ComposeOption, LegendComponentOption, PieSeriesOption, TitleComponentOption } from "echarts"
@@ -12,8 +12,8 @@ import { computeAverageLen, generateTitleOption } from "../common"
 
 export type BizOption = {
     rows: tt4b.stat.Row[]
-    dateRange: StatRange
-    today: StatDay
+    dateRange: DayRange
+    today: Day
 }
 
 type EcOption = ComposeOption<

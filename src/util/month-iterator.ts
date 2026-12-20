@@ -5,7 +5,7 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { pad, type StatRange } from '@util/day'
+import { pad, type DayRange } from '@util/day'
 
 /**
  * Iterate from the {@param start} to the {@param end}
@@ -15,7 +15,7 @@ export default class MonthIterator implements IterableIterator<string> {
     #end: [number, number]
     #valid: boolean
 
-    constructor(range: StatRange) {
+    constructor(range: DayRange) {
         const { start, end } = range
         this.#cursor = [start.y, start.m]
         this.#end = [end.y, end.m]

@@ -4,7 +4,7 @@ import { Share } from '@element-plus/icons-vue'
 import { useDayOffset, useRequest } from '@hooks'
 import { dateFmt } from '@i18n'
 import { Button, Typo } from '@pages/ui'
-import { StatDay } from '@util/day'
+import { Day } from '@util/day'
 import { computed, defineComponent } from 'vue'
 
 const Header = defineComponent<{ onShare?: NoArgCallback }>(props => {
@@ -13,7 +13,7 @@ const Header = defineComponent<{ onShare?: NoArgCallback }>(props => {
     const range = computed(() => {
         const ts = installedTs.value
         if (!ts) return today.value.rangeTo(0)
-        return StatDay.of(new Date(ts), dayStart.value).rangeTo(today.value)
+        return Day.of(new Date(ts), dayStart.value).rangeTo(today.value)
     })
 
     const fmt = dateFmt({ month: 'short', year: 'numeric', day: 'numeric' })

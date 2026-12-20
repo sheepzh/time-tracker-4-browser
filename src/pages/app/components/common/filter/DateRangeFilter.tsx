@@ -13,7 +13,7 @@ import { Flex } from '@pages/components'
 import { getDatePickerIconSlots } from '@pages/element-ui/rtl'
 import { ElDatePickerShortcut } from '@pages/element-ui/types'
 import { useStatToday } from '@pages/element-ui/useStatToday'
-import { StatDay, type StatRange } from '@util/day'
+import { Day, type DayRange } from '@util/day'
 import { isRtl } from '@util/document'
 import { type DatePickerProps, ElButton, ElDatePicker, ElText, useNamespace } from "element-plus"
 import { isInt } from 'typescript-guard'
@@ -24,13 +24,13 @@ const clearShortcut = (): ElDatePickerShortcut => ({
     value: [new Date(0), new Date(0)],
 })
 
-export type DateRangeShortcut = { text: string, value: StatRange }
+export type DateRangeShortcut = { text: string, value: DayRange }
 
-type Props = ModelValue<StatRange | undefined>
+type Props = ModelValue<DayRange | undefined>
     & PartialPick<DatePickerProps, 'startPlaceholder' | 'endPlaceholder' | 'clearable'>
     & {
         shortcuts?: DateRangeShortcut[]
-        disabledDate?: (d: StatDay) => boolean
+        disabledDate?: (d: Day) => boolean
         shiftStep?: number
     }
 
@@ -82,7 +82,7 @@ const useRange = (props: Props) => {
         return clearable.value ? [...items, clearShortcut()] : items
     })
 
-    const disabledDate = (date: Date) => !!props.disabledDate?.(StatDay.ofLabel(date))
+    const disabledDate = (date: Date) => !!props.disabledDate?.(Day.ofLabel(date))
 
     return {
         backwardDisabled, forwardDisabled,
@@ -116,7 +116,7 @@ const DefaultRange = defineComponent<Props>(props => {
         if (!start || !end || (!start.getTime() && !end.getTime())) {
             return props.onChange?.(undefined)
         }
-        props.onChange?.(StatDay.ofLabel(start).rangeTo(StatDay.ofLabel(end)))
+        props.onChange?.(Day.ofLabel(start).rangeTo(Day.ofLabel(end)))
     }
 
     return () => (
@@ -175,7 +175,7 @@ const DefaultRange = defineComponent<Props>(props => {
 }, { props: ALL_PROPS })
 
 type XsDatePickerProps =
-    & ModelValue<StatDay | undefined>
+    & ModelValue<Day | undefined>
     & Partial<Pick<DatePickerProps, 'placeholder' | 'disabledDate' | 'clearable' | 'cellClassName' | 'popperClass'>>
 
 const XsDatePicker: FunctionalComponent<XsDatePickerProps> = props => {
@@ -189,7 +189,7 @@ const XsDatePicker: FunctionalComponent<XsDatePickerProps> = props => {
     `
     const onChange = (unk: unknown) => {
         const time = cvt2Time(unk)
-        props.onChange?.(time && StatDay.ofLabel(time))
+        props.onChange?.(time && Day.ofLabel(time))
     }
     return (
         <ElDatePicker
@@ -209,7 +209,7 @@ const XsDatePicker: FunctionalComponent<XsDatePickerProps> = props => {
 const XsRange = defineComponent<Props>(props => {
     const { disabledDate } = useRange(props)
     const { cellClassName, statTodayPopoverCls } = useStatToday()
-    const onChange = (s?: StatDay, e?: StatDay) => props.onChange?.(e && s?.rangeTo(e))
+    const onChange = (s?: Day, e?: Day) => props.onChange?.(e && s?.rangeTo(e))
 
     return () => (
         <Flex align='center' gap={2}>

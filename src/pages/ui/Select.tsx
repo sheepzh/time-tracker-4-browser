@@ -131,4 +131,4 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
             }}
         />
     )
-})
+}, { props: ['modelValue', 'onChange', 'options', 'placeholder', 'size', 'clearable', 'filterMethod', 'disabled'] })

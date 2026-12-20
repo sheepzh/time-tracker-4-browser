@@ -10,14 +10,14 @@ import type { DateRangeShortcut } from '@app/components/common/filter/DateRangeF
 import { t } from '@app/locale'
 import { useDayOffset } from '@hooks'
 import { Flex } from '@pages/components'
-import { type StatDay } from '@util/day'
+import { type Day } from '@util/day'
 import { defineComponent } from "vue"
 import { useRecord } from '../context'
 import DownloadFile from "./DownloadFile"
 import MergeFilterItem from "./MergeFilterItem"
 import RangeFilter from './RangeFilter'
 
-const buildShortCuts = (today: StatDay): DateRangeShortcut[] => [
+const buildShortCuts = (today: Day): DateRangeShortcut[] => [
     { text: t(msg => msg.calendar.range.today), value: today.rangeTo(0) },
     { text: t(msg => msg.calendar.range.yesterday), value: today.prev().rangeTo(0) },
     ...[7, 30, 60].map(n => ({

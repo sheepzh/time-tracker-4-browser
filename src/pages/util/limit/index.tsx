@@ -7,7 +7,7 @@ import buttonMessages from "@i18n/message/common/button"
 import calendarMessages from "@i18n/message/common/calendar"
 import sharedMessages from "@i18n/message/common/shared"
 import { getCssVariable } from "@pages/styles/variable"
-import { type StatDay } from '@util/day'
+import { type Day } from '@util/day'
 import { dateMinute2Idx, FULL_PERIOD, hasLimited, isEffective, isInPeriod } from "@util/limit"
 import { ElMessage, ElMessageBox, type InputType, useId, useNamespace } from "element-plus"
 import { defineComponent, onMounted, ref } from "vue"
@@ -92,7 +92,7 @@ const errMsg = (message: string) => ElMessage.error({ message, customClass: MSG_
  *
  * @returns T/F
  */
-export async function judgeVerificationRequired(item: tt4b.limit.Item, delayDuration: number, today: StatDay): Promise<boolean> {
+export async function judgeVerificationRequired(item: tt4b.limit.Item, delayDuration: number, today: Day): Promise<boolean> {
     if (!item.enabled || !isEffective(item.weekdays, today.weekday())) return false
 
     const { visitTime, periods } = item

@@ -1,4 +1,4 @@
-import { MILL_PER_SECOND, StatDay } from '@util/day'
+import { Day, MILL_PER_SECOND } from '@util/day'
 import type { Page } from 'puppeteer'
 import { useLaunchContext } from '../common/base'
 import { assertOverlayHidden, assertOverlayVisible } from '../common/overlay'
@@ -32,7 +32,7 @@ async function findRuleId(page: Page): Promise<number> {
 }
 
 async function setTodayWaste(page: Page, ruleId: number, mill: number) {
-    const today = StatDay.ofLabel(new Date())
+    const today = Day.ofLabel(new Date())
     await page.evaluate(
         async (id, m, date) => {
             const key = '__timer__LIMIT'

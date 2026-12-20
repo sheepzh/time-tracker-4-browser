@@ -4,7 +4,7 @@ import { localReactive, useDayOffset, useProvide, useProvider, useRemoteValue, u
 import { queryStr, type MakeRouteQuery } from '@pages/util/route'
 import { fmtDur } from '@pages/util/time'
 import { sum } from '@util/array'
-import { StatRange } from '@util/day'
+import { DayRange } from '@util/day'
 import {
     createObjectGuard, createOptionalGuard, createStringUnionGuard, isBoolean, isOptionalString,
 } from 'typescript-guard'
@@ -39,7 +39,7 @@ function initQuery(filter: RecordFilterOption): RecordSort['prop'] | undefined {
     // Query
     q && (filter.query = queryStr(q))
     // Date range
-    const range = StatRange.parse(queryStr(ds), queryStr(de))
+    const range = DayRange.parse(queryStr(ds), queryStr(de))
     range && (filter.dateRange = range)
     // Merge method
     if (md && ['true', '1'].includes(queryStr(md))) filter.mergeDate = true

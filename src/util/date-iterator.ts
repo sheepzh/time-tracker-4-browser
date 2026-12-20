@@ -5,17 +5,17 @@
  * https://opensource.org/licenses/MIT
  */
 
-import type { StatDay, StatRange } from '@util/day'
+import type { Day, DayRange } from '@util/day'
 
 /**
  * Iterate from the {@param start} to the {@param end}
  */
 export default class DateIterator<T> implements IterableIterator<T> {
-    private constructor(private start: StatDay, private end: StatDay, private converter: (date: StatDay) => T) { }
+    private constructor(private start: Day, private end: Day, private converter: (date: Day) => T) { }
 
-    static of(range: StatRange): DateIterator<string>
-    static of<T>(range: StatRange, converter: Converter<StatDay, T>): DateIterator<T>
-    static of(range: StatRange, converter?: Converter<StatDay, any>): IterableIterator<any> {
+    static of(range: DayRange): DateIterator<string>
+    static of<T>(range: DayRange, converter: Converter<Day, T>): DateIterator<T>
+    static of(range: DayRange, converter?: Converter<Day, any>): IterableIterator<any> {
         return new DateIterator(range.start, range.end, converter ?? (d => d.toString()))
     }
 

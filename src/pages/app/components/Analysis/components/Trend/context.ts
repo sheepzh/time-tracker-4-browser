@@ -10,11 +10,11 @@ import { isCircle, type Circle, type DimensionEntry } from '@app/components/Anal
 import { localRef, useDayOffset, useProvide, useProvider } from '@hooks'
 import { max, sum, toMap } from "@util/array"
 import DateIterator from '@util/date-iterator'
-import type { StatRange } from '@util/day'
+import type { DayRange } from '@util/day'
 import { computed, ref, type Ref } from "vue"
 
 type Context = {
-    dateRange: Ref<StatRange>
+    dateRange: Ref<DayRange>
     circle: Ref<Circle>
 }
 
@@ -42,7 +42,7 @@ const indicatorOf = (entries: DimensionEntry[]) => {
 
 function computeDataset(
     dateMap: Record<string, tt4b.stat.Row>,
-    dateRange: StatRange,
+    dateRange: DayRange,
     circle: Circle, weekStart: tt4b.WeekStart,
 ): Dataset {
     const entries: Record<DimensionType, DimensionEntry[]> = { focus: [], visit: [] }
@@ -78,15 +78,15 @@ function computeDataset(
     }
 }
 
-const lastRange = (range: StatRange) => range.shift(-range.days())
+const lastRange = (range: DayRange) => range.shift(-range.days())
 
 const NAMESPACE = 'siteAnalysis_trend'
 
 export const initAnalysisTrend = () => {
     const circle = localRef<Circle>('analysis-circle', isCircle, 'daily')
     const { today, weekStart } = useDayOffset()
-    const dateRangeInner = ref<StatRange>()
-    const dateRange = computed<StatRange>({
+    const dateRangeInner = ref<DayRange>()
+    const dateRange = computed<DayRange>({
         get: () => {
             const ws = weekStart.value
             const range = dateRangeInner.value ?? today.value.rangeTo(-14)

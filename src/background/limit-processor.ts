@@ -8,7 +8,7 @@
 import { broadcast2Tabs, listTabs, sendMsg2Tab } from "@api/chrome/tab"
 import optionHolder from '@service/components/option-holder'
 import { getSite } from '@service/site-service'
-import { StatDay } from '@util/day'
+import { Day } from '@util/day'
 import { anyChanged } from '@util/lang'
 import { matches } from "@util/limit"
 import { extractHostname } from '@util/pattern'
@@ -24,7 +24,7 @@ function initDailyBroadcast() {
         'limit-daily-broadcast',
         async () => {
             const { dayStart } = await optionHolder.get()
-            const today = StatDay.today(dayStart)
+            const today = Day.today(dayStart)
             return today.next().startTime(dayStart)
         },
         noticeLimitChanged,

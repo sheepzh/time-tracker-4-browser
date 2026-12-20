@@ -11,12 +11,12 @@ import type { DateRangeShortcut } from '@app/components/common/filter/DateRangeF
 import { I18nKey, t } from "@app/locale"
 import { useDayOffset } from '@hooks'
 import { Flex } from '@pages/components'
-import type { StatDay } from '@util/day'
+import type { Day } from '@util/day'
 import { ElRadioButton, ElRadioGroup } from 'element-plus'
 import { defineComponent } from "vue"
 import { useAnalysisTrendCircle, useAnalysisTrendDateRange } from "./context"
 
-const buildShortcuts = (today: StatDay) => [7, 15, 30, 90, 180].map(n => ({
+const buildShortcuts = (today: Day) => [7, 15, 30, 90, 180].map(n => ({
     text: t(msg => msg.calendar.range.lastDays, { n }),
     value: today.rangeTo(1 - n),
 } satisfies DateRangeShortcut))

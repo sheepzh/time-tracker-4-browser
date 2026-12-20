@@ -1,7 +1,7 @@
-import type { StatRange } from '@util/day'
+import type { DayRange } from '@util/day'
 
 export type TimelineData = {
-    dateRange: StatRange
+    dateRange: DayRange
     activities: tt4b.timeline.Activity[]
     dayStart: number
 }

@@ -11,7 +11,7 @@ import { getCssVariable, getRegularTextColor, getSecondaryTextColor } from '@pag
 import { cvt2LocaleDate, fmtDur, getWeekDays } from '@pages/util/time'
 import { groupBy, toMap } from "@util/array"
 import DateIterator from '@util/date-iterator'
-import { type StatDay } from '@util/day'
+import { type Day } from '@util/day'
 import type {
     ComposeOption, EffectScatterSeriesOption, GridComponentOption, TitleComponentOption, TooltipComponentOption,
     VisualMapComponentOption,
@@ -124,7 +124,7 @@ function optionOf(
 }
 
 export type BizOption = {
-    today: StatDay
+    today: Day
     weekStart: tt4b.WeekStart
     rows: tt4b.stat.Row[]
     timeFormat: tt4b.ui.TimeFormat

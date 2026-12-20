@@ -1,5 +1,5 @@
 import db from "@db/limit-database"
-import { StatDay } from '@util/day'
+import { Day } from '@util/day'
 import { mockStorage } from "../../__mock__/storage"
 import { mockLegacyData } from './migratable'
 
@@ -37,7 +37,7 @@ describe('limit-database', () => {
     })
 
     test("update waste", async () => {
-        const date = StatDay.ofLabel(new Date()).toString()
+        const date = Day.ofLabel(new Date()).toString()
         const id1 = await db.add({
             name: "foobar",
             cond: ["a.*.com"],

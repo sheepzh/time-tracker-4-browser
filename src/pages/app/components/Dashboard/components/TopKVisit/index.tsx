@@ -10,9 +10,9 @@ import { localRef, useDayOffset, useRemoteValue, useRequest } from '@hooks'
 import { BarChart as BarChartIcon, RoseChart } from '@pages/icons'
 import { Select } from '@pages/ui'
 import { sum } from '@util/array'
-import type { StatDay } from '@util/day'
+import type { Day } from '@util/day'
 import { createStringUnionGuard, isInt } from 'typescript-guard'
-import { defineComponent, type StyleValue } from "vue"
+import { defineComponent } from "vue"
 import { ChartTitle, TitleRadio } from '../common'
 import BarChart from './BarChart'
 import PieChart from "./PieChart"
@@ -25,7 +25,7 @@ type ViewMode = 'bar' | 'pie'
 const isMode = createStringUnionGuard<ViewMode>('bar', 'pie')
 const DATE_FMT = durFmt({ days: 'short' })
 
-const query = async (today: StatDay, days: number, remote: boolean) => {
+const query = async (today: Day, days: number, remote: boolean) => {
     const range = today.rangeTo(-days)
     const items = await listSiteStats({
         date: range.toRangeStr(),
@@ -80,7 +80,7 @@ const _default = defineComponent(() => {
                         modelValue={day.value}
                         onChange={v => isInt(v) && (day.value = v)}
                         size='small'
-                        style={{ width: '85px', fontWeight: 600 } satisfies StyleValue}
+                        class='w-21 font-semibold'
                         options={[7, 30, 90, 180].map(value => ({ label: DATE_FMT.format({ days: value }), value }))}
                     />
                 </div>

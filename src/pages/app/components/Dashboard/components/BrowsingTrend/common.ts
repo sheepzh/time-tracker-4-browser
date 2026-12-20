@@ -2,7 +2,7 @@ import { t } from '@app/locale'
 import { getAxisPointColor, getSeriesPalette, LEGEND } from '@app/util/echarts'
 import { dateFmt } from '@i18n'
 import { getSecondaryTextColor } from '@pages/styles/variable'
-import { type StatDay } from '@util/day'
+import { type Day } from '@util/day'
 import type {
     BarSeriesOption, ComposeOption, GridComponentOption, LegendComponentOption, LineSeriesOption,
     TooltipComponentOption
@@ -20,7 +20,7 @@ export type EcOption = ComposeOption<
 
 export const TOOLTIP_DATE_FMT = dateFmt({ month: 'short', day: 'numeric' })
 
-export const isWeekend = (date: StatDay) => date.weekday() >= 6
+export const isWeekend = (date: Day) => date.weekday() >= 6
 
 export const tooltipBase = (): TooltipComponentOption => ({
     trigger: 'axis',

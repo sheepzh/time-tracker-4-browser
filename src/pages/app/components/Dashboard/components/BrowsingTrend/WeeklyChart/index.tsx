@@ -2,7 +2,7 @@ import { listSiteStats } from '@api/sw/stat'
 import { useDayOffset, useEcharts, useRemoteValue, useRequest } from '@hooks'
 import { groupBy, sum } from '@util/array'
 import DateIterator from '@util/date-iterator'
-import type { StatDay } from '@util/day'
+import type { Day } from '@util/day'
 import { computed, defineComponent } from 'vue'
 import { isWeekend } from '../common'
 import { WEEKLY_AVG_WIN, Wrapper, type WeeklyRow } from './Wrapper'
@@ -10,7 +10,7 @@ import { WEEKLY_AVG_WIN, Wrapper, type WeeklyRow } from './Wrapper'
 const DAYS_PER_WEEK = 7
 const WEEKLY_SPAN = 26
 
-const query = async (remote: boolean, today: StatDay, weekStart: tt4b.WeekStart): Promise<WeeklyRow[]> => {
+const query = async (remote: boolean, today: Day, weekStart: tt4b.WeekStart): Promise<WeeklyRow[]> => {
     const thisWeekStart = today.weekStart(weekStart)
     const fetchStart = thisWeekStart.addDays(-(WEEKLY_SPAN + WEEKLY_AVG_WIN) * DAYS_PER_WEEK)
     const fetchRange = today.rangeTo(fetchStart)

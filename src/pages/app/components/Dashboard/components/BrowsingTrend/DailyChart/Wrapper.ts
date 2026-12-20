@@ -3,13 +3,13 @@ import { axisBase, axisLabelBase, getTooltipParam, hourAxis, tooltipFlexLine } f
 import { EchartsWrapper } from '@hooks'
 import { dateFmt } from '@i18n'
 import { fmtDur } from '@pages/util/time'
-import type { StatDay } from '@util/day'
+import type { Day } from '@util/day'
 import { base, isWeekend, series, TOOLTIP_DATE_FMT, tooltipBase, type EcOption } from '../common'
 
 export const DAILY_AVE_WIN = 7
 
 export type DailyRow = {
-    date: StatDay
+    date: Day
     focus: number
     average: number
 }

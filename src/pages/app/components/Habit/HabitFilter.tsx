@@ -9,12 +9,12 @@ import { DateRangeFilter, TimeFormatFilter } from '@app/components/common/filter
 import { t } from '@app/locale'
 import { useDayOffset } from '@hooks'
 import { Flex } from '@pages/components'
-import type { StatDay } from '@util/day'
+import type { Day } from '@util/day'
 import { defineComponent } from "vue"
 import type { DateRangeShortcut } from '../common/filter/DateRangeFilter'
 import { useHabitFilter } from "./context"
 
-const buildShortcuts = (today: StatDay): DateRangeShortcut[] => [
+const buildShortcuts = (today: Day): DateRangeShortcut[] => [
     { text: t(msg => msg.calendar.range.today), value: today.rangeTo(0) },
     ...[3, 7, 15, 30, 180, 365].map(n =>
         ({ text: t(msg => msg.calendar.range.lastDays, { n }), value: today.addDays(-n).rangeTo(today) })),

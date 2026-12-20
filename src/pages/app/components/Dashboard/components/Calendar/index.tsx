@@ -13,12 +13,12 @@ import { isCalendarValue } from '@app/util/echarts'
 import { useDayOffset, useEcharts, useRemoteValue } from "@hooks"
 import { groupBy, sum } from "@util/array"
 import { getAppPageUrl } from "@util/constant/url"
-import { MILL_PER_HOUR, StatDay } from '@util/day'
+import { Day, MILL_PER_HOUR } from '@util/day'
 import { computed, defineComponent } from "vue"
 import { ChartTitle } from '../common'
 import Wrapper, { type BizOption } from "./Wrapper"
 
-const titleText = (option: BizOption | undefined, yearAgo: StatDay) => {
+const titleText = (option: BizOption | undefined, yearAgo: Day) => {
     const { value = {} } = option ?? {}
     const s = yearAgo.toString()
     const total = Object.entries(value).reduce((sum, [d, v]) => d.localeCompare(s) >= 0 ? sum + v : sum, 0)

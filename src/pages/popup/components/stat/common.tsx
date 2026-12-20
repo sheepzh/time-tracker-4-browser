@@ -3,25 +3,25 @@ import { listCateStats, listGroupStats, listSiteStats } from '@api/sw/stat'
 import { RECORD_ROUTE } from "@app/router/constants"
 import { isRemainHost } from "@util/constant/remain-host"
 import { getAppPageUrl } from "@util/constant/url"
-import type { StatDay, StatRange } from '@util/day'
+import type { Day, DayRange } from '@util/day'
 import { isSite } from "@util/stat"
 import type { StatQuery } from './context'
 
-type DateRangeCalculator = (today: StatDay, weekStart: tt4b.WeekStart, num?: number) => StatRange | undefined
+type DateRangeCalculator = (today: Day, weekStart: tt4b.WeekStart, num?: number) => DayRange | undefined
 
 const DATE_RANGE_CALCULATORS: Record<tt4b.ui.PopupDuration, DateRangeCalculator> = {
     today: today => today.rangeTo(0),
     yesterday: today => today.prev().rangeTo(0),
     thisWeek: (today, weekStart) => today.weekStart(weekStart).rangeTo(today),
-    thisMonth: today => today.monthStart().rangeTo(today),
+    thisMonth: today => today.toMonth().firstDay().rangeTo(today),
     lastDays: (today, _, num) => today.rangeTo(-(num ?? 0)),
     allTime: () => undefined,
 }
 
-type RowsResult = [rows: tt4b.stat.Row[], date: StatRange | undefined]
+type RowsResult = [rows: tt4b.stat.Row[], date: DayRange | undefined]
 type RowsQuery = StatQuery & {
     weekStart: tt4b.WeekStart
-    today: StatDay
+    today: Day
 }
 export const queryRows = async (query: RowsQuery): Promise<RowsResult> => {
     const { duration, mergeMethod, dimension: sortKey, weekStart, today } = query
@@ -46,7 +46,7 @@ export const queryRows = async (query: RowsQuery): Promise<RowsResult> => {
     return [rows, dateRange]
 }
 
-export function calJumpUrl(row: tt4b.stat.Row, date: StatRange | undefined, type: tt4b.core.Dimension): string | undefined {
+export function calJumpUrl(row: tt4b.stat.Row, date: DayRange | undefined, type: tt4b.core.Dimension): string | undefined {
     if (!isSite(row)) return undefined
 
     const { siteKey: { host, type: siteType } } = row

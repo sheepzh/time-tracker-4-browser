@@ -1,4 +1,4 @@
-import type { StatDay } from '@util/day'
+import type { Day } from '@util/day'
 
 export type StatCondition = {
     /**
@@ -19,14 +19,14 @@ export type StatCondition = {
 }
 
 export interface StatDatabase {
-    get(host: string, date: StatDay): Promise<tt4b.core.Row>
+    get(host: string, date: Day): Promise<tt4b.core.Row>
     batchSelect(keys: tt4b.core.RowKey[]): Promise<tt4b.core.Row[]>
     select(condition?: StatCondition): Promise<tt4b.core.Row[]>
     /**
      * Accumulate data
      */
-    accumulate(host: string, date: StatDay, item: tt4b.core.Result): Promise<tt4b.core.Result>
-    batchAccumulate(data: Record<string, tt4b.core.Result>, date: StatDay): Promise<Record<string, tt4b.core.Result>>
+    accumulate(host: string, date: Day, item: tt4b.core.Result): Promise<tt4b.core.Result>
+    batchAccumulate(data: Record<string, tt4b.core.Result>, date: Day): Promise<Record<string, tt4b.core.Result>>
     delete(...rows: tt4b.core.RowKey[]): Promise<void>
     /**
      * Delete by host
@@ -47,7 +47,7 @@ export interface StatDatabase {
     /**
      * Accumulate data for tab group
      */
-    accumulateGroup(groupId: number, date: StatDay, item: tt4b.core.Result): Promise<tt4b.core.Result>
+    accumulateGroup(groupId: number, date: Day, item: tt4b.core.Result): Promise<tt4b.core.Result>
     selectGroup(condition?: StatCondition): Promise<tt4b.core.Row[]>
     deleteGroup(...rows: [groupId: number, date: string][]): Promise<void>
     /**

@@ -1,6 +1,6 @@
 import { dateFmt, fmtDuration, tWeekDays, unitFmt } from '@i18n'
 import { rotate } from '@util/array'
-import { MILL_PER_HOUR, MILL_PER_MINUTE, MILL_PER_SECOND, StatDay, StatRange } from '@util/day'
+import { Day, DayRange, MILL_PER_HOUR, MILL_PER_MINUTE, MILL_PER_SECOND } from '@util/day'
 
 type DurFormatOption = {
     format?: tt4b.ui.TimeFormat | 'auto'
@@ -32,17 +32,17 @@ export function fmtDur(milliseconds: number | undefined | null, option?: DurForm
     return unitFmt(unit, fraction).format(val)
 }
 
-type DateLike = string | Date | StatDay | number | Temporal.PlainDate
+type DateLike = string | Date | Day | number | Temporal.PlainDate
 
-function parseDateLike(like: DateLike | undefined): Exclude<DateLike, StatDay | string> | undefined {
-    if (typeof like === 'string') return StatDay.parse(like)?.toDate()
-    if (like instanceof StatDay) return like.toDate()
+function parseDateLike(like: DateLike | undefined): Exclude<DateLike, Day | string> | undefined {
+    if (typeof like === 'string') return Day.parse(like)?.toDate()
+    if (like instanceof Day) return like.toDate()
     return like
 }
 
-export function cvt2LocaleDate(startOrRange?: StatRange | DateLike, endLike?: DateLike): string {
+export function cvt2LocaleDate(startOrRange?: DayRange | DateLike, endLike?: DateLike): string {
     if (!startOrRange) return '-'
-    const [start, end] = startOrRange instanceof StatRange
+    const [start, end] = startOrRange instanceof DayRange
         ? [parseDateLike(startOrRange.start), parseDateLike(startOrRange.end)]
         : [parseDateLike(startOrRange), parseDateLike(endLike)]
     if (!start) return '-'

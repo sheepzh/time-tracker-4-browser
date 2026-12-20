@@ -3,13 +3,13 @@ import { axisBase, axisLabelBase, getTooltipParam, hourAxis, tooltipFlexLine } f
 import { EchartsWrapper } from '@hooks'
 import { dateFmt } from '@i18n'
 import { fmtDur } from '@pages/util/time'
-import type { StatRange } from '@util/day'
+import type { DayRange } from '@util/day'
 import { base, series, TOOLTIP_DATE_FMT, tooltipBase, type EcOption } from '../common'
 
 export const WEEKLY_AVG_WIN = 4
 
 export type WeeklyRow = {
-    range: StatRange
+    range: DayRange
     weekday: number
     weekend: number
     average: number

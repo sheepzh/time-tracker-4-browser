@@ -5,14 +5,14 @@ import { useDayOffset, useEcharts, useRemoteValue, useRequest } from '@hooks'
 import { ptFmt } from '@i18n'
 import { groupBy, sum } from '@util/array'
 import DateIterator from '@util/date-iterator'
-import type { StatDay } from '@util/day'
+import type { Day } from '@util/day'
 import { computed, defineComponent, Teleport } from 'vue'
 import { DELTA_SLOT } from '../common'
 import { DAILY_AVE_WIN, Wrapper, type DailyRow } from './Wrapper'
 
 export const DAILY_SPAN = 30
 
-const query = async (remote: boolean, today: StatDay) => {
+const query = async (remote: boolean, today: Day) => {
     const range = today.rangeTo(1 - DAILY_SPAN * 2)
     const items = await listSiteStats({ date: range.toRangeStr(), remote })
     const focusMap = groupBy(items, i => i.date, l => sum(l.map(e => e.focus)))

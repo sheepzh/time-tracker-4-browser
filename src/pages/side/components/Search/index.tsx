@@ -5,7 +5,7 @@ import { Flex } from '@pages/components'
 import { getDatePickerIconSlots } from '@pages/element-ui/rtl'
 import { useStatToday } from '@pages/element-ui/useStatToday'
 import { t } from '@side/locale'
-import { StatDay } from '@util/day'
+import { Day } from '@util/day'
 import { type DateCell, ElDatePicker, ElInput, useNamespace } from "element-plus"
 import { defineComponent, h, watch } from "vue"
 import Cell from './Cell'
@@ -45,7 +45,7 @@ const useCalendarStyle = () => {
     return [triggerCls, popoverCls]
 }
 
-type OnSearch = (query: string, day: StatDay) => void
+type OnSearch = (query: string, day: Day) => void
 
 const _default = defineComponent<{ onSearch: OnSearch }>(props => {
     const [query, setQuery] = useState('')
@@ -53,7 +53,7 @@ const _default = defineComponent<{ onSearch: OnSearch }>(props => {
     const handleSearch = () => props.onSearch(query.value.trim(), day.value)
     watch(day, handleSearch)
     const { today, cellClassName, statTodayPopoverCls } = useStatToday()
-    const disabledDate = (date: Date) => StatDay.ofLabel(date) > today.value
+    const disabledDate = (date: Date) => Day.ofLabel(date) > today.value
     const [calendarCls, popoverCls] = useCalendarStyle()
 
     return () => (

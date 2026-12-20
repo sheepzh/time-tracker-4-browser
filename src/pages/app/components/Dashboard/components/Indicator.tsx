@@ -15,11 +15,11 @@ import { indicatorColor } from '@pages/styles/variable'
 import { Divider, Scrollbar, Tooltip } from '@pages/ui'
 import { getStartOfDay } from "@pages/util/time"
 import { groupBy, sum } from '@util/array'
-import { MILL_PER_HOUR, MILL_PER_MINUTE, StatDay } from '@util/day'
+import { Day, MILL_PER_HOUR, MILL_PER_MINUTE } from '@util/day'
 import { computed, defineComponent, type FunctionalComponent } from "vue"
 
 type _Value = {
-    statDays: number
+    Days: number
     sites: number
     visits: number
     browsingTime: number
@@ -56,15 +56,15 @@ const calcBusiestDay = (rows: tt4b.stat.SiteRow[]): _Value['busiestDay'] => {
     return date && browsingTime ? { date, browsingTime } : undefined
 }
 
-async function query(today: StatDay): Promise<_Value> {
+async function query(today: Day): Promise<_Value> {
     const allData = await listSiteStats()
     const hosts = new Set(allData.map(d => d.siteKey.host))
     const [visits, browsingTime] = allData.reduce(([v, f], { focus, time }) => [v + time, f + focus], [0, 0])
     const periods = await listPeriods({ size: 8 })
     const firstDate = allData.map(a => a.date).toSorted((a, b) => a.localeCompare(b))[0]
-    const statDays = StatDay.parse(firstDate)?.daysTo(today) ?? 0
+    const Days = Day.parse(firstDate)?.daysTo(today) ?? 0
     return {
-        sites: hosts.size, visits, browsingTime, statDays,
+        sites: hosts.size, visits, browsingTime, Days,
         mostActive: calcMostActive(periods),
         busiestDay: calcBusiestDay(allData),
     }
@@ -97,7 +97,7 @@ const TotalPart: FunctionalComponent<Intl.DurationFormatPart> = ({ unit, type, v
 }
 
 const BusiestDay: FunctionalComponent<{ value?: _Value['busiestDay'] }> = ({ value }) => {
-    const day = StatDay.parse(value?.date)
+    const day = Day.parse(value?.date)
     if (!day || !value) return undefined
     const dur = fmtHrMin(value.browsingTime, (f, input) => f.format(input))
     return (
@@ -114,8 +114,8 @@ const _default = defineComponent(() => {
     const { data } = useRequest(() => query(today.value))
     const totalParts = computed(() => fmtHrMin(data.value?.browsingTime ?? 0, (f, input) => f.formatToParts(input)))
     const dailyAverage = computed(() => {
-        const { statDays, browsingTime } = data.value ?? {}
-        const avg = statDays && browsingTime ? browsingTime / statDays : 0
+        const { Days, browsingTime } = data.value ?? {}
+        const avg = Days && browsingTime ? browsingTime / Days : 0
         return fmtHrMin(avg, (f, input) => f.format(input))
     })
     const mostActive = computed(() => {

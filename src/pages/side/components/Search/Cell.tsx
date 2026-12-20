@@ -1,4 +1,4 @@
-import { StatDay } from '@util/day'
+import { Day } from '@util/day'
 import { type DateCell, useNamespace } from "element-plus"
 import type { FunctionalComponent } from 'vue'
 
@@ -7,7 +7,7 @@ const DATE_SIZE = '22px'
 
 const Cell: FunctionalComponent<{ cell: DateCell, dataDates: string[] }> = ({ cell, dataDates }) => {
     const { renderText, text, date } = cell
-    const dateStr = date && StatDay.ofLabel(date).toString()
+    const dateStr = date && Day.ofLabel(date).toString()
     const hasData = !!dateStr && dataDates.includes(dateStr)
     const ns = useNamespace('date-table-cell')
 
