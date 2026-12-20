@@ -5,7 +5,7 @@ import { Icon } from './Icon'
 import { Popover } from './Popover'
 import { Scrollbar } from './Scrollbar'
 import { FORM_ITEM_KEY } from './utils/form'
-import { useSelectMenu, type SelectBaseProps, type SelectOption, type SelectValue } from './utils/select'
+import { labelOf, useSelectMenu, type SelectBaseProps, type SelectOption, type SelectValue } from './utils/select'
 
 export type { SelectOption, SelectValue } from './utils/select'
 
@@ -16,8 +16,6 @@ type SelectProps = SelectBaseProps & ModelValue<SelectValue | undefined> & {
 export type SelectInstance = {
     openMenu: NoArgCallback
 }
-
-const labelOf = (opt?: SelectOption) => (opt?.label ?? opt?.value)?.toString()
 
 export const Select = defineComponent<SelectProps>((props, { slots, attrs, expose }) => {
     const formItem = inject(FORM_ITEM_KEY, undefined)

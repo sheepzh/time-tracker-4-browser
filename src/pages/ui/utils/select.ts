@@ -1,6 +1,5 @@
 import { useState } from '@hooks'
-import { nextTick } from 'node:process'
-import { ref, watch, type ToRefs } from 'vue'
+import { nextTick, ref, watch, type ToRefs } from 'vue'
 import type { AttrProps } from './common'
 
 export type SelectValue = string | number | null

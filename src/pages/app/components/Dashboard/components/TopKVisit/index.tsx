@@ -8,9 +8,9 @@ import { listSiteStats } from '@api/sw/stat'
 import { durFmt, t } from '@app/locale'
 import { localRef, useDayOffset, useRemoteValue, useRequest } from '@hooks'
 import { BarChart as BarChartIcon, RoseChart } from '@pages/icons'
+import { Select } from '@pages/ui'
 import { sum } from '@util/array'
 import type { StatDay } from '@util/day'
-import { ElSelect } from 'element-plus'
 import { createStringUnionGuard, isInt } from 'typescript-guard'
 import { defineComponent, type StyleValue } from "vue"
 import { ChartTitle, TitleRadio } from '../common'
@@ -76,15 +76,12 @@ const _default = defineComponent(() => {
                             { value: 'pie', icon: RoseChart },
                         ]}
                     />
-                    <ElSelect
+                    <Select
                         modelValue={day.value}
                         onChange={v => isInt(v) && (day.value = v)}
                         size='small'
                         style={{ width: '85px', fontWeight: 600 } satisfies StyleValue}
-                        options={[7, 30, 90, 180].map(value => ({
-                            label: DATE_FMT.format({ days: value }),
-                            value,
-                        }))}
+                        options={[7, 30, 90, 180].map(value => ({ label: DATE_FMT.format({ days: value }), value }))}
                     />
                 </div>
             </div>

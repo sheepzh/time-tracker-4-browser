@@ -1,9 +1,9 @@
 import { t } from '@app/locale'
-import { InfoFilled } from '@element-plus/icons-vue'
+import { InfoFilled, StarFilled } from '@element-plus/icons-vue'
 import { Icon, Tooltip, Typo } from '@pages/ui'
 import { groupBy } from '@util/array'
 import { MILL_PER_HOUR, MILL_PER_MINUTE } from '@util/day'
-import { ElRate } from 'element-plus'
+import { clamp } from '@util/number'
 import type { FunctionalComponent } from 'vue'
 import type { TimelineData } from './types'
 
@@ -71,17 +71,33 @@ const analyze = (activities: tt4b.timeline.Activity[]): { busy: number, focus: n
     return { busy, focus }
 }
 
-const Score: FunctionalComponent<{ score: number, label: string, desc: string }> = props => (
+const Score: FunctionalComponent<{ score: number, label: string, desc: string }> = ({ score, label, desc }) => (
     <div class='flex items-center flex-col justify-center gap-2.5'>
         <Typo>
-            {`${props.label} `}
-            <Tooltip content={props.desc}>
+            {`${label} `}
+            <Tooltip content={desc}>
                 <Typo class='text-sm'>
                     <Icon><InfoFilled /></Icon>
                 </Typo>
             </Tooltip>
         </Typo>
-        <ElRate disabled modelValue={parseFloat(props.score.toFixed(1))} showScore />
+        <div class='inline-flex items-center h-8 gap-1.5 text-sm text-fg-strong'>
+            <span class='inline-flex items-center gap-1.5'>
+                {Array.from({ length: MAX_SCORE }, (_, idx) => {
+                    <span key={idx} class='relative inline-flex text-xl text-fill'>
+                        <Icon><StarFilled /></Icon>
+                        <span
+                            v-show={score > idx}
+                            class='absolute inset-y-0 inset-x-0 inline-flex overflow-hidden text-warning'
+                            style={{ width: `${clamp(score - idx, 0, 1) * 100}%` }}
+                        >
+                            <Icon class='flex-none'><StarFilled /></Icon>
+                        </span>
+                    </span>
+                })}
+            </span>
+            <span>{score}</span>
+        </div>
     </div>
 )
 
