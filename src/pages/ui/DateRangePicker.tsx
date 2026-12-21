@@ -2,7 +2,7 @@ import { Calendar, CircleClose } from '@element-plus/icons-vue'
 import { dateFmt, tDateRangeSeparator } from '@i18n'
 import { Day, DayRange } from '@util/day'
 import { stopPropagationAfter } from '@util/document'
-import { computed, defineComponent, ref, toRef } from 'vue'
+import { computed, defineComponent, ref, toRef, watch } from 'vue'
 import { Icon } from './Icon'
 import { Popover } from './Popover'
 import type { AttrProps } from './utils/common'
@@ -68,6 +68,7 @@ export const DateRangePicker = defineComponent<DateRangePickerProps>(props => {
     }
 
     const selection = useSelection(props, changeVal)
+    watch(open, val => val && selection.reset())
 
     const panelMonths = computed(() => {
         const range = props.modelValue
@@ -137,7 +138,7 @@ export const DateRangePicker = defineComponent<DateRangePickerProps>(props => {
                                     class='block w-full m-0 p-0 ps-3 outline-none bg-transparent text-fg font-[inherit] text-sm leading-7 text-start cursor-pointer hover:text-primary focus-visible:text-primary'
                                     onClick={() => changeVal(shortcut.value)}
                                 >
-
+                                    {shortcut.text}
                                 </button>
                             ))}
                         </div>
@@ -171,4 +172,6 @@ export const DateRangePicker = defineComponent<DateRangePickerProps>(props => {
         >
         </Popover>
     )
+}, {
+    props: ['modelValue', 'onChange', 'weekStart', 'today', 'size', 'clearable', 'min', 'max', 'shortcuts'],
 })

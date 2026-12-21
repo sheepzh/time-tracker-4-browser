@@ -182,9 +182,9 @@ const DefaultCell: FunctionalComponent<DefaultCellProps> = ({ date, selected, to
             disabled
                 ? 'before:inset-x-0 before:bg-fill-light'
                 : [
-                    isStart && !isEnd && 'before:insets-1.25 before:inset-e-0 before:rounded-s-2xl before:bg-line-extra-light',
+                    isStart && !isEnd && 'before:inset-s-1.25 before:inset-e-0 before:rounded-s-2xl before:bg-line-extra-light',
                     isEnd && !isStart && 'before:inset-s-0 before:inset-e-1.25 before:rounded-e-2xl before:bg-line-extra-light',
-                    ((isStart && isEnd) || (isInRange && !isStart && !isEnd)) && 'before-inset-x-0 before:bg-line-extra-light',
+                    ((isStart && isEnd) || (isInRange && !isStart && !isEnd)) && 'before:inset-x-0 before:bg-line-extra-light',
                 ]
         ]}>
             <span class={[

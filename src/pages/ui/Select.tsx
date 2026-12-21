@@ -75,7 +75,7 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
                         onClick={onTriggerClick}
                         onKeydown={onKeydown}
                     >
-                        {slots.prefix && <span class='flex-none text-fg'>{slots.prefix()}</span>}
+                        {slots.prefix && <span class='flex-none text-fg-placeholder'>{slots.prefix()}</span>}
                         <span class='flex-1 min-w-0 flex flex-wrap items-center gap-1'>
                             {props.filterMethod && menuOpen.value
                                 ? renderInput('h-full w-full min-w-0', labelOf(selected.value) ?? props.placeholder)

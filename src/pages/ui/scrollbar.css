@@ -7,6 +7,10 @@
     background: transparent;
 }
 
+.ui-scroll::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
 .ui-scroll::-webkit-scrollbar-thumb {
     border: 2px solid transparent;
     border-radius: 6px;
