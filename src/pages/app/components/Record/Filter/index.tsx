@@ -6,10 +6,10 @@
  */
 
 import { CategoryFilter, DateRangeFilter, InputFilter, TimeFormatFilter } from '@app/components/common/filter'
-import type { DateRangeShortcut } from '@app/components/common/filter/DateRangeFilter'
 import { t } from '@app/locale'
 import { useDayOffset } from '@hooks'
 import { Flex } from '@pages/components'
+import type { DateRangeShortcut } from '@pages/ui'
 import { type Day } from '@util/day'
 import { defineComponent } from "vue"
 import { useRecord } from '../context'
@@ -35,7 +35,7 @@ const _default = defineComponent<{}>(() => {
             <Flex gap={10} wrap>
                 <InputFilter defaultValue={filter.query} onSearch={str => filter.query = str} />
                 <DateRangeFilter
-                    disabledDate={date => date > today.value}
+                    max={today.value}
                     shortcuts={buildShortCuts(today.value)}
                     modelValue={filter.dateRange}
                     onChange={val => filter.dateRange = val}

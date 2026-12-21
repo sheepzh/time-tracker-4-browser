@@ -7,10 +7,10 @@
 
 import { isCircle, type Circle } from '@app/components/Analysis/types'
 import { DateRangeFilter } from '@app/components/common/filter'
-import type { DateRangeShortcut } from '@app/components/common/filter/DateRangeFilter'
 import { I18nKey, t } from "@app/locale"
 import { useDayOffset } from '@hooks'
 import { Flex } from '@pages/components'
+import type { DateRangeShortcut } from '@pages/ui'
 import type { Day } from '@util/day'
 import { ElRadioButton, ElRadioGroup } from 'element-plus'
 import { defineComponent } from "vue"
@@ -35,7 +35,7 @@ const _default = defineComponent(() => {
         <Flex justify='space-between'>
             <DateRangeFilter
                 modelValue={dateRange.value}
-                disabledDate={date => date > today.value}
+                max={today.value}
                 shortcuts={buildShortcuts(today.value)}
                 clearable={false}
                 shiftStep={circle.value === 'weekly' ? 7 : 1}

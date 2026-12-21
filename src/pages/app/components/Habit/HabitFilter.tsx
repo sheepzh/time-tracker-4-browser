@@ -9,9 +9,9 @@ import { DateRangeFilter, TimeFormatFilter } from '@app/components/common/filter
 import { t } from '@app/locale'
 import { useDayOffset } from '@hooks'
 import { Flex } from '@pages/components'
+import type { DateRangeShortcut } from '@pages/ui'
 import type { Day } from '@util/day'
 import { defineComponent } from "vue"
-import type { DateRangeShortcut } from '../common/filter/DateRangeFilter'
 import { useHabitFilter } from "./context"
 
 const buildShortcuts = (today: Day): DateRangeShortcut[] => [
@@ -31,7 +31,7 @@ const HabitFilter = defineComponent<{}>(() => {
                 modelValue={filter.dateRange}
                 shortcuts={buildShortcuts(today.value)}
                 onChange={range => range && (filter.dateRange = range)}
-                disabledDate={d => d < today.value.addDays(-366)}
+                min={today.value.addDays(-366)}
             />
             <TimeFormatFilter modelValue={filter.timeFormat} onChange={v => filter.timeFormat = v} />
         </Flex>
