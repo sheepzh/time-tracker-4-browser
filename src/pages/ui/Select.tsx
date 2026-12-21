@@ -5,7 +5,7 @@ import { Icon } from './Icon'
 import { Popover } from './Popover'
 import { Scrollbar } from './Scrollbar'
 import { FORM_ITEM_KEY } from './utils/form'
-import { labelOf, useSelectMenu, type SelectBaseProps, type SelectOption, type SelectValue } from './utils/select'
+import { labelOf, normalizeOptions, useSelectMenu, type SelectBaseProps, type SelectOption, type SelectValue } from './utils/select'
 
 export type { SelectOption, SelectValue } from './utils/select'
 
@@ -19,8 +19,9 @@ export type SelectInstance = {
 
 export const Select = defineComponent<SelectProps>((props, { slots, attrs, expose }) => {
     const size = toRef(props, 'size')
+    const options = computed(() => normalizeOptions(props.options))
     const formItem = inject(FORM_ITEM_KEY, undefined)
-    const selected = computed(() => props.options.find(opt => opt.value === props.modelValue))
+    const selected = computed(() => options.value.find(opt => opt.value === props.modelValue))
     const pick = (opt: SelectOption) => {
         if (opt.disabled) return
         props.onChange?.(opt.value)
@@ -29,7 +30,7 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
     const showClear = computed(() => props.clearable && selected.value != undefined)
 
     const { menuOpen, active, listRef, onTriggerClick, onKeydown } = useSelectMenu({
-        options: toRef(props, 'options'),
+        options,
         disabled: toRef(props, 'disabled'),
         isSelected: val => selected.value?.value === val,
         onPick: pick,
@@ -102,7 +103,7 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
                 ),
                 default: () => (
                     <Scrollbar ref={listRef} direction='vert' gutter='auto' class='max-h-65'>
-                        {props.options.map((opt, idx) => (
+                        {options.value.map((opt, idx) => (
                             <div
                                 key={idx}
                                 class={[

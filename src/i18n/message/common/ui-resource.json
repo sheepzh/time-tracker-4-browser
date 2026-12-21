@@ -1,0 +1,86 @@
+{
+    "zh_CN": {
+        "date": {
+            "startDate": "开始日期",
+            "endDate": "结束日期"
+        }
+    },
+    "zh_TW": {
+        "date": {
+            "startDate": "開始日期",
+            "endDate": "結束日期"
+        }
+    },
+    "en": {
+        "date": {
+            "startDate": "Start date",
+            "endDate": "End date"
+        }
+    },
+    "ja": {
+        "date": {
+            "startDate": "開始日",
+            "endDate": "終了日"
+        }
+    },
+    "pt_PT": {
+        "date": {
+            "startDate": "Data inicial",
+            "endDate": "Data final"
+        }
+    },
+    "uk": {
+        "date": {
+            "startDate": "Дата початку",
+            "endDate": "Дата завершення"
+        }
+    },
+    "es": {
+        "date": {
+            "startDate": "Fecha de inicio",
+            "endDate": "Fecha de fin"
+        }
+    },
+    "de": {
+        "date": {
+            "startDate": "Startdatum",
+            "endDate": "Enddatum"
+        }
+    },
+    "fr": {
+        "date": {
+            "startDate": "Date de début",
+            "endDate": "Date de fin"
+        }
+    },
+    "ru": {
+        "date": {
+            "startDate": "Дата начала",
+            "endDate": "Дата окончания"
+        }
+    },
+    "ar": {
+        "date": {
+            "startDate": "تاريخ البدء",
+            "endDate": "تاريخ الانتهاء"
+        }
+    },
+    "tr": {
+        "date": {
+            "startDate": "Başlangıç ​​tarihi",
+            "endDate": "Bitiş tarihi"
+        }
+    },
+    "pl": {
+        "date": {
+            "startDate": "Data rozpoczęcia",
+            "endDate": "Data zakończenia"
+        }
+    },
+    "it": {
+        "date": {
+            "startDate": "Data Inizio",
+            "endDate": "Data di fine"
+        }
+    }
+}

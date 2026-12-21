@@ -27,16 +27,14 @@ const clearShortcut = (): ElDatePickerShortcut => ({
 export type DateRangeShortcut = { text: string, value: DayRange }
 
 type Props = ModelValue<DayRange | undefined>
-    & PartialPick<DatePickerProps, 'startPlaceholder' | 'endPlaceholder' | 'clearable'>
+    & PartialPick<DatePickerProps, 'clearable'>
     & {
         shortcuts?: DateRangeShortcut[]
         disabledDate?: (d: Day) => boolean
         shiftStep?: number
     }
 
-const ALL_PROPS: (keyof Props)[] = [
-    "clearable", "disabledDate", "endPlaceholder", "modelValue", "onChange", "shortcuts", "shiftStep", "startPlaceholder",
-]
+const ALL_PROPS: (keyof Props)[] = ["clearable", "disabledDate", "modelValue", "onChange", "shortcuts", "shiftStep"]
 
 const ARROW_BTN_STYLE: StyleValue = {
     padding: '8px 5px',
@@ -145,8 +143,6 @@ const DefaultRange = defineComponent<Props>(props => {
                 cellClassName={cellClassName}
                 shortcuts={shortcuts.value}
                 onUpdate:modelValue={newVal => handleUpdate(toRaw(newVal))}
-                startPlaceholder={props.startPlaceholder}
-                endPlaceholder={props.endPlaceholder}
                 clearable={clearable.value}
                 style={{
                     "--el-date-editor-width": "240px",
@@ -216,7 +212,6 @@ const XsRange = defineComponent<Props>(props => {
             <XsDatePicker
                 modelValue={props.modelValue?.start}
                 onChange={val => onChange(val, props.modelValue?.end)}
-                placeholder={props.startPlaceholder}
                 disabledDate={disabledDate}
                 cellClassName={cellClassName}
                 popperClass={statTodayPopoverCls}
@@ -226,7 +221,6 @@ const XsRange = defineComponent<Props>(props => {
             <XsDatePicker
                 modelValue={props.modelValue?.end}
                 onChange={val => onChange(props.modelValue?.start, val)}
-                placeholder={props.endPlaceholder}
                 disabledDate={disabledDate}
                 cellClassName={cellClassName}
                 popperClass={statTodayPopoverCls}

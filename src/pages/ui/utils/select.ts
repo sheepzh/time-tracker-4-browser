@@ -1,5 +1,5 @@
 import { useState } from '@hooks'
-import { nextTick, ref, watch, type ToRefs } from 'vue'
+import { nextTick, ref, watch, type Ref, type ToRefs } from 'vue'
 import type { AttrProps } from './common'
 
 export type SelectValue = string | number | null
@@ -11,7 +11,7 @@ export type SelectOption = {
 }
 
 export type SelectBaseProps = AttrProps & {
-    options: SelectOption[]
+    options: SelectOption[] | SelectValue[] | Record<string, string>
     placeholder?: string
     size?: 'small' | 'default'
     clearable?: boolean
@@ -20,7 +20,8 @@ export type SelectBaseProps = AttrProps & {
 
 export const labelOf = (opt?: SelectOption) => (opt?.label ?? opt?.value)?.toString()
 
-type Props = ToRefs<Pick<SelectBaseProps, 'options' | 'disabled'>> & {
+type Props = ToRefs<Pick<SelectBaseProps, 'disabled'>> & {
+    options: Ref<SelectOption[]>
     isSelected: (val: SelectValue) => boolean
     onPick: ArgCallback<SelectOption>
 }
@@ -89,3 +90,7 @@ export const useSelectMenu = ({ isSelected, onPick, options, disabled }: Props) 
     }
     return { menuOpen, active, listRef, onTriggerClick, onKeydown }
 }
+
+export const normalizeOptions = (value: SelectBaseProps['options']): SelectOption[] => Array.isArray(value)
+    ? value.map(opt => typeof opt === 'object' && opt !== null ? opt : { value: opt })
+    : Object.entries(value).map(([value, label]) => ({ value, label }))

@@ -144,12 +144,24 @@ export class DayRange {
         return this.start.addDays(days).rangeTo(this.end.addDays(days))
     }
 
+    contains(day: Day): boolean {
+        return this.start <= day && this.end >= day
+    }
+
     format(fmt: Intl.DateTimeFormat): string {
         return fmt.formatRange(this.start.toDate(), this.end.toDate())
     }
 
     toLabels(): [Date, Date] {
         return [this.start.toLabel(), this.end.toLabel()]
+    }
+
+    toMonth(): MonthRange {
+        return MonthRange.of(this.start.toMonth(), this.end.toMonth())
+    }
+
+    toYear(): YearRange {
+        return YearRange.of(this.start.y, this.end.y)
     }
 }
 
@@ -189,10 +201,14 @@ export const splitDays = (start: number, end: number, offset: number): DayMap<nu
 }
 
 export class Month {
-    private constructor(private readonly y: number, readonly m: number) { }
+    private constructor(readonly y: number, readonly m: number) { }
 
     static ofYm(y: number, m: number) {
         return new Month(y, m)
+    }
+
+    prev(): Month {
+        return this.addMonths(-1)
     }
 
     next(): Month {
@@ -243,6 +259,10 @@ export class MonthRange {
 
 export class YearRange {
     private constructor(readonly start: number, readonly end: number) { }
+
+    static of(start: number, end: number) {
+        return new YearRange(start, end)
+    }
 
     format(fmt: Intl.DateTimeFormat): string {
         return fmt.formatRange(new Temporal.PlainDate(this.start, 1, 1), new Temporal.PlainDate(this.end, 1, 1))

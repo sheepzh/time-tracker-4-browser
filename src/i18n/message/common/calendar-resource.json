@@ -1,9 +1,5 @@
 {
     "zh_CN": {
-        "label": {
-            "startDate": "开始日期",
-            "endDate": "结束日期"
-        },
         "range": {
             "today": "今天",
             "yesterday": "昨天",
@@ -18,10 +14,6 @@
         }
     },
     "zh_TW": {
-        "label": {
-            "startDate": "開始日期",
-            "endDate": "結束日期"
-        },
         "range": {
             "today": "今天",
             "yesterday": "昨天",
@@ -36,10 +28,6 @@
         }
     },
     "en": {
-        "label": {
-            "startDate": "Start date",
-            "endDate": "End date"
-        },
         "range": {
             "today": "Today",
             "yesterday": "Yesterday",
@@ -55,10 +43,6 @@
         }
     },
     "ja": {
-        "label": {
-            "startDate": "開始日",
-            "endDate": "終了日"
-        },
         "range": {
             "today": "今日",
             "yesterday": "昨日",
@@ -73,10 +57,6 @@
         }
     },
     "pt_PT": {
-        "label": {
-            "startDate": "Data inicial",
-            "endDate": "Data final"
-        },
         "range": {
             "today": "Hoje",
             "yesterday": "Ontem",
@@ -90,10 +70,6 @@
         }
     },
     "uk": {
-        "label": {
-            "startDate": "Дата початку",
-            "endDate": "Дата завершення"
-        },
         "range": {
             "today": "Сьогодні",
             "yesterday": "Учора",
@@ -108,10 +84,6 @@
         }
     },
     "es": {
-        "label": {
-            "startDate": "Fecha de inicio",
-            "endDate": "Fecha de fin"
-        },
         "range": {
             "today": "Hoy",
             "yesterday": "Ayer",
@@ -126,10 +98,6 @@
         }
     },
     "de": {
-        "label": {
-            "startDate": "Startdatum",
-            "endDate": "Enddatum"
-        },
         "range": {
             "today": "Heute",
             "yesterday": "Gestern",
@@ -144,10 +112,6 @@
         }
     },
     "fr": {
-        "label": {
-            "startDate": "Date de début",
-            "endDate": "Date de fin"
-        },
         "range": {
             "today": "Aujourd'hui",
             "yesterday": "Hier",
@@ -162,10 +126,6 @@
         }
     },
     "ru": {
-        "label": {
-            "startDate": "Дата начала",
-            "endDate": "Дата окончания"
-        },
         "range": {
             "today": "Сегодня",
             "yesterday": "Вчера",
@@ -179,10 +139,6 @@
         }
     },
     "ar": {
-        "label": {
-            "startDate": "تاريخ البدء",
-            "endDate": "تاريخ الانتهاء"
-        },
         "range": {
             "today": "اليوم",
             "yesterday": "أمس",
@@ -196,10 +152,6 @@
         }
     },
     "tr": {
-        "label": {
-            "startDate": "Başlangıç ​​tarihi",
-            "endDate": "Bitiş tarihi"
-        },
         "range": {
             "today": "Bugün",
             "yesterday": "Dün",
@@ -214,10 +166,6 @@
         }
     },
     "pl": {
-        "label": {
-            "startDate": "Data rozpoczęcia",
-            "endDate": "Data zakończenia"
-        },
         "range": {
             "today": "Dzisiaj",
             "yesterday": "Wczoraj",
@@ -232,10 +180,6 @@
         }
     },
     "it": {
-        "label": {
-            "startDate": "Data Inizio",
-            "endDate": "Data di fine"
-        },
         "range": {
             "today": "Oggi",
             "yesterday": "Ieri",

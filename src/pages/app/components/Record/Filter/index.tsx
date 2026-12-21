@@ -35,8 +35,6 @@ const _default = defineComponent<{}>(() => {
             <Flex gap={10} wrap>
                 <InputFilter defaultValue={filter.query} onSearch={str => filter.query = str} />
                 <DateRangeFilter
-                    startPlaceholder={t(msg => msg.calendar.label.startDate)}
-                    endPlaceholder={t(msg => msg.calendar.label.endDate)}
                     disabledDate={date => date > today.value}
                     shortcuts={buildShortCuts(today.value)}
                     modelValue={filter.dateRange}

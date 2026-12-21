@@ -21,9 +21,27 @@ type Options = {
 const VIEWPORT_GAP = 8
 const DEFAULT_OFFSET = 12
 
+type Instance = {
+    panel: () => HTMLElement | undefined
+    parent?: Instance
+}
+
+const ACTIVE_INSTANCES = new Set<Instance>()
+
+const isInDescendant = (instance: Instance, target: Node): boolean =>
+    [...ACTIVE_INSTANCES].some(candidate => {
+        if (candidate === instance || !candidate.panel()?.contains(target)) return false
+        let ancestor = candidate.parent
+        while (ancestor && ancestor !== instance) ancestor = ancestor.parent
+        return ancestor === instance
+    })
+
 export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOutsideClick }: Options) => {
     const triggerRef = ref<HTMLElement>()
     const panelRef = ref<HTMLElement>()
+    const instance: Instance = {
+        panel: () => panelRef.value
+    }
 
     const position = ref({ top: 0, left: 0 })
     const side = ref(placement().side)
@@ -89,6 +107,7 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
         const target = ev.target
         if (!(target instanceof Node)) return
         if (triggerRef.value?.contains(target) || panelRef.value?.contains(target)) return
+        if (isInDescendant(instance, target)) return
         onClose()
     }
     const handleKeyDown = (ev: KeyboardEvent) => ev.key === 'Escape' && visible() && onClose()
@@ -97,6 +116,9 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
     const attach = () => {
         if (attached) return
         attached = true
+        const trigger = triggerRef.value
+        trigger && (instance.parent = [...ACTIVE_INSTANCES].find(c => c.panel()?.contains(trigger)))
+        ACTIVE_INSTANCES.add(instance)
         window.addEventListener('resize', handleViewportChange)
         window.addEventListener('scroll', handleScroll, true)
         document.addEventListener('mousedown', handleMouseDown, true)
@@ -105,12 +127,12 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
     const detach = () => {
         if (!attached) return
         attached = false
+        ACTIVE_INSTANCES.delete(instance)
         window.removeEventListener('resize', handleViewportChange)
         window.removeEventListener('scroll', handleScroll, true)
         document.removeEventListener('mousedown', handleMouseDown, true)
         document.removeEventListener('keydown', handleKeyDown)
     }
-
 
     watch(visible, val => {
         if (!val) return detach()
