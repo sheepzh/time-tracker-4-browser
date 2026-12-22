@@ -25,7 +25,7 @@ function getOrSetFlag(): boolean {
     if (existed) return true
 
     const flag = document.createElement('span')
-    flag.style.visibility = 'hidden'
+    flag.style.display = 'none'
     flag.id = FLAG_ID
 
     appendToBody(flag)
