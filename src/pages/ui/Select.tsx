@@ -114,7 +114,7 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
                                     opt.disabled
                                         ? 'text-fg-disabled cursor-not-allowed'
                                         : [
-                                            'text-fg curspoi',
+                                            'text-fg cursor-pointer',
                                             active.value === idx && 'bg-fill-light',
                                             selected.value?.value === opt.value && 'text-primary font-medium',
                                         ]

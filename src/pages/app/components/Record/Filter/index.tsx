@@ -6,14 +6,13 @@
  */
 
 import { CategoryFilter, DateRangeFilter, InputFilter, TimeFormatFilter } from '@app/components/common/filter'
+import { FilterList, type FilterListFixedParam } from '@app/Layout/Content'
 import { t } from '@app/locale'
 import { useDayOffset } from '@hooks'
-import { Flex } from '@pages/components'
 import type { DateRangeShortcut } from '@pages/ui'
-import { type Day } from '@util/day'
+import type { Day } from '@util/day'
 import { defineComponent } from "vue"
 import { useRecord } from '../context'
-import DownloadFile from "./DownloadFile"
 import MergeFilterItem from "./MergeFilterItem"
 import RangeFilter from './RangeFilter'
 
@@ -31,9 +30,13 @@ const _default = defineComponent<{}>(() => {
     const { today } = useDayOffset()
 
     return () => (
-        <Flex justify="space-between" width="100%" gap={10} wrap>
-            <Flex gap={10} wrap>
-                <InputFilter defaultValue={filter.query} onSearch={str => filter.query = str} />
+        <FilterList v-slots={{
+            default: () => <>
+                <InputFilter
+                    class='w-45'
+                    defaultValue={filter.query}
+                    onSearch={str => filter.query = str}
+                />
                 <DateRangeFilter
                     max={today.value}
                     shortcuts={buildShortCuts(today.value)}
@@ -41,7 +44,7 @@ const _default = defineComponent<{}>(() => {
                     onChange={val => filter.dateRange = val}
                 />
                 <CategoryFilter
-                    disabled={filter.siteMerge === 'domain'}
+                    disabled={filter.siteMerge === 'domain' || filter.siteMerge === 'group'}
                     modelValue={filter.cateIds}
                     onChange={val => filter.cateIds = val}
                 />
@@ -49,18 +52,10 @@ const _default = defineComponent<{}>(() => {
                     modelValue={filter.timeFormat}
                     onChange={val => filter.timeFormat = val}
                 />
-                <RangeFilter
-                    time={filter.timeRange}
-                    focus={filter.focusRange}
-                    onChange={(time, focus) => {
-                        filter.timeRange = time
-                        filter.focusRange = focus
-                    }}
-                />
                 <MergeFilterItem />
-            </Flex>
-            <DownloadFile />
-        </Flex>
+            </>,
+            fixed: ({ close }: FilterListFixedParam) => <RangeFilter onClose={close} />,
+        }} />
     )
 })
 
