@@ -11,92 +11,88 @@ import { Button, Card, Divider } from '@pages/ui'
 import { Popover } from '@pages/ui/Popover'
 import { Comment, computed, defineComponent, Fragment, isVNode, ref, useSlots, watch, type FunctionalComponent, type VNode } from "vue"
 
-const flatten = (nodes: VNode[]): VNode[] => nodes.flatMap(node => {
-    const { type, children } = node
-    if (type === Fragment && Array.isArray(children)) {
-        return flatten(children.filter(c => isVNode(c)))
-    }
-    return type === Comment ? [] : [node]
-})
-
 const GAP = 10
 const MORE_WIDTH = 32
 
 export type FilterListFixedParam = { close: NoArgCallback }
 
+const flatten = (nodes: VNode[]): VNode[] =>
+    nodes.flatMap(node => {
+        const { type, children } = node
+        if (type === Fragment && Array.isArray(children)) {
+            return flatten(children.filter(isVNode))
+        }
+        return type === Comment ? [] : [node]
+    })
+
+const measureElement = (el: HTMLElement): number => {
+    const style = getComputedStyle(el)
+    const margin = (parseFloat(style.marginLeft) || 0) + (parseFloat(style.marginRight) || 0)
+    const prev = el.style.width
+    el.style.width = 'max-content'
+    const width = el.getBoundingClientRect().width
+    el.style.width = prev
+    return width + margin
+}
+
+const fitCount = (widths: number[], available: number): number => {
+    let used = 0
+    const idx = widths.findIndex(width => {
+        used += GAP + width
+        return used > available
+    })
+    return idx === -1 ? widths.length : idx
+}
+
 const FilterListImpl = defineComponent<{ items?: VNode[] }>((props, { slots }) => {
     const container = ref<HTMLElement>()
     const bar = ref<HTMLElement>()
     const size = useElementSize(container)
-    const widths: number[] = []
-    let plainIndices: number[] = []
-    const [visible, _, close] = useSwitch(false)
-    const count = computed(() => {
-        const hostWidth = size.value.w
-        if (hostWidth <= 0) return -1
-        Array.from(bar.value?.children ?? []).forEach((e, i) => {
-            const listIdx = plainIndices[i]
-            if (listIdx === undefined || !(e instanceof HTMLElement)) return
-            const style = getComputedStyle(e)
-            const margin = Number.parseFloat(style.marginLeft) + Number.parseFloat(style.marginRight)
-            // Use the content width to prevent size jitter
-            const prevWidth = e.style.width
-            e.style.width = 'max-content'
-            const width = e.getBoundingClientRect().width
-            e.style.width = prevWidth
-            widths[listIdx] = width + (isNaN(margin) ? 0 : margin)
-        })
-        const list = flatten(props.items ?? [])
-        const items = list.flatMap((node, i) => {
-            const width = widths[i]
-            return width === undefined ? [] : [{ node, width }]
-        })
-        if (!items.length || items.length < list.length) return -1
+    const hostWidth = computed(() => size.value.w)
+    const [visible, , close] = useSwitch(false)
 
-        let available = hostWidth - MORE_WIDTH
+    const list = computed(() => flatten(props.items ?? []))
+    const widths = ref<number[]>([])
+
+    const plainCount = computed(() => {
+        const items = list.value
+        const w = hostWidth.value
+        if (w <= 0) return -1
+        if (widths.value.length < items.length) return -1
+        const available = w - MORE_WIDTH
         if (available <= 0) return 0
-
-        let used = 0
-        let count = 0
-        for (const { width } of items) {
-            const next = used + GAP + width
-            if (next > available) break
-            used = next
-            count++
-        }
-        return count
+        return fitCount(widths.value, available)
     })
 
     const slices = computed(() => {
-        const list = flatten(props.items ?? [])
-        const counted = count.value
-        const raw = list.every((_, i) => widths[i] !== undefined) ? counted : -1
-        let plainCount = raw
-        if (plainCount < 0) {
-            plainIndices = list.map((_, i) => i)
-            return { plain: list, overflow: [] }
+        const items = list.value
+        const n = plainCount.value
+        if (n < 0 || n >= items.length) {
+            return { plain: items, overflow: [] }
         }
-        const plain: VNode[] = []
-        const indices: number[] = []
-        const overflow: VNode[] = []
-        list.forEach((node, i) => {
-            if (i < plainCount) {
-                plain.push(node)
-                indices.push(i)
-            } else {
-                overflow.push(node)
-            }
-        })
-        plainIndices = indices
-        return { plain, overflow }
+        return { plain: items.slice(0, n), overflow: items.slice(n) }
     })
 
     const truncated = computed(() => !!slots.fixed || slices.value.overflow.length > 0)
     watch(truncated, val => !val && close())
+
+    const measure = () => {
+        const barEl = bar.value
+        if (!barEl) return
+        const next = [...widths.value]
+        Array.from(barEl.children).forEach((el, i) => {
+            if (el instanceof HTMLElement) next[i] = measureElement(el)
+        })
+        widths.value = next
+    }
+
+    watch(() => props.items, () => widths.value = [], { flush: 'pre' })
+    watch([hostWidth, () => props.items], measure, { immediate: true, flush: 'post' })
+
     return () => (
         <div ref={container} class='flex w-full min-w-0' style={{ gap: `${GAP}px` }}>
             <div ref={bar} class='flex flex-nowrap min-w-0 overflow-hidden' style={{ gap: `${GAP}px` }}>
-                {slices.value.plain.map((n, i) => <div class='flex-none' key={i}>{n}</div>)}
+                {slices.value.plain.map((n, i) => <div class='flex-none' key={n.key ?? i}>{n}</div>)}
             </div>
             {truncated.value && (
                 <Popover
