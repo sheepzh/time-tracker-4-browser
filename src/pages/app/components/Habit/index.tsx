@@ -4,8 +4,8 @@
  * This software is released under the MIT License.
  * https://opensource.org/licenses/MIT
  */
+import { ContentContainer, FilterContainer } from '@app/Layout/Content'
 import { defineComponent } from "vue"
-import ContentContainer, { FilterContainer } from '../common/ContentContainer'
 import HabitFilter from "./HabitFilter"
 import Period from "./Period"
 import Site from "./Site"

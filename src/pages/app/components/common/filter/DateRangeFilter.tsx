@@ -8,8 +8,7 @@
 import { t } from "@app/locale"
 import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
 import { useDayOffset, useXsState } from '@hooks'
-import { Button, DateRangePicker, Typo, type DateRangePickerProps } from '@pages/ui'
-import { DatePicker } from '@pages/ui/DatePicker'
+import { Button, DatePicker, DateRangePicker, Typo, type DateRangePickerProps } from '@pages/ui'
 import type { Day, DayRange } from '@util/day'
 import { computed, defineComponent, toRef } from "vue"
 

@@ -5,9 +5,9 @@
  * https://opensource.org/licenses/MIT
  */
 
+import { ContentContainer } from '@app/Layout/Content'
 import { useXsState } from '@hooks'
-import { defineComponent } from "vue"
-import ContentContainer from '../common/ContentContainer'
+import { defineComponent } from 'vue'
 import { initRecordContext } from "./context"
 import Filter from "./Filter"
 import List from "./List"

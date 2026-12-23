@@ -4,9 +4,9 @@
  * This software is released under the MIT License.
  * https://opensource.org/licenses/MIT
  */
+import { ContentContainer, FilterContainer } from '@app/Layout/Content'
 import { Flex } from '@pages/components'
 import { defineComponent } from "vue"
-import ContentContainer, { FilterContainer } from '../common/ContentContainer'
 import { TimeFormatFilter } from '../common/filter'
 import Summary from "./components/Summary"
 import TargetSelect from './components/TargetSelect'

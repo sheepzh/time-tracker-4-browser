@@ -5,8 +5,8 @@
  * https://opensource.org/licenses/MIT
  */
 
+import { ContentContainer } from '@app/Layout/Content'
 import { defineComponent } from "vue"
-import ContentContainer from '../common/ContentContainer'
 import BrowsingTrend from './components/BrowsingTrend'
 import Calendar from "./components/Calendar"
 import Header from './components/Header'

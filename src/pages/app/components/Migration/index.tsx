@@ -5,10 +5,10 @@
  * https://opensource.org/licenses/MIT
  */
 
+import { ContentContainer } from '@app/Layout/Content'
 import { MediaSize, useMediaSize } from '@hooks'
 import { Flex } from '@pages/components'
 import { computed, defineComponent } from "vue"
-import ContentContainer from '../common/ContentContainer'
 import ClearPanel from './ClearPanel'
 import MemoryInfo from "./MemoryInfo"
 import Migration from "./Migration"

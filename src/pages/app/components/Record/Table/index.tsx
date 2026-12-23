@@ -5,11 +5,11 @@
  * https://opensource.org/licenses/MIT
  */
 import { modifySite } from '@api/sw/site'
-import ContentCard from '@app/components/common/ContentCard'
 import Editable from '@app/components/common/Editable'
 import HostAlert from '@app/components/common/HostAlert'
 import Pagination, { useStoredPage } from '@app/components/common/Pagination'
 import TableSelection from '@app/components/common/TableSelection'
+import { ContentCard } from '@app/Layout/Content'
 import { t } from '@app/locale'
 import { useDocumentVisibility, useManualRequest, useRemoteValue, useRequest, useState } from '@hooks'
 import { Flex } from '@pages/components'

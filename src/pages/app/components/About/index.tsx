@@ -1,8 +1,8 @@
+import { ContentContainer } from '@app/Layout/Content'
 import { type FunctionalComponent } from "vue"
-import ContentContainer from '../common/ContentContainer'
 import Description from "./Description"
 
-const About: FunctionalComponent = () => (
+const About: FunctionalComponent<{}> = () => (
     <ContentContainer>
         <Description />
     </ContentContainer>

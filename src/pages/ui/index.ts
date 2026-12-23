@@ -1,5 +1,6 @@
 export * from './Button'
 export * from './Card'
+export * from './DatePicker'
 export * from './DateRangePicker'
 export * from './Divider'
 export * from './Icon'
