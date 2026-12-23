@@ -4,7 +4,7 @@ import { computed, defineComponent, inject, ref, toRef, type ClassValue } from '
 import { Icon } from './Icon'
 import { Popover } from './Popover'
 import { Scrollbar } from './Scrollbar'
-import { FORM_ITEM_KEY } from './utils/form'
+import { FORM_ITEM_ERROR } from './utils/form'
 import { labelOf, normalizeOptions, useSelectMenu, type SelectBaseProps, type SelectOption, type SelectValue } from './utils/select'
 
 export type { SelectOption, SelectValue } from './utils/select'
@@ -18,9 +18,9 @@ export type SelectInstance = {
 }
 
 export const Select = defineComponent<SelectProps>((props, { slots, attrs, expose }) => {
-    const size = toRef(props, 'size')
+    const size = toRef(props, 'size', 'default')
     const options = computed(() => normalizeOptions(props.options))
-    const formItem = inject(FORM_ITEM_KEY, undefined)
+    const formItemError = inject(FORM_ITEM_ERROR, undefined)
     const selected = computed(() => options.value.find(opt => opt.value === props.modelValue))
     const pick = (opt: SelectOption) => {
         if (opt.disabled) return
@@ -62,14 +62,17 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
                         {...attrs}
                         class={[
                             'ui-select-trigger group flex flex-wrap items-center box-border gap-1 w-full min-w-0 py-0.5',
-                            'border border-solid rounded bg-surface transition-colors duration-100 cursor-pointer outline-none',
+                            'border border-solid rounded bg-surface transition-colors duration-100 outline-none',
                             size.value === 'small' && 'px-2 text-xs h-6',
                             size.value === 'default' && 'px-2.5 text-sm h-8',
                             props.disabled
                                 ? 'border-line-lighter bg-fill-light text-fg-disabled cursor-not-allowed'
-                                : formItem?.error.value
-                                    ? 'border-danger'
-                                    : ['border-line hover:border-primary', menuOpen.value && 'border-primary'],
+                                : [
+                                    'cursor-pointer',
+                                    formItemError?.value
+                                        ? 'border-danger'
+                                        : ['border-line hover:border-primary', menuOpen.value && 'border-primary']
+                                ],
                         ]}
                         tabindex={props.disabled ? undefined : 0}
                         onClick={onTriggerClick}
@@ -107,11 +110,11 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
                             <div
                                 key={idx}
                                 class={[
-                                    'ui-select-option flex items-center box-border min-h-8 px-2 py-1.5 rounded-md text-sm cursor-pointer overflow-hidden',
+                                    'ui-select-option flex items-center box-border min-h-8 px-2 py-1.5 rounded-md text-sm overflow-hidden',
                                     opt.disabled
                                         ? 'text-fg-disabled cursor-not-allowed'
                                         : [
-                                            'text-fg',
+                                            'text-fg curspoi',
                                             active.value === idx && 'bg-fill-light',
                                             selected.value?.value === opt.value && 'text-primary font-medium',
                                         ]

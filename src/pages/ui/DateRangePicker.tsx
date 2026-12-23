@@ -121,7 +121,7 @@ export const DateRangePicker = defineComponent<DateRangePickerProps>(props => {
                     <span
                         class={[
                             'inline-flex items-center flex-none text-fg-placeholder text-sm cursor-pointer hover:text-fg-weak opacity-0 invisible pointer-events-none',
-                            showClear && 'group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto',
+                            showClear.value && 'group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto',
                         ]}
                         onClick={ev => stopPropagationAfter(ev, () => changeVal(undefined))}
                     >
@@ -135,7 +135,7 @@ export const DateRangePicker = defineComponent<DateRangePickerProps>(props => {
                                 <button
                                     key={idx}
                                     type='button'
-                                    class='block w-full m-0 p-0 ps-3 outline-none bg-transparent text-fg font-[inherit] text-sm leading-7 text-start cursor-pointer hover:text-primary focus-visible:text-primary'
+                                    class='block border-none w-full m-0 p-0 ps-3 outline-none bg-transparent text-fg font-[inherit] text-sm leading-7 text-start cursor-pointer hover:text-primary focus-visible:text-primary'
                                     onClick={() => changeVal(shortcut.value)}
                                 >
                                     {shortcut.text}

@@ -53,11 +53,11 @@ export const Tag: FunctionalComponent<Props> = (
             ],
         ]}
     >
-        <span class='flex items-center gap-0.5'>{slots.default?.()}</span>
+        <span class='flex items-center gap-0.5 min-w-0'>{slots.default?.()}</span>
         <button
             v-show={closable}
             class={[
-                'shrink-0 cursor-pointer overflow-hidden rounded-full border-none bg-transparent p-0 outline-none hover:text-white',
+                'shrink-0 inline-flex items-center justify-center cursor-pointer overflow-hidden rounded-full border-none bg-transparent p-0 outline-none text-inherit hover:text-white',
                 size === 'small' && 'ms-1',
                 size === 'default' && 'ms-1.5',
                 size === 'large' && 'ms-2',

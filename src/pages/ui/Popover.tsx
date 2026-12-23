@@ -23,27 +23,27 @@ const PLACEMENT_MAP: Record<PopoverPlacement, FloatingPlacement> = {
 }
 
 export const Popover = defineComponent<PopoverProps>((props, { slots, attrs }) => {
-    const [inner, setInner] = useShadow(() => props.visible ?? false)
-    watch(inner, val => props.onChange?.(val))
+    const [visible, setVisible] = useShadow(() => props.visible ?? false)
+    watch(visible, val => props.onChange?.(val))
 
     const { position, triggerRef, panelRef, triggerWidth } = useFloatingPos({
-        visible: () => inner.value,
+        visible,
         placement: () => PLACEMENT_MAP[props.placement ?? 'bottom'],
         offset: () => props.offset,
-        onClose: () => setInner(false),
+        onClose: () => setVisible(false),
         closeOnOutsideClick: () => true,
     })
 
     const handleClick = () => {
         if (props.trigger === 'manual') return
-        setInner(!inner.value)
+        setVisible(!visible.value)
     }
 
     return () => <>
         <div {...attrs} ref={triggerRef} class='ui-popover inline-flex items-center' onClick={handleClick}>
             {slots.reference?.()}
         </div>
-        {inner.value && (
+        {visible.value && (
             <Teleport to='body'>
                 <div
                     ref={panelRef}

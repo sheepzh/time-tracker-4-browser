@@ -1,4 +1,4 @@
-@layer theme, utilities;
+@layer theme, components, utilities;
 @import './theme.css';
 @import 'tailwindcss/theme' layer(theme);
 @import 'tailwindcss/utilities' layer(utilities);

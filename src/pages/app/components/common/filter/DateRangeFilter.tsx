@@ -8,8 +8,9 @@
 import { t } from "@app/locale"
 import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
 import { useDayOffset, useXsState } from '@hooks'
-import { Button, DateRangePicker, type DateRangePickerProps } from '@pages/ui'
-import type { DayRange } from '@util/day'
+import { Button, DateRangePicker, Typo, type DateRangePickerProps } from '@pages/ui'
+import { DatePicker } from '@pages/ui/DatePicker'
+import type { Day, DayRange } from '@util/day'
 import { computed, defineComponent, toRef } from "vue"
 
 type Props = ModelValue<DayRange | undefined>
@@ -54,10 +55,10 @@ const DefaultRange = defineComponent<Props>(props => {
                 disabled={backwardDisabled.value}
                 icon={<ArrowLeft class='rtl:-scale-x-100' />}
                 onClick={() => shift(-1)}
-                class='rounded-e-none! py-2! px-1.25!'
+                class='rounded-e-none! py-2! px-1.25! @max-md:hidden'
             />
             <DateRangePicker
-                class='w-60 rounded-none'
+                class='w-60 rounded-none @max-md:rounded'
                 modelValue={props.modelValue}
                 weekStart={weekStart.value}
                 today={today.value}
@@ -71,14 +72,40 @@ const DefaultRange = defineComponent<Props>(props => {
                 disabled={forwardDisabled.value}
                 icon={<ArrowRight class='rtl:-scale-x-100' />}
                 onClick={() => shift(1)}
-                class='rounded-s-none! py-2! px-1.25!'
+                class='rounded-s-none! py-2! px-1.25! @max-md:hidden'
             />
         </div>
     )
 }, { props: ALL_PROPS })
 
-const XsRange = defineComponent<Props>(_ => {
-    return () => {/** todo */ }
+const XsRange = defineComponent<Props>(props => {
+    const { today, weekStart } = useDayOffset()
+    const onChange = (s?: Day, e?: Day) => props.onChange?.(e && s?.rangeTo(e))
+    return () => (
+        <div class='flex items-center gap-0.5'>
+            <DatePicker
+                class='w-30'
+                modelValue={props.modelValue?.start}
+                weekStart={weekStart.value}
+                today={today.value}
+                onChange={val => onChange(val, props.modelValue?.end)}
+                min={props.min}
+                max={props.max}
+                clearable={props.clearable}
+            />
+            <Typo class='text-sm'>-</Typo>
+            <DatePicker
+                class='w-30'
+                modelValue={props.modelValue?.end}
+                weekStart={weekStart.value}
+                today={today.value}
+                onChange={val => onChange(props.modelValue?.start, val)}
+                min={props.min}
+                max={props.max}
+                clearable={props.clearable}
+            />
+        </div>
+    )
 }, { props: ALL_PROPS })
 
 const DateRangeFilter = defineComponent<Props>(props => {

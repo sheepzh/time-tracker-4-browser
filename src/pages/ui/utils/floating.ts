@@ -1,7 +1,7 @@
 import { useMounted } from '@hooks'
 import { isRtl } from '@util/document'
 import { clamp } from '@util/number'
-import { nextTick, ref, watch, type ComputedGetter } from 'vue'
+import { nextTick, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
 
 type Side = 'top' | 'bottom' | 'left' | 'right'
 type Align = 'center' | 'start' | 'end'
@@ -11,11 +11,11 @@ export type FloatingPlacement = {
 }
 
 type Options = {
-    visible: ComputedGetter<boolean>
+    visible: MaybeRefOrGetter<boolean>
     onClose: NoArgCallback
-    placement: ComputedGetter<FloatingPlacement>
-    offset: ComputedGetter<number | undefined>
-    closeOnOutsideClick?: ComputedGetter<boolean>
+    placement: MaybeRefOrGetter<FloatingPlacement>
+    offset: MaybeRefOrGetter<number | undefined>
+    closeOnOutsideClick?: MaybeRefOrGetter<boolean>
 }
 
 const VIEWPORT_GAP = 8
@@ -44,7 +44,7 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
     }
 
     const position = ref({ top: 0, left: 0 })
-    const side = ref(placement().side)
+    const side = ref(toValue(placement).side)
     const triggerWidth = ref(0)
 
     const calcPosition = () => {
@@ -57,8 +57,8 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
             width: panel?.offsetWidth ?? 0,
             height: panel?.offsetHeight ?? 0
         }
-        const offsetVal = offset() ?? DEFAULT_OFFSET
-        const { side: prefSide, align = 'center' } = placement()
+        const offsetVal = toValue(offset) ?? DEFAULT_OFFSET
+        const { side: prefSide, align = 'center' } = toValue(placement)
         const vw = window.innerWidth
         const vh = window.innerHeight
 
@@ -95,22 +95,22 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
         side.value = finalSide
     }
 
-    const handleViewportChange = () => visible() && calcPosition()
+    const handleViewportChange = () => toValue(visible) && calcPosition()
     const handleScroll = (ev: Event) => {
-        if (!visible()) return
+        if (!toValue(visible)) return
         if (ev.target instanceof Node && panelRef.value?.contains(ev.target)) return
         calcPosition()
     }
     const handleMouseDown = (ev: MouseEvent) => {
-        if (!visible()) return
-        if (!closeOnOutsideClick?.()) return
+        if (!toValue(visible)) return
+        if (!toValue(closeOnOutsideClick)) return
         const target = ev.target
         if (!(target instanceof Node)) return
         if (triggerRef.value?.contains(target) || panelRef.value?.contains(target)) return
         if (isInDescendant(instance, target)) return
         onClose()
     }
-    const handleKeyDown = (ev: KeyboardEvent) => ev.key === 'Escape' && visible() && onClose()
+    const handleKeyDown = (ev: KeyboardEvent) => ev.key === 'Escape' && toValue(visible) && onClose()
 
     let attached = false
     const attach = () => {
@@ -134,7 +134,7 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
         document.removeEventListener('keydown', handleKeyDown)
     }
 
-    watch(visible, val => {
+    watch(() => toValue(visible), val => {
         if (!val) return detach()
         attach()
         calcPosition()
@@ -142,7 +142,7 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
     }, { flush: 'pre' })
 
     useMounted(() => {
-        if (visible()) {
+        if (toValue(visible)) {
             attach()
             nextTick(calcPosition)
         }
