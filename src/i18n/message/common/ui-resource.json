@@ -15,7 +15,9 @@
         "date": {
             "startDate": "Start date",
             "endDate": "End date"
-        }
+        },
+        "nSelected": "{n} items selected",
+        "noData": "No data"
     },
     "ja": {
         "date": {

@@ -5,6 +5,8 @@ export type UiMessage = {
         startDate: string
         endDate: string
     }
+    nSelected: string
+    noData: string
 }
 
 const uiMessages = resource satisfies Messages<UiMessage>
