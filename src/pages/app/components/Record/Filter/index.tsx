@@ -34,7 +34,8 @@ const _default = defineComponent<{}>(() => {
             default: () => <>
                 <InputFilter
                     class='w-45'
-                    defaultValue={filter.query}
+                    query={filter.query}
+                    placeholder='example.com'
                     onSearch={str => filter.query = str}
                 />
                 <DateRangeFilter

@@ -13,7 +13,7 @@ type DatePickerProps = AttrProps & ModelValue<Day | undefined>
     & Pick<CalendarPanelProps, 'weekStart' | 'today' | 'min' | 'max'>
     & {
         clearable?: boolean
-        onMonChange?: ArgCallback<Month>
+        onMonthChange?: ArgCallback<Month>
     }
 
 type TriggerProps = {
@@ -77,11 +77,11 @@ export const DatePicker = defineComponent<DatePickerProps>((props, { slots }) =>
                         min={props.min}
                         max={props.max}
                         onChange={pickDate}
-                        onMonthChange={props.onMonChange}
+                        onMonthChange={props.onMonthChange}
                         v-slots={{ cell: slots.cell }}
                     />
                 )
             }}
         />
     )
-}, { props: ['modelValue', 'weekStart', 'today', 'clearable', 'min', 'max', 'onChange', 'onMonChange'] })
+}, { props: ['modelValue', 'weekStart', 'today', 'clearable', 'min', 'max', 'onChange', 'onMonthChange'] })

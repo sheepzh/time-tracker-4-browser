@@ -72,8 +72,8 @@ const _default = defineComponent(() => {
         <Flex justify="space-between" gap={10}>
             <Flex gap={10}>
                 <InputFilter
-                    width={200}
-                    defaultValue={filter.query}
+                    class='w-50'
+                    query={filter.query}
                     placeholder={t(msg => msg.limit.item.condition)}
                     onSearch={val => filter.query = val}
                 />

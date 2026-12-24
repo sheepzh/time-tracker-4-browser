@@ -7,13 +7,13 @@
 import { getOption } from '@api/sw/option'
 import RemoteFloat from '@app/Layout/RemoteFloat'
 import { Lock } from '@element-plus/icons-vue'
-import { css } from '@emotion/css'
-import { useDocumentVisibility } from '@hooks'
+import { onDocVisible } from '@hooks'
 import { fmtHourMinute, t as t_, tN, type I18nKey } from '@i18n'
 import sharedMessages, { type SharedMessage } from '@i18n/message/common/shared'
-import { Button, Icon, Typo } from '@pages/ui'
+import { Button, Icon, Select, Typo } from '@pages/ui'
 import { MILL_PER_MINUTE } from '@util/day'
-import { ElMessage, ElMessageBox, ElSelect, useNamespace } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { isNumber } from 'typescript-guard'
 import { computed, defineComponent, inject, onBeforeUnmount, ref, watch } from 'vue'
 import { routerViewLocationKey } from 'vue-router'
 
@@ -82,9 +82,8 @@ export const releaseLock = () => {
 }
 
 const useDataLock = () => {
-    const visibility = useDocumentVisibility()
-    watch(visibility, () => {
-        if (visibility.value !== 'visible' || !passed.value) return
+    onDocVisible(() => {
+        if (!passed.value) return
         const expireVal = readExpire()
         if (expireVal && expireVal > Date.now()) return
         check()
@@ -101,13 +100,6 @@ const MINUTE_PER_HOUR = 60
 const DURATIONS: number[] = [
     DEFAULT_DURATION, 30, MINUTE_PER_HOUR * 2, MINUTE_PER_HOUR * 24,
 ]
-
-const INPUT_NS = useNamespace('input')
-const MODAL_CLS = css`
-    & .${INPUT_NS.e('inner')} {
-        background: 0;
-    }
-`
 
 const DataLock = defineComponent<{}>((_, { slots }) => {
     const { passed, check, unlock } = useDataLock()
@@ -128,15 +120,14 @@ const DataLock = defineComponent<{}>((_, { slots }) => {
         confirmButtonText: t(msg => msg.dataLock.unlock),
         showInput: true,
         inputType: "password",
-        modalClass: MODAL_CLS,
         message: () => (
             <div class='flex gap-1 items-center'>
                 {tN(sharedMessages, {
                     key: msg => msg.dataLock.durationLabel,
-                    param: <ElSelect
+                    param: <Select
                         modelValue={duration.value}
-                        style={{ width: '130px' }}
-                        onChange={val => duration.value = val}
+                        class='w-32.5'
+                        onChange={val => isNumber(val) && (duration.value = val)}
                         options={DURATIONS.map(value => ({ value, label: fmtHourMinute(value) }))}
                     />,
                 })}
@@ -153,24 +144,20 @@ const DataLock = defineComponent<{}>((_, { slots }) => {
         },
     }).catch(() => { })
 
-    return () => {
-        if (!enabled.value) return slots.default?.()
-        if (passed.value === undefined) return null
-        return (
-            <div class='flex flex-col relative w-full h-full'>
-                {passed.value ? <>
-                    {slots.default?.()}
-                    <RemoteFloat />
-                </> : (
-                    <div class='flex flex-col items-center justify-center gap-3.5 h-full'>
-                        <Icon class='text-4xl text-fg-weak'><Lock /></Icon>
-                        <Typo class='text-xs text-info'>{t(msg => msg.dataLock.tip)}</Typo>
-                        <Button size="small" onClick={verify}>{t(msg => msg.dataLock.unlock)}</Button>
-                    </div>
-                )}
-            </div>
-        )
-    }
+    return () => enabled.value && passed.value === undefined ? null : (
+        <div class='flex flex-col relative w-full h-full'>
+            {!enabled.value || passed.value ? <>
+                {slots.default?.()}
+                {enabled.value && <RemoteFloat />}
+            </> : (
+                <div class='flex flex-col items-center justify-center gap-3.5'>
+                    <Icon class='text-4xl text-fg-weak'><Lock /></Icon>
+                    <Typo class='text-xs text-info'>{t(msg => msg.dataLock.tip)}</Typo>
+                    <Button size="small" onClick={verify}>{t(msg => msg.dataLock.unlock)}</Button>
+                </div>
+            )}
+        </div>
+    )
 })
 
 export default DataLock

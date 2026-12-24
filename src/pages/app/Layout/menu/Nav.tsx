@@ -40,12 +40,12 @@ const _default = defineComponent<{}>(() => {
     onBeforeMount(() => initTitle(router))
 
     return () => (
-        <div class='h-full bg-(--el-menu-bg-color) px-5 text-(--el-menu-text-color)'>
+        <div class='h-full bg-menu-surface px-5 text-menu-fg'>
             <div class='flex h-14 items-center justify-between gap-2'>
                 <div class='flex min-w-0 items-center gap-5'>
                     <img class='size-6' src={getIconUrl()} />
                     <nav class='flex min-w-0 items-center'>
-                        <span class='whitespace-nowrap text-sm font-bold tracking-wide text-fg'>
+                        <span class='whitespace-nowrap text-sm font-bold tracking-wide text-menu-fg'>
                             {t(msg => msg.meta.name)}
                         </span>
                         {!!title.value && <>
@@ -61,11 +61,11 @@ const _default = defineComponent<{}>(() => {
                 </div>
             </div>
             <div v-show={showMenu.value} class='absolute left-0 top-14 z-9999 w-screen max-h-[calc(100vh-56px)]'>
-                <ul class="m-0 list-none bg-(--el-menu-bg-color) ps-0 pb-2.5">
+                <ul class="m-0 list-none bg-menu-surface ps-0 pb-2.5">
                     {menus.map(item => (
                         <li
                             key={indexOfItem(item)}
-                            class='flex h-12 cursor-pointer items-center gap-1.5 px-5 hover:bg-(--el-menu-hover-bg-color)'
+                            class='flex h-12 cursor-pointer items-center gap-1.5 px-5 hover:bg-menu-hover'
                             onClick={() => handleItemClick(item)}
                         >
                             <span class='flex w-6 justify-center'>

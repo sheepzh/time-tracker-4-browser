@@ -138,7 +138,7 @@ export const FilterContainer: FunctionalComponent = (_, { slots }) => (
 )
 
 export const ContentCard: FunctionalComponent<{}> = (_, { slots }) =>
-    <Card class='flex-1 h-0' bodyClass='h-full box-border' v-slots={slots} />
+    <Card class='flex-1 h-0' bodyClass='flex flex-col w-full flex-1 gap-6 box-border' v-slots={slots} />
 
 export const ContentContainer: FunctionalComponent<{}> = (_, { slots: { default: children, filter, action, content } }) => (
     <div class='flex flex-col flex-1 w-full min-h-0 box-border gap-3.5'>

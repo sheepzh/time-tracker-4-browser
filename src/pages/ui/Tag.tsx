@@ -22,7 +22,7 @@ export const Tag: FunctionalComponent<Props> = (
         {...attrs}
         class={[
             'ui-tag inline-flex items-center justify-center align-middle box-border relative',
-            'text-xs leading-none whitespace-nowrap rounded border border-solid',
+            'text-xs leading-normal whitespace-nowrap rounded border border-solid',
             size === 'small' && 'h-5 px-1.75',
             size === 'default' && 'h-6 px-2.25',
             size === 'large' && 'h-8 px-2.75',

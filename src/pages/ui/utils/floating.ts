@@ -22,7 +22,7 @@ const VIEWPORT_GAP = 8
 const DEFAULT_OFFSET = 12
 
 type Instance = {
-    panel: () => HTMLElement | undefined
+    panel: MaybeRefOrGetter<HTMLElement | undefined>
     parent?: Instance
 }
 
@@ -30,7 +30,7 @@ const ACTIVE_INSTANCES = new Set<Instance>()
 
 const isInDescendant = (instance: Instance, target: Node): boolean =>
     [...ACTIVE_INSTANCES].some(candidate => {
-        if (candidate === instance || !candidate.panel()?.contains(target)) return false
+        if (candidate === instance || !toValue(candidate.panel)?.contains(target)) return false
         let ancestor = candidate.parent
         while (ancestor && ancestor !== instance) ancestor = ancestor.parent
         return ancestor === instance
@@ -39,9 +39,7 @@ const isInDescendant = (instance: Instance, target: Node): boolean =>
 export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOutsideClick }: Options) => {
     const triggerRef = ref<HTMLElement>()
     const panelRef = ref<HTMLElement>()
-    const instance: Instance = {
-        panel: () => panelRef.value
-    }
+    const instance: Instance = { panel: panelRef }
 
     const position = ref({ top: 0, left: 0 })
     const side = ref(toValue(placement).side)
@@ -117,7 +115,7 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
         if (attached) return
         attached = true
         const trigger = triggerRef.value
-        trigger && (instance.parent = [...ACTIVE_INSTANCES].find(c => c.panel()?.contains(trigger)))
+        trigger && (instance.parent = [...ACTIVE_INSTANCES].find(c => toValue(c.panel)?.contains(trigger)))
         ACTIVE_INSTANCES.add(instance)
         window.addEventListener('resize', handleViewportChange)
         window.addEventListener('scroll', handleScroll, true)

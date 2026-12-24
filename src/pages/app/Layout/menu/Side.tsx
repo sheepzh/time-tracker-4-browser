@@ -54,7 +54,7 @@ const _default = defineComponent(() => {
     const menus = menuGroups()
 
     return () => (
-        <div class='flex h-full flex-col bg-(--el-menu-bg-color) text-fg-strong'>
+        <div class='flex h-full flex-col bg-menu-surface text-fg-strong'>
             <div class={['flex items-center gap-2.5 p-[20px_22px]', collapsed.value && 'justify-center']}>
                 <img class='size-8' src={getIconUrl()} />
                 <span v-show={!collapsed.value} class='text-base font-bold tracking-wide'>

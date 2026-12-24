@@ -5,7 +5,8 @@ import { Icon } from './Icon'
 import type { AttrProps } from './utils/common'
 import { FORM_ITEM_ERROR } from './utils/form'
 
-type InputProps = AttrProps & ModelValue<string> & {
+type InputProps = AttrProps & {
+    modelValue?: string
     password?: boolean
     size?: 'small' | 'default'
     placeholder?: string
@@ -16,7 +17,7 @@ type InputProps = AttrProps & ModelValue<string> & {
     showPassword?: boolean
     prefixIcon?: Component
     wrapperClass?: ClassValue
-    onClear?: NoArgCallback
+    onChange?: ArgCallback<string>
     onFocus?: ArgCallback<FocusEvent>
     onBlur?: ArgCallback<FocusEvent>
     onKeydown?: ArgCallback<KeyboardEvent>
@@ -28,7 +29,7 @@ export type InputInstance = {
     select: NoArgCallback
 }
 
-export const Input = defineComponent<InputProps>((props, { slots, attrs: { class: cls, style: _, ...attrs }, expose }) => {
+export const Input = defineComponent<InputProps>((props, { slots, attrs: { class: cls, style, ...attrs }, expose }) => {
     const text = toRef(props, 'modelValue', '')
     const size = toRef(props, 'size', 'default')
     const formItemError = inject(FORM_ITEM_ERROR, undefined)
@@ -38,7 +39,6 @@ export const Input = defineComponent<InputProps>((props, { slots, attrs: { class
     const clearable = computed(() => !!text.value && !!props.clearable && !props.disabled && !props.readonly)
     const pswEnabled = computed(() => !!props.password && !!props.showPassword && !props.disabled)
     const pswVisible = ref(false)
-
 
     const onInput = ({ target }: Event) => {
         if (composing.value || !(target instanceof HTMLInputElement)) return
@@ -69,17 +69,17 @@ export const Input = defineComponent<InputProps>((props, { slots, attrs: { class
                 cls ?? 'w-full',
                 props.disabled && 'cursor-not-allowed',
             ]}
+            style={style}
         >
             <div class={[
                 'flex flex-1 items-center box-border gap-1 min-w-0 border border-solid rounded transition-colors duration-100',
-                props.size === 'small' && 'min-h-6 px-2 text-xs',
-                props.size === 'default' && 'min-h-8 px-2.5 text-sm',
+                size.value === 'small' && 'min-h-6 px-2 text-xs',
+                size.value === 'default' && 'min-h-8 px-2.5 text-sm',
                 props.disabled
                     ? 'border-line-lighter bg-fill-light'
                     : formItemError?.value
                         ? 'border-danger bg-surface'
                         : 'border-line bg-surface hover:border-primary focus-within:border-primary',
-                slots.append && 'rounded-e-none',
                 props.wrapperClass,
             ]}>
                 {(slots.prefix || props.prefixIcon) && (
@@ -129,7 +129,7 @@ export const Input = defineComponent<InputProps>((props, { slots, attrs: { class
                         {pswEnabled.value && <span
                             class={[
                                 'inline-flex items-center cursor-pointer transition-colors hover:text-fg-weak',
-                                text.value && 'invisible',
+                                !text.value && 'invisible',
                             ]}
                             onMousedown={ev => ev.preventDefault()}
                             onMouseup={ev => ev.preventDefault()}
@@ -140,14 +140,6 @@ export const Input = defineComponent<InputProps>((props, { slots, attrs: { class
                     </span>
                 )}
             </div>
-            {slots.append && <div
-                class={[
-                    'inline-flex flex-none items-center justify-center box-border whitespace-nowrap px-5',
-                    'bg-fill-light text-fg-weak border-0 border-e border-t border-b border-solid border-line rounded-e',
-                ]}
-            >
-                {slots.append()}
-            </div>}
         </div>
     )
 })
