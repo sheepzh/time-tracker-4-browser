@@ -99,7 +99,7 @@ const useTimeInput = (source: Ref<number | undefined>) => {
 
     const reset = () => {
         const secs = source.value ?? 0
-        setHour(Math.floor(secs / 3600) % 24)
+        setHour(Math.floor(secs / 3600))
         setMinute(Math.floor(secs / 60) % 60)
         setSecond(secs % 60)
     }
