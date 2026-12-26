@@ -6,8 +6,8 @@
  */
 import { getOption } from "@api/sw/option"
 import ColumnHeader from "@app/components/common/ColumnHeader"
-import ContentCard from '@app/components/common/ContentCard'
 import { useDelayDuration, useLimitAction, useLimitData } from "@app/components/Limit/context"
+import { ContentCard } from '@app/Layout/Content'
 import { locale, t, tWeekDays } from '@app/locale'
 import { Delete, Edit } from '@element-plus/icons-vue'
 import { localRef, useDayOffset, useRequest } from '@hooks'

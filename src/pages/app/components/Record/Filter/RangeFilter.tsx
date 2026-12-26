@@ -1,19 +1,13 @@
 import { t } from '@app/locale'
-import { ArrowDown, Filter } from '@element-plus/icons-vue'
-import { useShadow, useSwitch } from '@hooks'
+import { useShadow } from '@hooks'
 import { Flex } from '@pages/components'
 import { MILL_PER_HOUR, MILL_PER_MINUTE } from '@util/day'
 import { DURATION_CONFIG, type DurationUnit } from '@util/duration'
-import { ElBadge, ElButton, ElForm, ElFormItem, ElInput, ElPopover, ElSelect } from 'element-plus'
-import { computed, type CSSProperties, defineComponent, type FunctionalComponent, ref, watch } from 'vue'
+import { ElButton, ElForm, ElFormItem, ElInput, ElSelect } from 'element-plus'
+import { type CSSProperties, defineComponent, type FunctionalComponent, ref, watch } from 'vue'
+import { useRecord } from '../context'
 
 type Value = Tuple<number | undefined, 2>
-
-type Props = {
-    time?: Value
-    focus?: Value
-    onChange?: (time?: Value, focus?: Value) => void
-}
 
 const PRECISIONS: Record<DurationUnit, number> = {
     h: 2,
@@ -136,21 +130,10 @@ const TimeRangeInput: FunctionalComponent<ModelValue<Value | undefined>> = ({ mo
     />
 </>
 
-const BTN_STYLE: CSSProperties = { padding: '8px' }
-const Button: FunctionalComponent<{ handleClick?: NoArgCallback, popup: boolean, filtered: boolean }> = props => {
-    const { handleClick, popup, filtered } = props
-    const button = <ElButton plain icon={popup ? ArrowDown : Filter} style={BTN_STYLE} onClick={handleClick} />
-    return filtered ? <ElBadge isDot>{button}</ElBadge> : button
-}
-
-const RangeFilter = defineComponent<Props>(props => {
-    const [time, setTime, resetTime] = useShadow(() => props.time)
-    const [focus, setFocus, resetFocus] = useShadow(() => props.focus)
-    const filtered = computed(() => {
-        const { focus, time } = props
-        return (focus?.[0] ?? focus?.[1] ?? time?.[0] ?? time?.[1]) !== undefined
-    })
-    const [visible, , close, toggle] = useSwitch(false)
+const RangeFilter = defineComponent<{ onClose?: NoArgCallback }>(props => {
+    const { filter } = useRecord()
+    const [time, setTime, resetTime] = useShadow(() => filter.timeRange)
+    const [focus, setFocus, resetFocus] = useShadow(() => filter.focusRange)
 
     const focusInput = ref<FocusRangeInputInstance>()
 
@@ -161,54 +144,40 @@ const RangeFilter = defineComponent<Props>(props => {
     }
 
     const onConfirm = () => {
-        props.onChange?.(time.value, focus.value)
-        close()
+        filter.timeRange = time.value
+        filter.focusRange = focus.value
+        props.onClose?.()
     }
 
     const onCancel = () => {
         resetFocus()
         resetTime()
-        close()
+        props.onClose?.()
     }
 
     return () => (
-        <ElPopover
-            visible={visible.value}
-            trigger='click'
-            width={320}
-            persistent={false}
-            v-slots={{
-                default: () => (
-                    <Flex column gap={10}>
-                        <ElForm labelWidth={80} labelPosition='left' size='small'>
-                            <ElFormItem label={t(msg => msg.item.focus)}>
-                                <FocusRangeInput ref={focusInput} modelValue={focus.value} onChange={setFocus} />
-                            </ElFormItem>
-                            <ElFormItem label={t(msg => msg.item.time)}>
-                                <TimeRangeInput modelValue={time.value} onChange={setTime} />
-                            </ElFormItem>
-                        </ElForm>
-                        <Flex justify='end'>
-                            <ElButton text size='small' onClick={onCancel}>
-                                {t(msg => msg.button.cancel)}
-                            </ElButton>
-                            <ElButton size='small' type='info' onClick={onClear}>
-                                {t(msg => msg.button.clear)}
-                            </ElButton>
-                            <ElButton size='small' type='primary' onClick={onConfirm}>
-                                {t(msg => msg.button.confirm)}
-                            </ElButton>
-                        </Flex>
-                    </Flex>
-                ),
-                reference: () => (
-                    <Flex align='center' justify='center'>
-                        <Button popup={visible.value} filtered={filtered.value} handleClick={toggle} />
-                    </Flex>
-                )
-            }}
-        />
+        <Flex column gap={10}>
+            <ElForm labelWidth={80} labelPosition='left' size='small'>
+                <ElFormItem label={t(msg => msg.item.focus)}>
+                    <FocusRangeInput ref={focusInput} modelValue={focus.value} onChange={setFocus} />
+                </ElFormItem>
+                <ElFormItem label={t(msg => msg.item.time)}>
+                    <TimeRangeInput modelValue={time.value} onChange={setTime} />
+                </ElFormItem>
+            </ElForm>
+            <Flex justify='end'>
+                <ElButton text size='small' onClick={onCancel}>
+                    {t(msg => msg.button.cancel)}
+                </ElButton>
+                <ElButton size='small' type='info' onClick={onClear}>
+                    {t(msg => msg.button.clear)}
+                </ElButton>
+                <ElButton size='small' type='primary' onClick={onConfirm}>
+                    {t(msg => msg.button.confirm)}
+                </ElButton>
+            </Flex>
+        </Flex>
     )
-}, { props: ['time', 'focus', 'onChange'] })
+}, { props: ['onClose'] })
 
 export default RangeFilter

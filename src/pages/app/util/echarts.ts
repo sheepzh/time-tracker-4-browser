@@ -1,10 +1,15 @@
-import { getCssVariable } from "@pages/util/style"
+import { getCssVariable, getSecondaryTextColor } from "@pages/styles/variable"
+import { fmtDur } from '@pages/util/time'
 import { range } from "@util/array"
+import { MILL_PER_HOUR } from '@util/day'
 import { isRecord } from '@util/guard'
 import { truthy } from '@util/lang'
 import { addVector, multiTuple, subVector } from "@util/tuple"
+import type { YAxisComponentOption } from 'echarts'
 import { type LinearGradientObject } from "echarts"
 import type { TopLevelFormatterParams, ZRColor } from "echarts/types/dist/shared"
+import type { AxisBaseOption } from 'echarts/types/src/coord/axisCommonTypes.js'
+import type { LabelCommonOption, ZRLineType } from 'echarts/types/src/util/types.js'
 import { createGuard } from 'typescript-guard'
 
 const splitColorVectors = (vectorRange: Tuple<Vector<3>, 2>, count: number, gradientFactor?: number): Vector<3>[] => {
@@ -20,6 +25,8 @@ const splitColorVectors = (vectorRange: Tuple<Vector<3>, 2>, count: number, grad
         return addVector(v1, multiTuple(delta, t))
     })
 }
+
+export const LEGEND = { swatchSize: 10, labelSize: 12 }
 
 type StepColorOption = {
     startColor?: string
@@ -55,8 +62,10 @@ const cvtColor2Vector = (color: string): Vector<3> => {
 }
 
 export const getSeriesPalette = (): string[] => truthy(
-    ...range(4).map(idx => getCssVariable(`--echarts-series-color-${idx + 1}`))
+    ...range(7).map(idx => getCssVariable(`--echarts-series-color-${idx + 1}`))
 )
+
+export const getOtherColor = () => getCssVariable('--echarts-series-color-other')
 
 const linearGradientColor = (color1: string, color2: string): LinearGradientObject => ({
     type: "linear",
@@ -77,11 +86,6 @@ export const getLineSeriesPalette = (): Tuple<LinearGradientObject, 3> => ([
 export const getCompareColor = (): [string?, string?] => ([
     getCssVariable('--echarts-compare-color-1'),
     getCssVariable('--echarts-compare-color-2'),
-])
-
-export const getDiffColor = (): [incColor?: string, decColor?: string] => ([
-    getCssVariable('--echarts-increase-color'),
-    getCssVariable('--echarts-decrease-color'),
 ])
 
 const getDotColor = (color?: ZRColor): string => {
@@ -114,11 +118,12 @@ export const tooltipSpaceLine = (height: number = 4): string => {
 
 export const getPieBorderColor = () => getCssVariable('--echarts-pie-border-color')
 
-export function parseValueOfFormatter(params: TopLevelFormatterParams) {
-    const param = Array.isArray(params) ? params[0] : params
-    const { data } = param ?? {}
+export const getTooltipValue = (params: TopLevelFormatterParams) => {
+    const { data } = getTooltipParam(params) ?? {}
     return isRecord(data) ? data.value : undefined
 }
+
+export const getTooltipParam = (p: TopLevelFormatterParams) => Array.isArray(p) ? p[0] : p
 
 export type CalendarValue = [
     x: number,
@@ -134,3 +139,41 @@ export const isCalendarValue = createGuard<CalendarValue>(v =>
     && typeof v[2] === 'number'
     && typeof v[3] === 'string'
 )
+
+export const trendColor = (rising: boolean) => `--echarts-${rising ? 'increase' : 'decrease'}-color`
+
+export const getAxisPointColor = () => getCssVariable('--echarts-axis-pointer-color')
+
+export const axisLabelBase = (): LabelCommonOption => ({
+    color: getSecondaryTextColor(),
+    fontSize: 11,
+})
+
+export const axisBase = (): Pick<AxisBaseOption, 'axisTick' | 'axisLine'> => ({
+    axisTick: { show: false },
+    axisLine: { show: false },
+})
+
+const axisSplitLine = (type?: ZRLineType): Exclude<AxisBaseOption['splitLine'], undefined> => ({
+    lineStyle: {
+        color: getCssVariable('--echarts-axis-split-color'),
+        type,
+    }
+})
+
+export const hourAxis = (maxMills: number): YAxisComponentOption => {
+    const hours = Math.max(1, maxMills / MILL_PER_HOUR)
+    const step = [1, 2, 5, 10, 20, 50, 100, 200].find(hour => hour >= hours / 2) ?? Math.ceil(hours / 2)
+    return {
+        ...axisBase(),
+        type: 'value',
+        min: 0,
+        max: Math.ceil(hours / step) * step * MILL_PER_HOUR,
+        interval: step * MILL_PER_HOUR,
+        axisLabel: {
+            ...axisLabelBase(),
+            formatter: val => fmtDur(val, { format: 'hour', fraction: 0 }),
+        },
+        splitLine: axisSplitLine(),
+    }
+}

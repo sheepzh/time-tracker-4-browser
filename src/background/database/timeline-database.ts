@@ -1,4 +1,4 @@
-import { MILL_PER_SECOND, StatDay } from '@util/day'
+import { Day, MILL_PER_SECOND } from '@util/day'
 import { BaseIDBStorage, iterateCursor, req2Promise, type Index, type IndexResult, type Key } from './common/indexed-storage'
 
 type TimelineCondition = {
@@ -14,7 +14,7 @@ const KEEP_RANGE_DAYS = 366
 // If two tick with the same host is near 1 sec, then merge them to one
 const MERGE_THRESHOLD = MILL_PER_SECOND
 
-const nextMidnight = (ts: number) => StatDay.ofLabel(new Date(ts)).next().toLabel().getTime()
+const nextMidnight = (ts: number) => Day.ofLabel(new Date(ts)).next().toLabel().getTime()
 
 const canMerge = (exist: tt4b.timeline.Tick, tick: tt4b.timeline.Tick) => {
     const { start: existStart, duration: existDur, host: existHost } = exist
@@ -37,10 +37,10 @@ type IndexCoverage = {
 }
 
 class CleanThrottle {
-    private lastDate?: StatDay
+    private lastDate?: Day
 
     tryClean(doClean: () => void): void {
-        const today = StatDay.ofLabel(new Date())
+        const today = Day.ofLabel(new Date())
         if (this.lastDate?.equals(today)) return
         this.lastDate = today
         doClean()
@@ -112,7 +112,7 @@ class TimelineDatabase extends BaseIDBStorage<tt4b.timeline.Tick> {
         // Cleanup outdated ticks periodically
         this.cleanThrottle.tryClean(() => this.withStore(store => {
             const index = this.assertIndex(store, 'start')
-            const cutoff = StatDay.ofLabel(new Date()).addDays(-KEEP_RANGE_DAYS).startTime(0)
+            const cutoff = Day.ofLabel(new Date()).addDays(-KEEP_RANGE_DAYS).startTime(0)
             const req = index.openCursor(IDBKeyRange.upperBound(cutoff, true))
             iterateCursor(req, cursor => { cursor.delete() })
         }, 'readwrite').catch(e => console.error('Failed to cleanup outdated ticks', e)))

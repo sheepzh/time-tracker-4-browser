@@ -1,7 +1,7 @@
 import { t } from '@app/locale'
 import { Delete } from '@element-plus/icons-vue'
 import { ConfirmButton, Flex } from '@pages/components'
-import { getColor } from '@pages/util/style'
+import { getColor } from '@pages/styles/variable'
 import { fmtDur } from '@pages/util/time'
 import { ElButton, ElTable, ElTableColumn, ElTag, ElText, type RenderRowData } from 'element-plus'
 import { type CSSProperties, defineComponent, type FunctionalComponent } from 'vue'
@@ -94,7 +94,7 @@ const Table = defineComponent<{}>(() => {
                     </ElButton>
                     <ConfirmButton
                         buttonText={t(msg => msg.button.delete)}
-                        buttonProps={{ size: 'small', type: 'danger', icon: Delete, link: true }}
+                        buttonProps={{ size: 'small', type: 'danger', icon: Delete, effect: 'link' }}
                         onConfirm={() => remove(row.id)}
                     />
                 </>}

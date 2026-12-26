@@ -5,7 +5,7 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { MILL_PER_MINUTE, StatDay } from './day'
+import { Day, MILL_PER_MINUTE } from './day'
 
 export const MINUTE_PER_PERIOD = 15
 export const PERIOD_PER_DATE = 24 * 60 / MINUTE_PER_PERIOD
@@ -34,7 +34,7 @@ export function after(key: tt4b.period.Key, orderCount: number): tt4b.period.Key
     return { year: newDay.year, month: newDay.month, date: newDay.day, order: newOrder }
 }
 
-export const getDateString = (key: tt4b.period.Key) => StatDay.ofPeriod(key).toString()
+export const getDateString = (key: tt4b.period.Key) => Day.ofPeriod(key).toString()
 
 export function rowOf(endKey: tt4b.period.Key, duration?: number, milliseconds?: number): tt4b.period.Row {
     duration = duration || 1

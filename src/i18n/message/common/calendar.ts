@@ -8,10 +8,6 @@
 import resource from './calendar-resource.json'
 
 export type CalendarMessage = {
-    label: {
-        startDate: string
-        endDate: string
-    }
     range: {
         everyday: string
         today: string
@@ -20,6 +16,7 @@ export type CalendarMessage = {
         thisMonth: string
         lastWeek: string
         lastDays: string
+        priorDays: string
         tillYesterday: string
         tillDaysAgo: string
         allTime: string

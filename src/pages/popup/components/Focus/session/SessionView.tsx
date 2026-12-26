@@ -55,7 +55,7 @@ const SessionView = defineComponent<Props>(props => {
                         <ElText size='small' type='info'>
                             {progress.value[1].toFixed(1)}%
                         </ElText>
-                        <ElTag round effect='light' size='small' type='info'>
+                        <ElTag round size='small' type='info'>
                             {t(msg => msg.focus[props.session.phase === 'break' ? 'break' : 'duration'])}
                         </ElTag>
                     </Flex>

@@ -1,34 +1,23 @@
 import HostAlert from "@app/components/common/HostAlert"
-import { Flex } from '@pages/components'
+import { Scrollbar } from '@pages/ui'
 import { SiteMap } from "@util/site"
-import { ElScrollbar } from "element-plus"
-import { computed, defineComponent, StyleValue, toRefs } from "vue"
+import type { FunctionalComponent } from "vue"
 
 type Props = {
-    modelValue: tt4b.stat.SiteRow[] | false | undefined
-    clickDisabled?: boolean
+    value?: tt4b.stat.SiteRow[]
+    disabled?: boolean
 }
 
-const TooltipSiteList = defineComponent<Props>(props => {
-    const { modelValue, clickDisabled: clickable } = toRefs(props)
-    const iconMap = computed(() => {
-        const siteMap = new SiteMap<string | undefined>()
-        const rows = modelValue.value
-        if (!rows) return siteMap
-        rows.forEach(({ siteKey, iconUrl }) => siteMap.put(siteKey, iconUrl))
-        return siteMap
-    })
-    return () => (
-        <ElScrollbar
-            maxHeight="400px"
-            height="fit-content"
-            viewStyle={{ padding: '10px 0', marginInlineEnd: '11px' } satisfies StyleValue}
-        >
-            <Flex gap={8} column>
-                {iconMap.value?.map((key, icon) => <HostAlert value={key} iconUrl={icon} clickable={!clickable} />)}
-            </Flex>
-        </ElScrollbar>
+const TooltipSiteList: FunctionalComponent<Props> = ({ disabled, value }) => {
+    const iconMap = new SiteMap<string | undefined>()
+    value?.forEach(({ siteKey, iconUrl }) => iconMap.put(siteKey, iconUrl))
+    return (
+        <Scrollbar class='h-fit max-h-100'>
+            <div class='flex flex-col gap-2 py-2.5 me-2.75'>
+                {iconMap.map((k, icon) => <HostAlert value={k} iconUrl={icon} clickable={!disabled} />)}
+            </div>
+        </Scrollbar>
     )
-}, { props: ['clickDisabled', 'modelValue'] })
+}
 
 export default TooltipSiteList

@@ -1,4 +1,4 @@
-import type { StatRange } from '@util/day'
+import type { DayRange } from '@util/day'
 
 export type Auth = {
     token?: string
@@ -31,7 +31,7 @@ export interface Coordinator<Cache> {
      *
      * @param targetCid The client id, default value is the local one in context
      */
-    download(context: CoordinatorContext<Cache>, range: StatRange, targetCid?: string): Promise<tt4b.core.Row[]>
+    download(context: CoordinatorContext<Cache>, range: DayRange, targetCid?: string): Promise<tt4b.core.Row[]>
     /**
      * Upload fragmented data to cloud
      * @param rows

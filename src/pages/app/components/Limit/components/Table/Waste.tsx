@@ -1,5 +1,6 @@
 import { t } from '@app/locale'
-import { Flex, TooltipWrapper } from '@pages/components'
+import { Flex } from '@pages/components'
+import { Tooltip } from '@pages/ui'
 import { fmtDur } from '@pages/util/time'
 import { meetLimit, meetTimeLimit } from "@util/limit"
 import { ElTag, type TagProps } from "element-plus"
@@ -18,9 +19,8 @@ const visitType = ({ count, visit }: Props): TagProps['type'] => meetLimit(count
 const Waste: FunctionalComponent<Props> = props => (
     <Flex column gap={5}>
         <div>
-            <TooltipWrapper
-                trigger="hover"
-                usePopover={props.delay.allow && !!props.time}
+            <Tooltip
+                disabled={!props.delay.allow || !props.time}
                 placement="top"
                 v-slots={{
                     content: () => `${t(msg => msg.limit.item.delayCount)}: ${props.delay.count}`,

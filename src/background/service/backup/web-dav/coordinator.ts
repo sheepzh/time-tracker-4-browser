@@ -3,7 +3,7 @@ import {
     type WebDAVAuth, type WebDAVContext,
 } from "@api/web-dav"
 import DateIterator from "@util/date-iterator"
-import { StatRange } from '@util/day'
+import { DayRange } from '@util/day'
 import { processDir } from "../common"
 import { CLIENT_FILE_NAME, convertClients2Markdown, divideByDate, parseData } from "../markdown"
 import type { Auth, Coordinator, CoordinatorContext } from '../types'
@@ -52,7 +52,7 @@ export default class WebDAVCoordinator implements Coordinator<never> {
         }
     }
 
-    async download(context: CoordinatorContext<never>, range: StatRange, targetCid?: string): Promise<tt4b.core.Row[]> {
+    async download(context: CoordinatorContext<never>, range: DayRange, targetCid?: string): Promise<tt4b.core.Row[]> {
         const dirPath = processDir(context?.ext?.dirPath)
         const davContext = prepareContext(context)
         targetCid ||= context?.cid

@@ -5,67 +5,28 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { t, tDateRangeSeparator, tYMD } from "@app/locale"
+import { t } from "@app/locale"
 import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
-import { css } from '@emotion/css'
-import { useXsState } from '@hooks'
-import { Flex } from '@pages/components'
-import { getDatePickerIconSlots } from '@pages/element-ui/rtl'
-import { ElDatePickerShortcut } from '@pages/element-ui/types'
-import { useStatToday } from '@pages/element-ui/useStatToday'
-import { StatDay, type StatRange } from '@util/day'
-import { isRtl } from '@util/document'
-import { type DatePickerProps, ElButton, ElDatePicker, ElText, useNamespace } from "element-plus"
-import { isInt } from 'typescript-guard'
-import { computed, defineComponent, type FunctionalComponent, type StyleValue, toRaw, toRef } from "vue"
+import { useDayOffset, useXsState } from '@hooks'
+import { Button, DatePicker, DateRangePicker, Typo, type DateRangePickerProps } from '@pages/ui'
+import type { Day, DayRange } from '@util/day'
+import { computed, defineComponent, toRef } from "vue"
 
-const clearShortcut = (): ElDatePickerShortcut => ({
-    text: t(msg => msg.button.clear),
-    value: [new Date(0), new Date(0)],
-})
+type Props = ModelValue<DayRange | undefined>
+    & Pick<DateRangePickerProps, 'clearable' | 'shortcuts' | 'min' | 'max'>
+    & { shiftStep?: number }
 
-export type DateRangeShortcut = { text: string, value: StatRange }
-
-type Props = ModelValue<StatRange | undefined>
-    & PartialPick<DatePickerProps, 'startPlaceholder' | 'endPlaceholder' | 'clearable'>
-    & {
-        shortcuts?: DateRangeShortcut[]
-        disabledDate?: (d: StatDay) => boolean
-        shiftStep?: number
-    }
-
-const ALL_PROPS: (keyof Props)[] = [
-    "clearable", "disabledDate", "endPlaceholder", "modelValue", "onChange", "shortcuts", "shiftStep", "startPlaceholder",
-]
-
-const ARROW_BTN_STYLE: StyleValue = {
-    padding: '8px 5px',
-}
-
-const usePopperStyle = () => {
-    const pickerPanelNs = useNamespace('picker-panel')
-    return css`
-        & {
-            .${pickerPanelNs.e('sidebar')} {
-                width: 130px !important;
-            }
-            .${pickerPanelNs.b()} [slot="sidebar"] + .${pickerPanelNs.e('body')},
-            .${pickerPanelNs.e('sidebar')} + .${pickerPanelNs.e('body')} {
-                margin-inline-start: 130px !important
-            }
-        }
-    `
-}
+const ALL_PROPS: (keyof Props)[] = ["clearable", "max", "min", "modelValue", "onChange", "shortcuts", "shiftStep"]
 
 const useRange = (props: Props) => {
     const backwardDisabled = computed(() => {
         const start = props.modelValue?.start
-        return !start || !!props.disabledDate?.(start.prev())
+        return !start || (!!props.min && start <= props.min)
     })
 
     const forwardDisabled = computed(() => {
         const end = props.modelValue?.end
-        return !end || !!props.disabledDate?.(end.next())
+        return !end || (!!props.max && end >= props.max)
     })
 
     const shift = (multiple: number) => {
@@ -78,161 +39,71 @@ const useRange = (props: Props) => {
     const shortcuts = computed(() => {
         const { shortcuts } = props
         if (!shortcuts?.length) return undefined
-        const items: ElDatePickerShortcut[] = shortcuts.map(({ text, value }) => ({ text, value: value.toLabels() }))
-        return clearable.value ? [...items, clearShortcut()] : items
+        return clearable.value ? [...shortcuts, { text: t(msg => msg.button.clear) }] : shortcuts
     })
 
-    const disabledDate = (date: Date) => !!props.disabledDate?.(StatDay.ofLabel(date))
-
-    return {
-        backwardDisabled, forwardDisabled,
-        shift, disabledDate,
-        clearable, shortcuts,
-    }
+    return { backwardDisabled, forwardDisabled, clearable, shortcuts, shift }
 }
 
-const cvt2Time = (data: unknown) => isInt(data) || data instanceof Date ? new Date(data) : undefined
-
 const DefaultRange = defineComponent<Props>(props => {
-    const rtl = isRtl()
-    const {
-        backwardDisabled,
-        forwardDisabled,
-        shift, disabledDate,
-        shortcuts, clearable,
-    } = useRange(props)
-    const { cellClassName, statTodayPopoverCls } = useStatToday()
-
-    const innerVal = computed(() => {
-        if (!props.modelValue) return undefined
-        const { start, end } = props.modelValue
-        return [start.toLabel(), end.toLabel()]
-    })
-
-    const handleUpdate = (innerVal: unknown) => {
-        const val = Array.isArray(innerVal) ? innerVal : []
-        const start = cvt2Time(val[0])
-        const end = cvt2Time(val[1])
-        if (!start || !end || (!start.getTime() && !end.getTime())) {
-            return props.onChange?.(undefined)
-        }
-        props.onChange?.(StatDay.ofLabel(start).rangeTo(StatDay.ofLabel(end)))
-    }
-
+    const { backwardDisabled, forwardDisabled, shortcuts, clearable, shift } = useRange(props)
+    const { today, weekStart } = useDayOffset()
     return () => (
-        <Flex gap={1} width="fit-content">
-            <ElButton
+        <div class='flex gap-px w-fit'>
+            <Button
                 disabled={backwardDisabled.value}
-                icon={rtl ? ArrowRight : ArrowLeft}
+                icon={<ArrowLeft class='rtl:-scale-x-100' />}
                 onClick={() => shift(-1)}
-                style={{
-                    ...ARROW_BTN_STYLE,
-                    ...rtl ? {
-                        borderTopLeftRadius: 0,
-                        borderBottomLeftRadius: 0,
-                    } satisfies StyleValue : {
-                        borderTopRightRadius: 0,
-                        borderBottomRightRadius: 0,
-                    } satisfies StyleValue,
-                }}
+                class='rounded-e-none! py-2! px-1.25! @max-md:hidden!'
             />
-            <ElDatePicker
-                modelValue={innerVal.value}
-                format={tYMD()}
-                type="daterange"
-                rangeSeparator={tDateRangeSeparator()}
-                disabledDate={disabledDate}
-                cellClassName={cellClassName}
+            <DateRangePicker
+                class='w-60 rounded-none @max-md:rounded'
+                modelValue={props.modelValue}
+                weekStart={weekStart.value}
+                today={today.value}
+                min={props.min}
+                max={props.max}
                 shortcuts={shortcuts.value}
-                onUpdate:modelValue={newVal => handleUpdate(toRaw(newVal))}
-                startPlaceholder={props.startPlaceholder}
-                endPlaceholder={props.endPlaceholder}
+                onChange={val => props.onChange?.(val)}
                 clearable={clearable.value}
-                style={{
-                    "--el-date-editor-width": "240px",
-                    "--el-border-radius-base": 0,
-                } satisfies StyleValue}
-                popperClass={[usePopperStyle(), statTodayPopoverCls]}
-                v-slots={getDatePickerIconSlots()}
             />
-            <ElButton
+            <Button
                 disabled={forwardDisabled.value}
-                icon={rtl ? ArrowLeft : ArrowRight}
+                icon={<ArrowRight class='rtl:-scale-x-100' />}
                 onClick={() => shift(1)}
-                style={{
-                    ...ARROW_BTN_STYLE,
-                    ...rtl ? {
-                        borderTopRightRadius: 0,
-                        borderBottomRightRadius: 0,
-                    } satisfies StyleValue : {
-                        borderTopLeftRadius: 0,
-                        borderBottomLeftRadius: 0,
-                    } satisfies StyleValue,
-                }}
+                class='rounded-s-none! py-2! px-1.25! @max-md:hidden!'
             />
-        </Flex>
+        </div>
     )
 }, { props: ALL_PROPS })
 
-type XsDatePickerProps =
-    & ModelValue<StatDay | undefined>
-    & Partial<Pick<DatePickerProps, 'placeholder' | 'disabledDate' | 'clearable' | 'cellClassName' | 'popperClass'>>
-
-const XsDatePicker: FunctionalComponent<XsDatePickerProps> = props => {
-    const inputNs = useNamespace('input')
-    const cls = css`
-        --el-date-editor-width: 120px;
-
-        & .${inputNs.e('prefix')} {
-            display: none;
-        }
-    `
-    const onChange = (unk: unknown) => {
-        const time = cvt2Time(unk)
-        props.onChange?.(time && StatDay.ofLabel(time))
-    }
-    return (
-        <ElDatePicker
-            class={cls}
-            modelValue={props.modelValue?.toLabel()}
-            onUpdate:modelValue={onChange}
-            placeholder={props.placeholder}
-            disabledDate={props.disabledDate}
-            cellClassName={props.cellClassName}
-            popperClass={props.popperClass}
-            clearable={props.clearable}
-            format={tYMD()}
-        />
-    )
-}
-
 const XsRange = defineComponent<Props>(props => {
-    const { disabledDate } = useRange(props)
-    const { cellClassName, statTodayPopoverCls } = useStatToday()
-    const onChange = (s?: StatDay, e?: StatDay) => props.onChange?.(e && s?.rangeTo(e))
-
+    const { today, weekStart } = useDayOffset()
+    const onChange = (s?: Day, e?: Day) => props.onChange?.(e && s?.rangeTo(e))
     return () => (
-        <Flex align='center' gap={2}>
-            <XsDatePicker
+        <div class='flex items-center gap-0.5'>
+            <DatePicker
+                class='w-30'
                 modelValue={props.modelValue?.start}
+                weekStart={weekStart.value}
+                today={today.value}
                 onChange={val => onChange(val, props.modelValue?.end)}
-                placeholder={props.startPlaceholder}
-                disabledDate={disabledDate}
-                cellClassName={cellClassName}
-                popperClass={statTodayPopoverCls}
+                min={props.min}
+                max={props.max}
                 clearable={props.clearable}
             />
-            <ElText>-</ElText>
-            <XsDatePicker
+            <Typo class='text-sm'>-</Typo>
+            <DatePicker
+                class='w-30'
                 modelValue={props.modelValue?.end}
+                weekStart={weekStart.value}
+                today={today.value}
                 onChange={val => onChange(props.modelValue?.start, val)}
-                placeholder={props.endPlaceholder}
-                disabledDate={disabledDate}
-                cellClassName={cellClassName}
-                popperClass={statTodayPopoverCls}
+                min={props.min}
+                max={props.max}
                 clearable={props.clearable}
             />
-        </Flex>
+        </div>
     )
 }, { props: ALL_PROPS })
 

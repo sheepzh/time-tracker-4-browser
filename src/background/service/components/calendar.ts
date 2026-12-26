@@ -1,4 +1,4 @@
-import { StatDay } from '@util/day'
+import { Day } from '@util/day'
 import optionHolder from './option-holder'
 
 function getDefaultWeekStart(locale: tt4b.option.LocaleOption): tt4b.WeekStart {
@@ -12,7 +12,7 @@ export async function getWeekStartDay(): Promise<tt4b.WeekStart> {
     return weekStart === 'default' ? getDefaultWeekStart(locale) : weekStart
 }
 
-export async function getToday(): Promise<StatDay> {
+export async function getToday(): Promise<Day> {
     const { dayStart } = await optionHolder.get()
-    return StatDay.today(dayStart)
+    return Day.today(dayStart)
 }

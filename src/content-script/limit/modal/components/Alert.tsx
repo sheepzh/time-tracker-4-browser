@@ -1,7 +1,8 @@
 import { getIconUrl } from "@api/chrome/runtime"
 import { t } from "@cs/locale"
 import { useXsState } from "@hooks"
-import { Box, Flex, Img } from '@pages/components'
+import { Box, Flex } from '@pages/components'
+import { Img } from '@pages/ui'
 import { defineComponent } from "vue"
 
 type Props = {
@@ -14,8 +15,8 @@ const _default = defineComponent<Props>((props, ctx) => {
     return () => (
         <Flex marginBottom={50} column align='center'>
             <Flex as='h2' align='center' lineHeight='2em' gap='.4em'>
-                <Img src={getIconUrl()} style={{ width: '1.4em', height: '1.4em' }} />
-                <span>{t(msg => msg.meta.name)?.toUpperCase()}</span>
+                <Img src={getIconUrl()} class='size-[1.4em]' />
+                <span class='uppercase'>{t(msg => msg.meta.name)}</span>
             </Flex>
             <Box
                 data-testid="prompt"

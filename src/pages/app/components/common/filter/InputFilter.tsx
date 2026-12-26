@@ -6,55 +6,38 @@
  */
 
 import { Search } from "@element-plus/icons-vue"
-import { useHotKey, useKeyPressed, useState } from "@hooks"
-import { Flex, cvtPxScale } from '@pages/components'
+import { useHotKey, useKeyPressed, useShadow, useState } from "@hooks"
 import { Enter } from '@pages/icons'
-import { colorUsage, colorVariant, textColor } from '@pages/util/style'
+import { Icon, Input, type InputInstance } from '@pages/ui'
 import { IS_MAC, IS_MOBILE } from '@util/constant/environment'
-import { ElIcon, ElInput, type InputInstance } from "element-plus"
-import { defineComponent, nextTick, ref, type FunctionalComponent, type StyleValue } from "vue"
+import { defineComponent, nextTick, ref, type FunctionalComponent } from "vue"
 
 const SHORTCUT = "K"
 
 const KeyButtonIcon: FunctionalComponent<{ active?: boolean }> = (props, { slots }) => (
-    <Flex
-        as='span' inline
-        justify='center' align='center'
-        lineHeight={20} height={22} padding="0 2px"
-        fontSize={13}
-        boxSizing='border-box'
-        color={`var(${props.active ? colorVariant('primary') : textColor('secondary')})`}
-        bgColor={props.active ? `var(${colorVariant('primary', 'light', 9)})` : 'transparent'}
-        style={{
-            minWidth: '22px',
-            borderRadius: '6px',
-            border: `1px solid var(${props.active ? colorVariant('primary') : colorUsage('border')})`,
-            transition: 'all .15s ease',
-            userSelect: 'none',
-        }}
-    >
+    <span class={[
+        'inline-flex items-center justify-center box-border h-5.5 min-w-5.5 px-0.5 text-xs leading-5 rounded-md border border-solid transition-all duration-150 select-none',
+        props.active ? 'text-primary bg-primary-bg border-primary' : 'text-fg-weak bg-transparent border-line',
+    ]}>
         {slots.default?.()}
-    </Flex>
+    </span>
 )
 
 type Props = {
-    defaultValue?: string
+    query?: string
     placeholder?: string
-    width?: number | string
     onSearch?: ArgCallback<string>
 }
 
-const InputFilter = defineComponent<Props>(props => {
-    const initial = props.defaultValue ?? ''
-    const modelValue = ref(initial)
-    let lastSearch = initial
+const InputFilter = defineComponent<Props>((props, { attrs }) => {
+    const [draft, setDraft, resetDraft] = useShadow(() => props.query ?? '')
 
     const [focused, setFocused] = useState(false)
     const inputRef = ref<InputInstance>()
     const modifierPressed = useKeyPressed('Meta', 'Control')
     const doSearch = () => {
-        lastSearch = modelValue.value = modelValue.value.trim()
-        props.onSearch?.(lastSearch)
+        const val = draft.value = draft.value.trim()
+        props.onSearch?.(val)
     }
 
     const handleBlur = () => {
@@ -62,13 +45,11 @@ const InputFilter = defineComponent<Props>(props => {
         doSearch()
     }
 
-    const handleKeydown = (ev: Event | KeyboardEvent) => {
-        if (!(ev instanceof KeyboardEvent)) return
-        const { key } = ev
+    const handleKeydown = ({ key }: KeyboardEvent) => {
         if (key === 'Enter') {
             doSearch()
         } else if (key === 'Escape') {
-            modelValue.value = lastSearch
+            resetDraft()
             inputRef.value?.blur()
         }
     }
@@ -83,32 +64,29 @@ const InputFilter = defineComponent<Props>(props => {
     )
 
     return () => (
-        <ElInput
+        <Input
             ref={inputRef}
-            modelValue={modelValue.value}
+            modelValue={draft.value}
             placeholder={props.placeholder}
-            onInput={val => modelValue.value = val}
+            onChange={setDraft}
             onKeydown={handleKeydown}
             onBlur={handleBlur}
             onFocus={() => setFocused(true)}
-            style={{ width: cvtPxScale(props.width) ?? '180px' } satisfies StyleValue}
+            class={attrs.class ?? 'w-45'}
             prefixIcon={Search}
             v-slots={{
-                suffix: () => {
-                    if (IS_MOBILE) return null
-                    if (focused.value) return <ElIcon><Enter /></ElIcon>
-                    return (
-                        <Flex gap={4} marginInline='0 2px'>
-                            <KeyButtonIcon active={modifierPressed.value}>
-                                {IS_MAC ? '⌘' : '^'}
-                            </KeyButtonIcon>
-                            <KeyButtonIcon>{SHORTCUT}</KeyButtonIcon>
-                        </Flex>
-                    )
-                }
+                suffix: () => !IS_MOBILE && (focused.value
+                    ? <Icon><Enter /></Icon>
+                    : <div class='flex gap-1 me-0.5 @max-sm:hidden'>
+                        <KeyButtonIcon active={modifierPressed.value}>
+                            {IS_MAC ? '⌘' : '^'}
+                        </KeyButtonIcon>
+                        <KeyButtonIcon>{SHORTCUT}</KeyButtonIcon>
+                    </div>
+                )
             }}
         />
     )
-}, { props: ['defaultValue', 'placeholder', 'width', 'onSearch'] })
+}, { inheritAttrs: false, props: ['query', 'placeholder', 'onSearch'] })
 
 export default InputFilter

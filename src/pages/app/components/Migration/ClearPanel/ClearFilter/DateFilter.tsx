@@ -9,11 +9,11 @@ import { getDatePickerIconSlots } from '@pages/element-ui/rtl'
 import type { ElDatePickerShortcut } from '@pages/element-ui/types'
 import { useStatToday } from '@pages/element-ui/useStatToday'
 import { cvt2LocaleDate } from '@pages/util/time'
-import { BIRTHDAY, StatDay, type StatRange } from '@util/day'
+import { BIRTHDAY, Day, type DayRange } from '@util/day'
 import { ElDatePicker } from "element-plus"
 import { computed, defineComponent, type StyleValue } from "vue"
 
-type Props = ModelValue<StatRange | undefined>
+type Props = ModelValue<DayRange | undefined>
 const _default = defineComponent<Props>(props => {
     const { today, cellClassName, statTodayPopoverCls } = useStatToday()
     const yesterday = computed(() => today.value.prev())
@@ -31,7 +31,7 @@ const _default = defineComponent<Props>(props => {
     const handleUpdate = (val: unknown) => {
         const [start, end] = Array.isArray(val) ? val : []
         const toChange = start instanceof Date && end instanceof Date
-            ? StatDay.ofLabel(start).rangeTo(StatDay.ofLabel(end))
+            ? Day.ofLabel(start).rangeTo(Day.ofLabel(end))
             : undefined
         props.onChange?.(toChange)
     }
@@ -49,7 +49,7 @@ const _default = defineComponent<Props>(props => {
                     endPlaceholder={cvt2LocaleDate(yesterday.value)}
                     format={tYMD()}
                     type="daterange"
-                    disabledDate={(d: Date) => StatDay.ofLabel(d) > yesterday.value}
+                    disabledDate={(d: Date) => Day.ofLabel(d) > yesterday.value}
                     cellClassName={cellClassName}
                     popperClass={statTodayPopoverCls}
                     shortcuts={shortcuts.value}

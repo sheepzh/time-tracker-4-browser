@@ -1,14 +1,11 @@
-import { ElScrollbar } from 'element-plus'
-import { type FunctionalComponent, type StyleValue } from "vue"
-import ContentContainer from '../common/ContentContainer'
+import { ContentContainer } from '@app/Layout/Content'
+import { type FunctionalComponent } from "vue"
 import Description from "./Description"
 
-const About: FunctionalComponent = () => (
-    <ElScrollbar height="100%" style={{ width: '100%' } satisfies StyleValue}>
-        <ContentContainer>
-            <Description />
-        </ContentContainer>
-    </ElScrollbar>
+const About: FunctionalComponent<{}> = () => (
+    <ContentContainer>
+        <Description />
+    </ContentContainer>
 )
 About.displayName = 'About'
 

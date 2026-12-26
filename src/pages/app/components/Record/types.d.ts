@@ -1,17 +1,13 @@
-import type { StatRange } from '@util/day'
-import type { RenderRowData, Sort } from "element-plus"
+import type { TableSort } from '@pages/ui/Table'
+import type { DayRange } from '@util/day'
 
-export type RecordSort = Omit<Sort, 'prop'> & {
-    prop: tt4b.core.Dimension | 'host' | 'date'
-}
+export type RecordSort = TableSort<tt4b.core.Dimension | 'host' | 'date'>
 
 export type SiteMerge = Exclude<tt4b.stat.MergeMethod, 'date'>
 
-export type RowData = RenderRowData<tt4b.stat.Row>
-
-export type RecordFilterOption = {
+export type RecordFilter = {
     query?: string
-    dateRange: StatRange | undefined
+    dateRange: DayRange | undefined
     mergeDate: boolean
     siteMerge?: SiteMerge
     cateIds?: number[]
@@ -24,9 +20,4 @@ export type RecordFilterOption = {
      */
     focusRange?: Tuple<number | undefined, 2>
     timeRange?: Tuple<number | undefined, 2>
-}
-
-export interface DisplayComponent {
-    getSelected(): tt4b.stat.Row[]
-    refresh(): Promise<void> | void
 }

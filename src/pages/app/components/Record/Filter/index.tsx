@@ -6,19 +6,17 @@
  */
 
 import { CategoryFilter, DateRangeFilter, InputFilter, TimeFormatFilter } from '@app/components/common/filter'
-import type { DateRangeShortcut } from '@app/components/common/filter/DateRangeFilter'
+import { FilterList, type FilterListFixedParam } from '@app/Layout/Content'
 import { t } from '@app/locale'
 import { useDayOffset } from '@hooks'
-import { Flex } from '@pages/components'
-import { type StatDay } from '@util/day'
+import type { DateRangeShortcut } from '@pages/ui'
+import type { Day } from '@util/day'
 import { defineComponent } from "vue"
-import { useRecordFilter } from "../context"
-import BatchDelete from "./BatchDelete"
-import DownloadFile from "./DownloadFile"
+import { useRecord } from '../context'
 import MergeFilterItem from "./MergeFilterItem"
 import RangeFilter from './RangeFilter'
 
-const buildShortCuts = (today: StatDay): DateRangeShortcut[] => [
+const buildShortCuts = (today: Day): DateRangeShortcut[] => [
     { text: t(msg => msg.calendar.range.today), value: today.rangeTo(0) },
     { text: t(msg => msg.calendar.range.yesterday), value: today.prev().rangeTo(0) },
     ...[7, 30, 60].map(n => ({
@@ -28,23 +26,26 @@ const buildShortCuts = (today: StatDay): DateRangeShortcut[] => [
 ]
 
 const _default = defineComponent<{}>(() => {
-    const filter = useRecordFilter()
+    const { filter } = useRecord()
     const { today } = useDayOffset()
 
     return () => (
-        <Flex justify="space-between" width="100%" gap={10} wrap>
-            <Flex gap={10} wrap>
-                <InputFilter defaultValue={filter.query} onSearch={str => filter.query = str} />
+        <FilterList v-slots={{
+            default: () => <>
+                <InputFilter
+                    class='w-45'
+                    query={filter.query}
+                    placeholder='example.com'
+                    onSearch={str => filter.query = str}
+                />
                 <DateRangeFilter
-                    startPlaceholder={t(msg => msg.calendar.label.startDate)}
-                    endPlaceholder={t(msg => msg.calendar.label.endDate)}
-                    disabledDate={date => date > today.value}
+                    max={today.value}
                     shortcuts={buildShortCuts(today.value)}
                     modelValue={filter.dateRange}
                     onChange={val => filter.dateRange = val}
                 />
                 <CategoryFilter
-                    disabled={filter.siteMerge === 'domain'}
+                    disabled={filter.siteMerge === 'domain' || filter.siteMerge === 'group'}
                     modelValue={filter.cateIds}
                     onChange={val => filter.cateIds = val}
                 />
@@ -52,21 +53,10 @@ const _default = defineComponent<{}>(() => {
                     modelValue={filter.timeFormat}
                     onChange={val => filter.timeFormat = val}
                 />
-                <RangeFilter
-                    time={filter.timeRange}
-                    focus={filter.focusRange}
-                    onChange={(time, focus) => {
-                        filter.timeRange = time
-                        filter.focusRange = focus
-                    }}
-                />
                 <MergeFilterItem />
-            </Flex>
-            <Flex gap={4}>
-                <BatchDelete />
-                <DownloadFile />
-            </Flex>
-        </Flex>
+            </>,
+            fixed: ({ close }: FilterListFixedParam) => <RangeFilter onClose={close} />,
+        }} />
     )
 })
 

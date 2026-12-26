@@ -1,6 +1,6 @@
 import type {
     AriaComponentOption, BarSeriesOption, ComposeOption, GaugeSeriesOption, GridComponentOption, LegendComponentOption, LineSeriesOption,
-    PieSeriesOption, ScatterSeriesOption, TitleComponentOption, ToolboxComponentOption, VisualMapComponentOption,
+    PieSeriesOption, ScatterSeriesOption, TitleComponentOption, ToolboxComponentOption, TooltipComponentOption, VisualMapComponentOption,
 } from "echarts"
 import type { AxisBaseOption } from 'echarts/types/src/coord/axisCommonTypes.js'
 import { isRtl } from "./document"
@@ -61,7 +61,7 @@ type SupportedSeriesOption = PieSeriesOption | LineSeriesOption | BarSeriesOptio
 
 type GlobalEcOption = ComposeOption<
     | TitleComponentOption | GridComponentOption | LegendComponentOption | ToolboxComponentOption | VisualMapComponentOption
-    | SupportedSeriesOption
+    | SupportedSeriesOption | TooltipComponentOption
 >
 
 export const processFont = (toProcess: unknown, elFont: string) => {
@@ -99,6 +99,15 @@ const processAxisFont = (a: AxisBaseOption, elFont: string) => {
         ...a.axisLabel,
         fontFamily: a.axisLabel?.fontFamily ?? elFont,
     }
+}
+
+export const processTooltip = (toProgress: unknown) => {
+    const { tooltip } = toProgress as GlobalEcOption
+    if (!tooltip) return
+    processArrayLike(tooltip, t => {
+        t.confine ??= true
+        t.extraCssText ??= 'max-width: 100%; white-space: normal; overflow-wrap: anywhere; box-sizing: border-box;'
+    })
 }
 
 export const processRtl = (toProcess: unknown) => {

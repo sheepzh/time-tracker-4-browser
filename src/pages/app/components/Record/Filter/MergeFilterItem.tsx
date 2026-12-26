@@ -2,11 +2,12 @@ import { t } from '@app/locale'
 import { Calendar, Collection, Link, Menu } from "@element-plus/icons-vue"
 import { useSiteMerge } from '@hooks'
 import { Flex } from '@pages/components'
+import { Icon, Tooltip } from '@pages/ui'
 import { truthy } from '@util/lang'
-import { ElCheckboxButton, ElCheckboxGroup, ElIcon, ElText, ElTooltip } from "element-plus"
+import { ElCheckboxButton, ElCheckboxGroup, ElText } from "element-plus"
 import { createArrayGuard, createStringUnionGuard } from 'typescript-guard'
 import { type Component, computed, defineComponent, h } from "vue"
-import { useRecordFilter } from "../context"
+import { useRecord } from "../context"
 
 const METHOD_ICONS: Record<tt4b.stat.MergeMethod, Component> = {
     cate: Collection,
@@ -20,7 +21,7 @@ const isMergeMethod = createArrayGuard(
 )
 
 const MergeFilterItem = defineComponent<{}>(() => {
-    const filter = useRecordFilter()
+    const { filter } = useRecord()
     const siteMergeMethods = useSiteMerge()
     const items = computed<tt4b.stat.MergeMethod[]>(() => ['date', ...siteMergeMethods.value])
     const selected = computed<tt4b.stat.MergeMethod[]>({
@@ -44,11 +45,11 @@ const MergeFilterItem = defineComponent<{}>(() => {
             <ElCheckboxGroup modelValue={selected.value} onChange={v => isMergeMethod(v) && (selected.value = v)}>
                 {items.value.map(method => (
                     <ElCheckboxButton value={method}>
-                        <ElTooltip content={t(msg => msg.shared.merge.mergeMethod[method])} offset={20} placement="top">
+                        <Tooltip content={t(msg => msg.shared.merge.mergeMethod[method])} offset={20} placement="top">
                             <span style={{ margin: '-6px' }}>
-                                <ElIcon>{h(METHOD_ICONS[method])}</ElIcon>
+                                <Icon>{h(METHOD_ICONS[method])}</Icon>
                             </span>
-                        </ElTooltip>
+                        </Tooltip>
                     </ElCheckboxButton>
                 ))}
             </ElCheckboxGroup>

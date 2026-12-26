@@ -7,7 +7,7 @@
 
 import { listPeriods } from '@api/sw/period'
 import { localReactive, useProvide, useProvider, useRequest } from '@hooks'
-import type { StatRange } from '@util/day'
+import type { DayRange } from '@util/day'
 import { MAX_PERIOD_ORDER } from "@util/period"
 import { createObjectGuard } from 'typescript-guard'
 import { computed, type ComputedRef, type Ref } from "vue"
@@ -35,7 +35,7 @@ type Context = {
     range: ComputedRef<PeriodRange>
 }
 
-const computeRange = (range: StatRange): PeriodRange => {
+const computeRange = (range: DayRange): PeriodRange => {
     const dateLength = range.days()
     const { start, end } = range
     return {

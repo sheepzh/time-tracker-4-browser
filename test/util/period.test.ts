@@ -1,8 +1,8 @@
-import { StatDay } from '@util/day'
+import { Day } from '@util/day'
 import { after, compare } from '@util/period'
 
 test('test1', () => {
-    const day = StatDay.ofLabel(new Date())
+    const day = Day.ofLabel(new Date())
     const key1 = day.toPeriodKey(0)
     const key2 = day.toPeriodKey(1)
 

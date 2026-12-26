@@ -10,7 +10,7 @@ import { t } from '@app/locale'
 import { OPTION_ROUTE } from '@app/router/constants'
 import { useRequest } from '@hooks'
 import { Flex } from '@pages/components'
-import { getColor } from '@pages/util/style'
+import { getColor } from '@pages/styles/variable'
 import { getAppPageUrl } from '@util/constant/url'
 import { ElCard, ElLink, ElProgress, ElText } from "element-plus"
 import { computed, defineComponent, type StyleValue } from "vue"

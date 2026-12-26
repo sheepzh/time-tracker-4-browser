@@ -11,7 +11,7 @@ import { initDialogSopContext } from '@app/components/common/DialogSop/context'
 import { t } from "@app/locale"
 import { Files } from "@element-plus/icons-vue"
 import { useDayOffset } from '@hooks'
-import { type StatDay, BIRTHDAY } from '@util/day'
+import { type Day, BIRTHDAY } from '@util/day'
 import { ElButton } from "element-plus"
 import { defineComponent, ref, toRaw } from "vue"
 import ClientTable from '../ClientTable'
@@ -23,7 +23,7 @@ const STEP_TITLES = [
     t(msg => msg.option.backup.confirmStep),
 ]
 
-async function fetchData(client: tt4b.backup.Client, today: StatDay): Promise<tt4b.imported.Data> {
+async function fetchData(client: tt4b.backup.Client, today: Day): Promise<tt4b.imported.Data> {
     const { id: specCid, maxDate, minDate } = client
     const start = minDate ?? BIRTHDAY.toString()
     const end = maxDate ?? today.toString()

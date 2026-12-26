@@ -11,8 +11,9 @@ import { t } from '@app/locale'
 import { MagicStick } from "@element-plus/icons-vue"
 import { useManualRequest } from '@hooks'
 import { Flex } from '@pages/components'
+import { Icon } from '@pages/ui'
 import { identifySiteKey } from "@util/site"
-import { ElIcon, ElPopconfirm, ElTableColumn, ElText } from "element-plus"
+import { ElPopconfirm, ElTableColumn, ElText } from "element-plus"
 import { defineComponent, type StyleValue } from "vue"
 
 type Props = {
@@ -48,9 +49,9 @@ const AliasColumn = defineComponent<Props>(props => {
                                 reference: () => (
                                     <Flex height='100%'>
                                         <ElText type="primary" style={{ cursor: 'pointer' } satisfies StyleValue}>
-                                            <ElIcon color="primary">
+                                            <Icon class="text-primary">
                                                 <MagicStick />
-                                            </ElIcon>
+                                            </Icon>
                                         </ElText>
                                     </Flex>
                                 )

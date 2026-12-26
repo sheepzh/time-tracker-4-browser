@@ -6,7 +6,6 @@ import { computed, defineComponent, type StyleValue } from "vue"
 
 type Props = ModelValue<number[] | undefined> & {
     disabled?: boolean
-    useCache?: boolean
 }
 
 const CategoryFilter = defineComponent<Props>(props => {
@@ -32,6 +31,6 @@ const CategoryFilter = defineComponent<Props>(props => {
             options={options.value}
         />
     )
-}, { props: ['modelValue', 'onChange', 'disabled', 'useCache'] })
+}, { props: ['modelValue', 'onChange', 'disabled'] })
 
 export default CategoryFilter

@@ -1,6 +1,6 @@
 import { InfoFilled } from "@element-plus/icons-vue"
 import { Flex } from '@pages/components'
-import { ElIcon, ElTooltip } from "element-plus"
+import { Icon, Tooltip } from '@pages/ui'
 import { FunctionalComponent } from 'vue'
 
 type Props = {
@@ -11,16 +11,16 @@ type Props = {
 const ColumnHeader: FunctionalComponent<Props> = ({ label, tooltip }, { slots }) => (
     <Flex justify="center" align="center" gap={4}>
         <span>{label}</span>
-        <ElTooltip
+        <Tooltip
             content={tooltip}
             placement="top"
             v-slots={{
                 content: slots.tooltip,
                 default: () => (
                     <Flex height='100%'>
-                        <ElIcon>
+                        <Icon>
                             <InfoFilled />
-                        </ElIcon>
+                        </Icon>
                     </Flex>
                 ),
             }}

@@ -1,4 +1,4 @@
-import type { StatDay } from '@util/day'
+import type { Day } from '@util/day'
 import { BaseIDBStorage, closedRangeKey, IndexResult, iterateCursor, type Key, req2Promise, type Table } from '../common/indexed-storage'
 import { cvtGroupId2Host, increase, zeroRow } from './common'
 import { filterDate, filterHost, processCondition, type ProcessedCondition } from './condition'
@@ -41,7 +41,7 @@ export class IDBStatDatabase extends BaseIDBStorage<StoredRow> implements StatDa
     key: StatIndex = ['date', 'host']
     indexes: StatIndex[] = INDEXES
 
-    get(host: string, date: StatDay): Promise<tt4b.core.Row> {
+    get(host: string, date: Day): Promise<tt4b.core.Row> {
         return this.withStore(async store => {
             const index = super.assertIndex(store, ['date', 'host'])
             const dateStr = date.toString()
@@ -134,7 +134,7 @@ export class IDBStatDatabase extends BaseIDBStorage<StoredRow> implements StatDa
         }, 'readonly')
     }
 
-    accumulate(host: string, date: StatDay, item: tt4b.core.Result): Promise<tt4b.core.Result> {
+    accumulate(host: string, date: Day, item: tt4b.core.Result): Promise<tt4b.core.Result> {
         return this.withStore(async store => {
             const index = super.assertIndex(store, ['date', 'host'])
             const dateStr = date.toString()
@@ -147,7 +147,7 @@ export class IDBStatDatabase extends BaseIDBStorage<StoredRow> implements StatDa
         }, 'readwrite')
     }
 
-    batchAccumulate(data: Record<string, tt4b.core.Result>, date: StatDay): Promise<Record<string, tt4b.core.Row>> {
+    batchAccumulate(data: Record<string, tt4b.core.Result>, date: Day): Promise<Record<string, tt4b.core.Row>> {
         return this.withStore(async store => {
             const dateStr = date.toString()
             const cursorReq = super.assertIndexCursor(store, 'date', IDBKeyRange.only(dateStr))
@@ -244,7 +244,7 @@ export class IDBStatDatabase extends BaseIDBStorage<StoredRow> implements StatDa
         }, 'readwrite')
     }
 
-    accumulateGroup(groupId: number, date: StatDay, item: tt4b.core.Result): Promise<tt4b.core.Result> {
+    accumulateGroup(groupId: number, date: Day, item: tt4b.core.Result): Promise<tt4b.core.Result> {
         return this.withStore(async store => {
             const index = super.assertIndex(store, ['date', 'host'])
             const dateStr = date.toString()

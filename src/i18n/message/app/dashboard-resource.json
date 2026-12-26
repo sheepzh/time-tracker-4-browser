@@ -1,21 +1,5 @@
 {
     "zh_CN": {
-        "heatMap": {
-            "title0": "近一年上网总时长超过 {hour} 小时",
-            "title1": "近一年上网总时长不足 1 小时"
-        },
-        "topK": {
-            "title": "近 {day} 天最常访问 TOP {k}"
-        },
-        "indicator": {
-            "installedDays": "已使用 {number} 天",
-            "visitCount": "累计访问过 {site} 个网站共 {visit} 次",
-            "browsingTime": "浏览时长超过 {hour} 小时",
-            "mostUse": "最喜欢在 {start} 点至 {end} 点之间打开浏览器"
-        },
-        "monthOnMonth": {
-            "title": "浏览时间环比趋势"
-        },
         "timeline": {
             "title": "近 {n} 天时间线",
             "busyScore": "忙碌指数",
@@ -25,22 +9,6 @@
         }
     },
     "zh_TW": {
-        "heatMap": {
-            "title0": "近一年瀏覽時數超過 {hour} 小時",
-            "title1": "近一年瀏覽時數少於 1 小時"
-        },
-        "topK": {
-            "title": "近 {day} 天最常造訪 TOP {k}"
-        },
-        "indicator": {
-            "installedDays": "已使用 {number} 天",
-            "visitCount": "造訪過 {site} 個網站共 {visit} 次",
-            "browsingTime": "累積瀏覽超過 {hour} 小時",
-            "mostUse": "最常上網時段 {start} 點～{end} 點"
-        },
-        "monthOnMonth": {
-            "title": "瀏覽時數月環比趨勢"
-        },
         "timeline": {
             "title": "最近 {n} 天的時間線",
             "busyScore": "繁忙度",
@@ -50,21 +18,27 @@
         }
     },
     "en": {
-        "heatMap": {
-            "title0": "Browsed over {hour} hours in the last year",
-            "title1": "Browsed less than 1 hour last year"
+        "calendar": {
+            "title": "Browsing duration exceeding {duration} (past year)"
         },
         "topK": {
-            "title": "TOP {k} most visited in the past {day} days"
+            "title": "Top sites",
+            "other": "Other {count} sites"
         },
         "indicator": {
-            "installedDays": "Installed for {number} days",
-            "visitCount": "Visited {site} websites {visit} times",
-            "browsingTime": "Browsed over {hour} hours",
-            "mostUse": "Favorite browsing between {start} and {end} o'clock"
+            "totalBrowsing": "Total browsing",
+            "busiestDay": "Busiest day",
+            "dailyAverage": "Daily average",
+            "siteVisited": "Websites visited",
+            "pageVisits": "Page visits",
+            "mostActive": "Most active"
         },
-        "monthOnMonth": {
-            "title": "Browsing time month-on-month trend"
+        "browsing": {
+            "title": "Browsing time",
+            "weekdays": "weekdays",
+            "weekends": "weekends",
+            "averageDaily": "{n}-day average",
+            "averageWeekly": "{n}-week average"
         },
         "timeline": {
             "title": "Timeline of the recent {n} days",
@@ -75,43 +49,11 @@
         }
     },
     "ja": {
-        "heatMap": {
-            "title0": "去年は {hour} 時間以上閲覧した",
-            "title1": "過去1年間の閲覧時間は1時間未満です"
-        },
-        "topK": {
-            "title": "過去 {day} 日間に最も拜訪された TOP {k}"
-        },
-        "indicator": {
-            "installedDays": "{number}日間使用しました",
-            "visitCount": "{site} つのサイトへの合計 {visit} 回の拜訪",
-            "browsingTime": "{hour} 時間以上ウェブを閲覧する",
-            "mostUse": "{start}:00 から {end}:00 までのお気に入りのインターネットアクセス"
-        },
-        "monthOnMonth": {
-            "title": "閲覧時間の月間推移"
-        },
         "timeline": {
             "focusScore": "フォーカス度"
         }
     },
     "pt_PT": {
-        "heatMap": {
-            "title0": "Navegou por {hour} no último ano",
-            "title1": "Navegou menos que 1 hora no último ano"
-        },
-        "topK": {
-            "title": "TOP {k} mais visitados nos últimos {day} dias"
-        },
-        "indicator": {
-            "installedDays": "Instalado há {number} dias",
-            "visitCount": "Visitou sites {site} {visit} vezes",
-            "browsingTime": "Navegou mais de {hour} horas",
-            "mostUse": "Prefere navegar entre {start} h às {end} h"
-        },
-        "monthOnMonth": {
-            "title": "Tendência mensal de tempo de navegação"
-        },
         "timeline": {
             "title": "Linha do tempo dos últimos {n} dias",
             "busyScore": "Ocupado",
@@ -121,22 +63,6 @@
         }
     },
     "uk": {
-        "heatMap": {
-            "title0": "Перегляд понад {hour} годин за минулий рік",
-            "title1": "Перегляд менш ніж 1 годину за минулий рік"
-        },
-        "topK": {
-            "title": "Найбільші {k} відвідувань за минулих {day} днів"
-        },
-        "indicator": {
-            "installedDays": "Встановлено впродовж {number} днів",
-            "visitCount": "Відвідано {site} вебсайтів {visit} разів",
-            "browsingTime": "Перегляд понад {hour} годин",
-            "mostUse": "Улюблений перегляд між {start} і {end} годинами"
-        },
-        "monthOnMonth": {
-            "title": "Порівняння часу перегляду останніх місяців"
-        },
         "timeline": {
             "title": "Хронологія останніх {n} днів",
             "busyScore": "Зайнятість",
@@ -146,22 +72,6 @@
         }
     },
     "es": {
-        "heatMap": {
-            "title0": "Navegó más de {hour} horas en el último año",
-            "title1": "Navegó menos de 1 hora en el último año"
-        },
-        "topK": {
-            "title": "TOP {k} más visitado en los últimos {day} días"
-        },
-        "indicator": {
-            "installedDays": "Instalado durante {number} días",
-            "visitCount": "Visitó {site} sitios web {visit} veces",
-            "browsingTime": "Navegó más de {hour} horas",
-            "mostUse": "Prefiere navegar entre las {start} y las {end} horas"
-        },
-        "monthOnMonth": {
-            "title": "Tendencia mes a mes del tiempo de navegación"
-        },
         "timeline": {
             "title": "Línea de tiempo de los últimos {n} días",
             "busyScore": "Ocupación",
@@ -171,22 +81,6 @@
         }
     },
     "de": {
-        "heatMap": {
-            "title0": "Durchsuchte über {hour} Stunden im letzten Jahr",
-            "title1": "Durchsucht weniger als 1 Stunde im letzten Jahr"
-        },
-        "topK": {
-            "title": "TOP {k} am meisten besucht in den letzten {day} Tagen"
-        },
-        "indicator": {
-            "installedDays": "Für {number} Tage installiert",
-            "visitCount": "Besuchte {site} Websites {visit} mal",
-            "browsingTime": "Durchsucht über {hour} Stunden",
-            "mostUse": "Favoriten zwischen {start} und {end} Uhr"
-        },
-        "monthOnMonth": {
-            "title": "Monatlicher Trend der Browsing-Zeit"
-        },
         "timeline": {
             "title": "Zeitleiste der letzten {n} Tage",
             "busyScore": "Geschäftigkeit",
@@ -196,22 +90,6 @@
         }
     },
     "fr": {
-        "heatMap": {
-            "title0": "Visité pendant plus de {hour} heures durant l'année dernière",
-            "title1": "Parcouru moins d'une heure l'année dernière"
-        },
-        "topK": {
-            "title": "Top {k} des sites les plus visités les {day} derniers jours"
-        },
-        "indicator": {
-            "installedDays": "Installé depuis {number} jours",
-            "visitCount": "{site} sites visités {visit} fois",
-            "browsingTime": "Visité pendant {hour} heures",
-            "mostUse": "Navigation la plus fréquente entre {start} et {end} heure"
-        },
-        "monthOnMonth": {
-            "title": "Tendance mensuelle du temps de navigation"
-        },
         "timeline": {
             "title": "Chronologie des derniers {n} jours",
             "busyScore": "Niveau d'occupation",
@@ -221,22 +99,6 @@
         }
     },
     "ru": {
-        "heatMap": {
-            "title0": "За последний год просмотрено более {hour} часов",
-            "title1": "За последний год просмотрено менее 1 часа"
-        },
-        "topK": {
-            "title": "ТОП-{k} самых посещаемых сайтов за последние {day} дней"
-        },
-        "indicator": {
-            "installedDays": "Прошло дней с установки: {number}",
-            "visitCount": "Посещено {site} сайтов {visit} раз",
-            "browsingTime": "Часов за просмотром сайтов: {hour}",
-            "mostUse": "Чаще всего браузер используется между {start} и {end} часами"
-        },
-        "monthOnMonth": {
-            "title": "Время просмотра за последние 30 дней"
-        },
         "timeline": {
             "title": "Лента времени последних {n} дней",
             "busyScore": "Занятость",
@@ -246,22 +108,6 @@
         }
     },
     "ar": {
-        "heatMap": {
-            "title0": "تم التصفح لأكثر من {hour} ساعات في العام الماضي",
-            "title1": "تم التصفح أقل من ساعة في العام الماضي"
-        },
-        "topK": {
-            "title": "أفضل {k} مواقع الأكثر زيارة خلال الـ {day} يوم الماضية"
-        },
-        "indicator": {
-            "installedDays": "تم التثبيت لمدة {number} أيام",
-            "visitCount": "تم زيارة {visit} مواقع {site} مرة",
-            "browsingTime": "تم التصفح لأكثر من {hour} ساعات",
-            "mostUse": "أحب التصفح بين الساعة {start} و {end}"
-        },
-        "monthOnMonth": {
-            "title": "اتجاه وقت التصفح من شهر إلى شهر"
-        },
         "timeline": {
             "title": "الجدول الزمني لآخر {n} أيام",
             "busyScore": "تقييم الإنشغال",
@@ -269,22 +115,6 @@
         }
     },
     "tr": {
-        "heatMap": {
-            "title0": "Geçen yıldan {hour} saat daha fazla gezindiniz",
-            "title1": "Geçen yıl 1 saatten daha az gezindiniz"
-        },
-        "topK": {
-            "title": "Son {day} günde en çok ziyaret ettiğin {k} site"
-        },
-        "indicator": {
-            "installedDays": "{number} gündür kurulu",
-            "visitCount": "{site} web sitelerini {visit} kez ziyaret ettin",
-            "browsingTime": "{hour} saatten fazla göz attın",
-            "mostUse": "{start} ile {end} arası favori gezinti saatlerin"
-        },
-        "monthOnMonth": {
-            "title": "Aylık gezinme süresi eğilimin"
-        },
         "timeline": {
             "title": "Son {n} günün zaman çizelgesi",
             "busyScore": "Yoğunluk",
@@ -294,22 +124,6 @@
         }
     },
     "pl": {
-        "heatMap": {
-            "title0": "Przeglądano przez {hour} godzin w zeszłym roku",
-            "title1": "Przeglądano mniej niż 1 godzinę w ubiegłym roku"
-        },
-        "topK": {
-            "title": "TOP {k} najczęściej odwiedzanych stron w ostatnich {day} dniach"
-        },
-        "indicator": {
-            "installedDays": "Zainstalowane przez {number} dni",
-            "visitCount": "Odwiedzono {site} różnych stron, łącznie {visit} razy",
-            "browsingTime": "Przeglądano przez {hour} godzin",
-            "mostUse": "Najchętniej przeglądano w godzinach od {start} do {end}"
-        },
-        "monthOnMonth": {
-            "title": "Miesięczny trend czasu przeglądania"
-        },
         "timeline": {
             "title": "Oś czasu ostatnich {n} dni",
             "busyScore": "Aktywność",
@@ -319,22 +133,6 @@
         }
     },
     "it": {
-        "heatMap": {
-            "title0": "Navigato per {hour} ore nell'ultimo anno",
-            "title1": "Navigato meno di 1 ora l'anno scorso"
-        },
-        "topK": {
-            "title": "TOP {k} più visitati negli ultimi {day} giorni"
-        },
-        "indicator": {
-            "installedDays": "Installato per {number} giorni",
-            "visitCount": "Visitato {site}  {visit} volte",
-            "browsingTime": "Navigato per {hour} ore",
-            "mostUse": "Navigazione preferita tra le {start} e le {end}"
-        },
-        "monthOnMonth": {
-            "title": "Tendenza del tempo di navigazione mese per mese"
-        },
         "timeline": {
             "title": "Cronologia degli ultimi {n} giorni",
             "busyScore": "Frenesia",

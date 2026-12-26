@@ -1,5 +1,5 @@
 import { changeSitesCate, deleteSites, modifySite } from '@api/sw/site'
-import Category from '@app/components/common/Category'
+import CateEdit from '@app/components/common/CateEdit'
 import { t } from '@app/locale'
 import { Delete } from '@element-plus/icons-vue'
 import { useManualRequest, useOperation } from '@hooks'
@@ -49,7 +49,7 @@ const Card = defineComponent<Props>(props => {
                         </ElTag>
                     </Flex>
                     <ConfirmButton
-                        buttonProps={{ icon: Delete, type: 'danger', size: 'small', link: true }}
+                        buttonProps={{ icon: Delete, type: 'danger', size: 'small', effect: 'link' }}
                         onConfirm={doDelete}
                     >
                         {t(msg => msg.button.delete)}
@@ -65,7 +65,7 @@ const Card = defineComponent<Props>(props => {
                         <ElText type='info' size='small' style={{ textWrap: 'nowrap' }}>
                             {t(msg => msg.siteManage.column.cate)}
                         </ElText>
-                        <Category.Editable siteKey={props.value} modelValue={props.value.cate} onChange={changeCate} />
+                        <CateEdit modelValue={props.value.cate} onChange={changeCate} />
                     </Flex>
                 </Flex>
             </Flex>

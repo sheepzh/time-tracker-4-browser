@@ -1,32 +1,33 @@
 import { getSeriesPalette } from "@app/util/echarts"
 import { EchartsWrapper } from "@hooks"
-import { getPrimaryTextColor } from '@pages/util/style'
-import type { ComposeOption, GridComponentOption, PieSeriesOption, TooltipComponentOption } from "echarts"
-import { tooltipOption } from '../chart'
-import type { BizOption } from "../context"
+import type { ComposeOption, PieSeriesOption, TooltipComponentOption } from "echarts"
+import { rowLabel, tooltip } from '../common'
+import type { TopKRow } from '../types'
+
+type Row = TopKRow & { color?: string }
 
 type EcOption = ComposeOption<
     | PieSeriesOption
-    | GridComponentOption
     | TooltipComponentOption
 >
 
-class Wrapper extends EchartsWrapper<BizOption[], EcOption> {
+class Wrapper extends EchartsWrapper<Row[], EcOption> {
     protected override isSizeSensitize: boolean = true
-    override generateOption = (data: BizOption[]): EcOption => ({
-        tooltip: tooltipOption(),
+    override generateOption = (rows: Row[]): EcOption => ({
+        tooltip: tooltip(),
         series: {
-            top: '10%',
-            height: '90%',
-            name: 'TopK',
             type: 'pie',
-            radius: [20, 80],
-            center: ['50%', '50%'],
-            roseType: 'area',
+            radius: ['52%', '92%'],
+            itemStyle: { borderRadius: 2 },
+            padAngle: 1,
             color: getSeriesPalette(),
-            itemStyle: { borderRadius: 4 },
-            label: { color: getPrimaryTextColor() },
-            data,
+            label: { show: false },
+            data: rows.map(row => ({
+                name: rowLabel(row),
+                value: row.value,
+                row,
+                itemStyle: { color: row.color },
+            })),
         }
     })
 }

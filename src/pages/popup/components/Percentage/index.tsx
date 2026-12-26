@@ -2,7 +2,7 @@ import { listAllGroups } from '@api/chrome/tabGroups'
 import { useDayOffset, useRequest } from "@hooks"
 import { useCateNameMap } from '@popup/context'
 import { HEADER_OPTION_SLOT, TOOLBAR_SLOT } from '@popup/slot'
-import { StatRange } from '@util/day'
+import { DayRange } from '@util/day'
 import { ElCard } from "element-plus"
 import { computed, defineComponent, Teleport } from "vue"
 import { queryRows } from '../stat/common'
@@ -22,9 +22,9 @@ const findAllDates = (row: tt4b.stat.Row): string[] => {
     return Array.from(set)
 }
 
-const findDateRange = (dates: Set<string>): StatRange | undefined => {
+const findDateRange = (dates: Set<string>): DayRange | undefined => {
     const sorted = [...dates].toSorted((a, b) => a.localeCompare(b))
-    return StatRange.parse(sorted[0], sorted.at(-1))
+    return DayRange.parse(sorted[0], sorted.at(-1))
 }
 
 const Percentage = defineComponent(() => {

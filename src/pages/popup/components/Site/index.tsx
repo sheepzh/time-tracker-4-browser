@@ -1,11 +1,12 @@
 import { APP_OPTION_ROUTE } from '@/shared/route'
 import { Warning } from '@element-plus/icons-vue'
 import { Flex } from '@pages/components'
+import { Icon, Typo } from '@pages/ui'
 import { OptionLink } from '@popup/components/Option'
 import { t } from '@popup/locale'
 import { HEADER_OPTION_SLOT, TOOLBAR_SLOT } from '@popup/slot'
 import { getAppPageUrl } from '@util/constant/url'
-import { ElCard, ElIcon, ElText } from 'element-plus'
+import { ElCard } from 'element-plus'
 import { defineComponent, FunctionalComponent, Teleport, type StyleValue } from 'vue'
 import Calendar from './Calendar'
 import { initSiteContext } from './context'
@@ -15,12 +16,12 @@ import Toolbar from './Toolbar'
 
 const NotTrackable: FunctionalComponent<{}> = () => (
     <Flex justify='center' align='center' width='100%' height='100%' column gap={20}>
-        <ElText type='info'>
-            <ElIcon size={50}><Warning /></ElIcon>
-        </ElText>
-        <ElText type='info' style={{ fontSize: '30px' }}>
+        <Typo class='text-sm text-info'>
+            <Icon class='text-5xl'><Warning /></Icon>
+        </Typo>
+        <Typo class='text-info text-3xl'>
             {t(msg => msg.content.site.notTrackable)}
-        </ElText>
+        </Typo>
     </Flex>
 )
 

@@ -1,0 +1,64 @@
+@layer theme, components, utilities;
+@import './theme.css';
+@import 'tailwindcss/theme' layer(theme);
+@import 'tailwindcss/utilities' layer(utilities);
+
+@source '../../**/*.{ts,tsx}';
+
+@theme inline {
+    --color-primary: var(--ui-primary);
+    --color-primary-hover: var(--ui-primary-hover);
+    --color-primary-active: var(--ui-primary-active);
+    --color-primary-border: var(--ui-primary-border);
+    --color-primary-bg: var(--ui-primary-bg);
+    --color-primary-border-strong: var(--ui-primary-border-strong);
+    --color-success: var(--ui-success);
+    --color-success-hover: var(--ui-success-hover);
+    --color-success-active: var(--ui-success-active);
+    --color-success-border: var(--ui-success-border);
+    --color-success-bg: var(--ui-success-bg);
+    --color-success-border-strong: var(--ui-success-border-strong);
+    --color-info: var(--ui-info);
+    --color-info-hover: var(--ui-info-hover);
+    --color-info-active: var(--ui-info-active);
+    --color-info-border: var(--ui-info-border);
+    --color-info-bg: var(--ui-info-bg);
+    --color-info-border-strong: var(--ui-info-border-strong);
+    --color-warning: var(--ui-warning);
+    --color-warning-hover: var(--ui-warning-hover);
+    --color-warning-active: var(--ui-warning-active);
+    --color-warning-border: var(--ui-warning-border);
+    --color-warning-bg: var(--ui-warning-bg);
+    --color-warning-border-strong: var(--ui-warning-border-strong);
+    --color-danger: var(--ui-danger);
+    --color-danger-hover: var(--ui-danger-hover);
+    --color-danger-active: var(--ui-danger-active);
+    --color-danger-border: var(--ui-danger-border);
+    --color-danger-bg: var(--ui-danger-bg);
+    --color-danger-border-strong: var(--ui-danger-border-strong);
+    --color-fg: var(--ui-fg);
+    --color-fg-strong: var(--ui-fg-strong);
+    --color-fg-weak: var(--ui-fg-weak);
+    --color-fg-placeholder: var(--ui-fg-placeholder);
+    --color-fg-disabled: var(--ui-fg-disabled);
+    --color-line: var(--ui-line);
+    --color-line-light: var(--ui-line-light);
+    --color-line-lighter: var(--ui-line-lighter);
+    --color-line-extra-light: var(--ui-line-extra-light);
+    --color-fill: var(--ui-fill);
+    --color-fill-light: var(--ui-fill-light);
+    --color-page: var(--ui-page);
+    --color-surface: var(--ui-surface);
+    --color-surface-overlay: var(--ui-surface-overlay);
+    --color-menu-surface: var(--ui-menu-surface);
+    --color-menu-hover: var(--ui-menu-hover);
+    --color-menu-fg: var(--ui-menu-fg);
+    --shadow-card: var(--ui-shadow);
+    --animate-rotating: ui-rotating 2s linear infinite;
+}
+
+@keyframes ui-rotating {
+    to {
+        transform: rotate(360deg);
+    }
+}

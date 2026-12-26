@@ -1,5 +1,5 @@
 import { InfoFilled } from '@element-plus/icons-vue'
-import { ElIcon, ElTooltip } from 'element-plus'
+import { Icon } from '@pages/ui'
 import type { FunctionalComponent } from 'vue'
 
 const Tag: FunctionalComponent<{}> = (_, { slots }) => (
@@ -12,9 +12,9 @@ export const OptionTag = Tag
 
 const Tooltip: FunctionalComponent<{}> = (_, { slots: { default: content } }) => (
     content ? (
-        <ElTooltip v-slots={{ content }}>
-            <ElIcon size={15}><InfoFilled /></ElIcon>
-        </ElTooltip>
+        <Tooltip v-slots={{ content }}>
+            <Icon class='text-base'><InfoFilled /></Icon>
+        </Tooltip >
     ) : null
 )
 Tooltip.displayName = 'OptionTooltip'

@@ -1,35 +1,30 @@
 import ScrollList from '@app/components/common/ScrollList'
-import { t } from '@app/locale'
 import { useRemoteValue, useScrollRequest } from '@hooks'
-import { Flex } from '@pages/components'
+import { tN } from '@i18n'
+import uiMessages from '@i18n/message/common/ui'
 import { getHost } from "@util/stat"
-import { ElText } from 'element-plus'
-import { defineComponent, ref } from "vue"
+import { computed, defineComponent, ref } from "vue"
 import { queryPage } from "../common"
-import { useRecordFilter, useSummary } from "../context"
-import type { DisplayComponent } from "../types"
+import BatchDelete from '../components/BatchDelete'
+import { useRecord } from "../context"
+import Summary from '../Summary'
 import Card from './Card'
 
-const _default = defineComponent<{}>((_, ctx) => {
-    const filterOption = useRecordFilter()
+const _default = defineComponent<{}>(() => {
+    const { filter } = useRecord()
     const remote = useRemoteValue()
     const { data, loading, loadMore, end, reset } = useScrollRequest(async (num, size) => {
         const pagination = await queryPage(
-            filterOption,
-            { order: "descending", prop: "focus" },
+            filter,
+            { order: 'DESC', prop: 'focus' },
             { num, size },
             remote.value,
         )
         return pagination.list
-    }, { resetDeps: [() => ({ ...filterOption }), remote] })
+    }, { resetDeps: [() => ({ ...filter }), remote] })
 
-    const summary = useSummary()
     const selected = ref<number[]>([])
-
-    ctx.expose({
-        getSelected: () => selected.value.map(idx => data.value[idx]).filter(i => !!i),
-        refresh: reset,
-    } satisfies DisplayComponent)
+    const selection = computed(() => selected.value.map(idx => data.value[idx]).filter(i => !!i))
 
     const handleSelectedChange = (val: boolean, idx: number) => {
         const newSelected = selected.value.filter(v => v !== idx)
@@ -38,10 +33,19 @@ const _default = defineComponent<{}>((_, ctx) => {
     }
 
     return () => (
-        <Flex column gap={10}>
-            <ElText size='small' type='info'>
-                {t(msg => msg.record.total, { ...summary.data.value })}
-            </ElText>
+        <div class='flex flex-col gap-2.5'>
+            <Summary />
+            <div class='flex items-center justify-between p-2.5 bg-fill-light rounded-md'>
+                <span class='text-fg-weak'>
+                    {tN(uiMessages, {
+                        key: msg => msg.nSelected,
+                        param: {
+                            n: <span class='font-semibold'>{selected.value.length}</span>,
+                        },
+                    })}
+                </span>
+                <BatchDelete list={selection.value} onDelete={reset} />
+            </div>
             <ScrollList
                 minWidth={250}
                 end={end.value}
@@ -57,7 +61,7 @@ const _default = defineComponent<{}>((_, ctx) => {
                     />
                 ))}
             </ScrollList>
-        </Flex>
+        </div>
     )
 })
 

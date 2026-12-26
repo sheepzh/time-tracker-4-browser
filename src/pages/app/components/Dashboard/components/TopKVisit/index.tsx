@@ -4,43 +4,92 @@
  * This software is released under the MIT License.
  * https://opensource.org/licenses/MIT
  */
-import ChartTitle from "@app/components/Dashboard/ChartTitle"
-import { useXsState } from '@hooks'
-import { Flex } from '@pages/components'
-import { computed, defineComponent } from "vue"
-import BarChart from "./BarChart"
-import { initProvider } from "./context"
-import HalfBarChart from "./HalfBarChart"
+import { listSiteStats } from '@api/sw/stat'
+import { durFmt, t } from '@app/locale'
+import { localRef, useDayOffset, useRemoteValue, useRequest } from '@hooks'
+import { BarChart as BarChartIcon, RoseChart } from '@pages/icons'
+import { Select } from '@pages/ui'
+import { sum } from '@util/array'
+import type { Day } from '@util/day'
+import { createStringUnionGuard, isInt } from 'typescript-guard'
+import { defineComponent } from "vue"
+import { ChartTitle, TitleRadio } from '../common'
+import BarChart from './BarChart'
 import PieChart from "./PieChart"
-import Title from "./Title"
+import type { TopKRow } from './types'
+
+const TOP_N = 9
+
+type ViewMode = 'bar' | 'pie'
+
+const isMode = createStringUnionGuard<ViewMode>('bar', 'pie')
+const DATE_FMT = durFmt({ days: 'short' })
+
+const query = async (today: Day, days: number, remote: boolean) => {
+    const range = today.rangeTo(-days)
+    const items = await listSiteStats({
+        date: range.toRangeStr(),
+        remote, mergeDate: true,
+        sortKey: 'focus', sortDirection: 'DESC',
+    })
+    const total = sum(items.map(r => r.focus))
+    const top = items.slice(0, TOP_N)
+    const rows: TopKRow[] = top.map(({ focus, siteKey: { host }, alias }) => ({
+        host, alias,
+        value: focus,
+        percent: total && focus / total,
+        other: false,
+    }))
+    if (top.length < items.length) {
+        const otherItems = items.slice(top.length)
+        const other = sum(otherItems.map(r => r.focus))
+        other && rows.push({
+            value: other,
+            percent: total && other / total,
+            other: true,
+            count: otherItems.length,
+        })
+    }
+    return rows
+}
 
 const _default = defineComponent(() => {
-    const filter = initProvider()
-    const isXs = useXsState()
+    const mode = localRef('dashboard-top-k-mode', isMode, 'bar')
+    const day = localRef('dashboard-top-k-day', isInt, 30)
+    const remote = useRemoteValue()
+    const { today } = useDayOffset()
+    const { data, loading } = useRequest(() => query(today.value, day.value, remote.value), { defaultValue: [] })
 
-    const chart = computed(() => {
-        const type = filter.topKChartType
-        if (type === 'bar' || isXs.value) {
-            return <BarChart />
-        } else if (type === 'pie') {
-            return <PieChart />
-        } else if (type === 'halfPie') {
-            return <HalfBarChart />
-        }
-    })
-
-    return () => {
-        return (
-            <Flex column gap={4} height="100%">
-                <ChartTitle>
-                    <Title />
-                </ChartTitle>
-                <Flex flex={1}>
-                    {chart.value}
-                </Flex>
-            </Flex>
-        )
-    }
+    return () => (
+        <div class='flex flex-col gap-1 h-full'>
+            <div class='flex justify-between'>
+                <ChartTitle
+                    remote={remote.value}
+                    text={t(msg => msg.dashboard.topK.title)}
+                />
+                <div class='flex items-center gap-2'>
+                    <TitleRadio
+                        modelValue={mode.value}
+                        onChange={v => isMode(v) && (mode.value = v)}
+                        options={[
+                            { value: 'bar', icon: BarChartIcon },
+                            { value: 'pie', icon: RoseChart },
+                        ]}
+                    />
+                    <Select
+                        modelValue={day.value}
+                        onChange={v => isInt(v) && (day.value = v)}
+                        size='small'
+                        class='w-21 font-semibold'
+                        options={[7, 30, 90, 180].map(value => ({ label: DATE_FMT.format({ days: value }), value }))}
+                    />
+                </div>
+            </div>
+            <div class='flex-1 min-h-0' v-loading={loading.value}>
+                {mode.value === 'bar' ? <BarChart rows={data.value} /> : <PieChart rows={data.value} />}
+            </div>
+        </div>
+    )
 })
 
 export default _default

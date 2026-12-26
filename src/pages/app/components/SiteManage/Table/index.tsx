@@ -4,16 +4,17 @@
  * This software is released under the MIT License.
  * https://opensource.org/licenses/MIT
  */
-import { deleteSites, fillInitialAlias, getSitePage, modifySite } from '@api/sw/site'
-import Category from '@app/components/common/Category'
+import { changeSitesCate, deleteSites, fillInitialAlias, getSitePage, modifySite } from '@api/sw/site'
+import CateEdit from '@app/components/common/CateEdit'
 import ColumnHeader from '@app/components/common/ColumnHeader'
-import ContentCard from '@app/components/common/ContentCard'
 import HostAlert from '@app/components/common/HostAlert'
-import Pagination, { useStoredPage } from '@app/components/common/Pagination'
+import { ContentCard } from '@app/Layout/Content'
 import { t } from '@app/locale'
 import { Delete } from '@element-plus/icons-vue'
-import { useOperation, useRequest } from '@hooks'
+import { localRef, useOperation, useRequest } from '@hooks'
 import { ConfirmButton, EditableImg, Flex } from '@pages/components'
+import { Pagination } from '@pages/ui'
+import { isPageQuery } from '@util/guard'
 import { ElTable, ElTableColumn, ElTag, TagProps, type RenderRowData } from "element-plus"
 import { defineComponent, ref } from "vue"
 import { ALL_TYPES } from '../common'
@@ -32,10 +33,10 @@ const TYPE_TAG: Record<tt4b.site.Type, TagProps['type']> = {
 const _default = defineComponent<{}>((_, ctx) => {
     const selected = ref<tt4b.site.SiteInfo[]>([])
     const { filter } = useSiteManage()
-    const page = useStoredPage('site_table')
+    const page = localRef('site_table_page', isPageQuery, { num: 1, size: 20 })
     const { data: pagination, refresh, loading } = useRequest(() => {
         const { query: fuzzyQuery, cateIds, types, host } = filter
-        return getSitePage({ fuzzyQuery, cateIds, types, host }, page)
+        return getSitePage({ fuzzyQuery, cateIds, types, host }, page.value)
     }, { defaultValue: { list: [], total: 0 } })
 
     const changeIcon = useOperation(({ type, host, alias }: tt4b.site.SiteInfo, iconUrl: string | undefined) => {
@@ -63,7 +64,7 @@ const _default = defineComponent<{}>((_, ctx) => {
                             label={t(msg => msg.item.host)}
                             minWidth={220}
                             align="center"
-                            v-slots={({ row }: RenderParam) => <HostAlert value={row} />}
+                            v-slots={({ row }: RenderParam) => <HostAlert value={row} hideIcon />}
                         />
                         <ElTableColumn
                             minWidth={130}
@@ -94,7 +95,6 @@ const _default = defineComponent<{}>((_, ctx) => {
                             v-slots={({ row }: RenderParam) => row.type === 'normal' && (
                                 <Flex justify="center">
                                     <EditableImg
-                                        size={12}
                                         src={row.iconUrl ?? ''}
                                         onError={() => changeIcon(row, undefined)}
                                         onSave={url => changeIcon(row, url)}
@@ -108,7 +108,13 @@ const _default = defineComponent<{}>((_, ctx) => {
                             minWidth={140}
                             align="center"
                             v-slots={({ row }: RenderParam) => (
-                                <Category.Editable siteKey={row} modelValue={row?.cate} onChange={val => row.cate = val} />
+                                <CateEdit
+                                    modelValue={row.cate}
+                                    onChange={val => {
+                                        changeSitesCate(val, row)
+                                        row.cate = val
+                                    }}
+                                />
                             )}
                         />
                         <OptionsColumn onChanged={refresh} />
@@ -118,7 +124,7 @@ const _default = defineComponent<{}>((_, ctx) => {
                             align="center"
                             v-slots={({ row }: RenderParam) => (
                                 <ConfirmButton
-                                    buttonProps={{ icon: Delete, type: 'danger', size: 'small', link: true }}
+                                    buttonProps={{ icon: Delete, type: 'danger', size: 'small', effect: 'link' }}
                                     buttonText={t(msg => msg.button.delete)}
                                     onConfirm={() => doDelete(row)}
                                 />
@@ -129,9 +135,9 @@ const _default = defineComponent<{}>((_, ctx) => {
                 <Flex justify='center'>
                     <Pagination
                         disabled={loading.value}
-                        defaultValue={page}
+                        modelValue={page.value}
                         total={pagination.value.total}
-                        onChange={val => Object.assign(page, val)}
+                        onChange={val => page.value = val}
                     />
                 </Flex>
             </Flex>

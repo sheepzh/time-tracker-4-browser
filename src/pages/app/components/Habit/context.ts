@@ -7,13 +7,13 @@
 
 import { isTimeFormat } from '@app/util/types'
 import { localReactive, useDayOffset, useProvide, useProvider } from '@hooks'
-import type { StatRange } from '@util/day'
+import type { DayRange } from '@util/day'
 import { createObjectGuard } from 'typescript-guard'
 import { watch } from 'vue'
 
 type FilterOption = {
     timeFormat: tt4b.ui.TimeFormat
-    dateRange: StatRange
+    dateRange: DayRange
 }
 
 type Context = {

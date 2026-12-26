@@ -10,7 +10,7 @@ import {
     type FileForm, type Gist, type GistForm
 } from "@api/gist"
 import { SOURCE_CODE_PAGE } from "@util/constant/url"
-import { BIRTHDAY, StatDay, StatRange } from '@util/day'
+import { BIRTHDAY, Day, DayRange } from '@util/day'
 import MonthIterator from "@util/month-iterator"
 import type { Auth, Coordinator, CoordinatorContext } from '../types'
 import { divide2Buckets, gistData2Rows, type GistData } from "./compressor"
@@ -97,7 +97,7 @@ export default class GistCoordinator implements Coordinator<Cache> {
         return file ? await getJsonFileContent(file) ?? [] : []
     }
 
-    async download(context: CoordinatorContext<Cache>, range: StatRange, targetCid?: string): Promise<tt4b.core.Row[]> {
+    async download(context: CoordinatorContext<Cache>, range: DayRange, targetCid?: string): Promise<tt4b.core.Row[]> {
         const monthIterator = new MonthIterator(range)
         const [startStr, endStr] = range.toRangeStr()
         const result: tt4b.core.Row[] = []
@@ -201,7 +201,7 @@ export default class GistCoordinator implements Coordinator<Cache> {
     async clear(context: CoordinatorContext<Cache>, client: tt4b.backup.Client): Promise<void> {
         // 1. Find the names of file to delete
         const { minDate, maxDate, id: cid } = client || {}
-        const range = StatRange.parse(minDate, maxDate) ?? StatRange.of(BIRTHDAY, StatDay.ofLabel(new Date()))
+        const range = DayRange.parse(minDate, maxDate) ?? DayRange.of(BIRTHDAY, Day.ofLabel(new Date()))
         const allFileNames = [...new MonthIterator(range)].map(bucket => bucket2filename(bucket, cid))
         const gist = await this.getStatGist(context)
         const toDelete = Object.keys(gist?.files || {}).filter(fileName => allFileNames.includes(fileName))

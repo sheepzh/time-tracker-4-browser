@@ -5,7 +5,7 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { StatDay } from '@util/day'
+import { Day } from '@util/day'
 import { after, MINUTE_PER_PERIOD, PERIOD_PER_DATE, rowOf } from '@util/period'
 
 function startOrderOfRow(row: tt4b.period.Row): number {
@@ -25,7 +25,7 @@ function generateOrderMap(data: tt4b.period.Row[], periodSize: number): Map<numb
 
 function cvt2AverageResult(map: Map<number, number>, periodSize: number, dateNum: number): tt4b.period.Row[] {
     const result: tt4b.period.Row[] = []
-    let period = StatDay.ofLabel(new Date()).toPeriodKey(0)
+    let period = Day.ofLabel(new Date()).toPeriodKey(0)
     for (let i = 0; i < PERIOD_PER_DATE / periodSize; i++) {
         const key = period.order / periodSize
         const val = map.get(key) ?? 0
@@ -42,7 +42,7 @@ export function averageByDay(
     range: tt4b.period.KeyRange,
 ): tt4b.period.Row[] {
     if (!data?.length) return []
-    const dateNum = StatDay.ofPeriod(range[0]).daysTo(StatDay.ofPeriod(range[1])) || 1
+    const dateNum = Day.ofPeriod(range[0]).daysTo(Day.ofPeriod(range[1])) || 1
     const map = generateOrderMap(data, periodSize)
     return cvt2AverageResult(map, periodSize, dateNum)
 }

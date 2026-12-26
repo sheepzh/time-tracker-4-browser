@@ -1,0 +1,490 @@
+import { useElementSize } from '@hooks'
+import { sum } from '@util/array'
+import { stopPropagationAfter } from '@util/document'
+import { computed, defineComponent, ref, shallowRef, toRaw, toRef, toValue, watch, watchPostEffect, type ComponentPublicInstance, type Ref, type VNode, type VNodeChild, type WatchSource } from 'vue'
+import { Checkbox } from './Checkbox'
+import { Divider } from './Divider'
+import { Scrollbar } from './Scrollbar'
+import { Typo } from './Typo'
+import type { AttrProps } from './utils/common'
+import { t, tN } from './utils/i18n'
+import { useVirtualList } from './utils/useVirtualList'
+
+export type TableOrder = 'ASC' | 'DESC'
+
+export type TableSort<K extends string = string> = {
+    prop: K
+    order: TableOrder
+}
+
+export type TableColumn<T extends Record<string, any> = Record<string, any>, K extends string = string> = {
+    label: string | (() => VNode)
+    width?: number | 'auto'
+    minWidth?: number
+    fixed?: 'left' | 'right',
+    prop?: string
+    sort?: Extract<keyof T, string> | K | ((a: T, b: T) => number)
+    render?: (row: T, idx: number) => VNodeChild
+}
+
+export type ColumnOption<T extends Record<string, any> = Record<string, any>, K extends string = string> =
+    | TableColumn<T, K>
+    | false | undefined | null
+    | ColumnOption<T, K>[]
+
+type LayoutColumn = {
+    id: string
+    original: TableColumn
+    width: number
+    offsetLeft: number
+    offsetRight: number
+    order: TableOrder | undefined
+}
+
+const SELECTION_WIDTH = 48
+
+const flattenColumns = (option: ColumnOption): TableColumn[] => {
+    if (!option) return []
+    return Array.isArray(option) ? option.flatMap(flattenColumns) : [option]
+}
+
+const stickyStyle = (fixed: TableColumn['fixed'], offsetLeft: number, offsetRight: number) => {
+    if (fixed === 'left') return { left: `${offsetLeft}px` }
+    if (fixed === 'right') return { right: `${offsetRight}px` }
+    return {}
+}
+
+const sortKeyOf = ({ prop, sort }: TableColumn) => prop ?? (typeof sort === 'string' ? sort : undefined)
+
+const fixedRankOf = ({ fixed }: TableColumn) => fixed === 'left' ? -1 : fixed === 'right' ? 1 : 0
+
+const buildLayout = (
+    columns: ColumnOption | undefined,
+    viewWidth: number,
+    sort: TableSort | undefined,
+    measured: Record<string, number>,
+) => {
+    const cols: LayoutColumn[] = flattenColumns(columns)
+        .toSorted((a, b) => fixedRankOf(a) - fixedRankOf(b))
+        .map((col, idx) => ({
+            id: `${idx}`,
+            original: col,
+            width: col.width === 'auto'
+                ? Math.max(col.minWidth ?? 80, measured[idx] ?? 0)
+                : col.width ?? col.minWidth ?? 80,
+            offsetLeft: 0,
+            offsetRight: 0,
+            order: sort && sortKeyOf(col) === sort.prop ? sort.order : undefined,
+        }))
+    const flex = cols.filter(c => c.original.width === undefined)
+    const extra = viewWidth - sum(cols.map(c => c.width))
+    if (flex.length && extra > 0) {
+        const total = sum(flex.map(c => c.width))
+        const rest = flex.reduce((acc, col) => {
+            const share = total > 0 ? Math.floor(col.width * extra / total) : 0
+            col.width += share
+            return acc - share
+        }, extra)
+        flex[0] && (flex[0].width += rest)
+    }
+
+    const fixedLeftWidth = cols.filter(c => c.original.fixed === 'left')
+        .reduce((offset, col) => (col.offsetLeft = offset) + col.width, 0)
+    const fixedRightWidth = cols.filter(c => c.original.fixed === 'right').reverse()
+        .reduce((offset, col) => (col.offsetRight = offset) + col.width, 0)
+    const width = sum(cols.map(c => c.width))
+    return { cols, width, fixedLeftWidth, fixedRightWidth }
+}
+
+type LayoutOptions = {
+    columns: Ref<ColumnOption>
+    data: Ref<any[]>
+    sort: Ref<TableSort | undefined>
+}
+
+const useLayout = ({ columns, data, sort }: LayoutOptions) => {
+    const scrollRef = ref<HTMLElement>()
+    const scrollSize = useElementSize(scrollRef)
+
+    const autoWidths = shallowRef<Record<string, number>>({})
+    const layout = computed(() => buildLayout(
+        columns.value, scrollSize.value.w, sort.value, autoWidths.value,
+    ))
+    const firstFixedRightId = computed(() => layout.value.cols.find(c => c.original.fixed === 'right')?.id)
+    const lastFixedLeftId = computed(() => layout.value.cols.findLast(c => c.original.fixed === 'left')?.id)
+    const hbar = computed(() => {
+        const content = layout.value.width
+        const track = scrollSize.value.w
+        return content > track && track > 0 ? { track, content } : undefined
+    })
+    const hbarRef = ref<HTMLElement>()
+    const syncFromMain = ({ currentTarget }: Event) => {
+        const el = hbarRef.value
+        if (!hbar.value || !el || !(currentTarget instanceof HTMLElement)) return
+        const next = currentTarget.scrollLeft
+        if (Math.abs(el.scrollLeft - next) > 1) el.scrollLeft = next
+    }
+    const onHbarScroll = ({ currentTarget }: Event) => {
+        const el = scrollRef.value
+        if (!hbar.value || !el || !(currentTarget instanceof HTMLElement)) return
+        const next = currentTarget.scrollLeft
+        if (Math.abs(el.scrollLeft - next) > 1) el.scrollLeft = next
+    }
+    watch(hbar, bar => {
+        if (bar && hbarRef.value && scrollRef.value) hbarRef.value.scrollLeft = scrollRef.value.scrollLeft
+    }, { flush: 'post' })
+    watch([data, columns], () => autoWidths.value = {})
+
+    const measureEls = new Map<string, Set<HTMLElement>>()
+    const bindMeasure = (id: string) => {
+        let current: HTMLElement | null = null
+        return (el: Element | ComponentPublicInstance | null) => {
+            const set = measureEls.get(id) ?? new Set<HTMLElement>()
+            measureEls.set(id, set)
+            if (current) set.delete(current)
+            current = el instanceof HTMLElement ? el : null
+            if (current) set.add(current)
+        }
+    }
+    const measure = () => {
+        const targets = layout.value.cols
+            .filter(col => col.original.width === 'auto')
+            .flatMap(({ id }) => [...(measureEls.get(id) ?? [])]
+                .filter(el => !autoWidths.value[id] || el.scrollWidth > el.clientWidth)
+                .map(el => ({ id, el, prev: el.style.width }))
+            )
+        if (!targets.length) return
+        for (const { el } of targets) el.style.width = 'max-content'
+        const measured = targets.map(({ id, el }) => ({ id, need: el.offsetWidth + 1 }))
+        for (const { el, prev } of targets) el.style.width = prev
+        const next = { ...autoWidths.value }
+        let changed = false
+        for (const { id, need } of measured) {
+            if (need > (next[id] ?? 0)) {
+                next[id] = need
+                changed = true
+            }
+        }
+        if (changed) autoWidths.value = next
+    }
+    watchPostEffect(measure)
+
+    return {
+        scrollRef, scrollSize, layout, firstFixedRightId, lastFixedLeftId,
+        hbar, hbarRef, bindMeasure, syncFromMain, onHbarScroll,
+    }
+}
+
+const useSelection = (data: WatchSource, enabled: Ref<boolean>) => {
+    const list = shallowRef(new Set<any>())
+    watch(data, rows => {
+        const set = new Set(rows)
+        const next = new Set([...list.value].filter(r => set.has(r)))
+        next.size !== list.value.size && (list.value = next)
+    })
+    const state = computed(() => {
+        const cnt = list.value.size
+        if (!cnt) return 'none'
+        const total = toValue(data).length
+        return cnt === total ? 'all' : 'partial'
+    })
+    const toggleRow = (row: any) => {
+        const next = new Set(list.value)
+        if (next.has(row)) next.delete(row)
+        else next.add(row)
+        list.value = next
+    }
+    const toggleAll = () => list.value = state.value === 'all' ? new Set() : new Set(toValue(data))
+    const column = computed<TableColumn | undefined>(() => enabled.value ? {
+        fixed: 'left',
+        width: SELECTION_WIDTH,
+        label: () => (
+            <Checkbox
+                disabled={!toValue(data).length}
+                modelValue={state.value === 'all'}
+                indeterminate={state.value === 'partial'}
+                onClick={ev => stopPropagationAfter(ev, toggleAll)}
+            />
+        ),
+        render: row => (
+            <Checkbox
+                modelValue={list.value.has(row)}
+                onClick={ev => ev.stopPropagation()}
+                onChange={() => toggleRow(row)}
+            />
+        )
+    } : undefined)
+    return { list, column }
+}
+
+export type TableProps<T extends Record<string, any> = Record<string, any>, K extends string = string> = AttrProps & {
+    columns: ColumnOption<any, K>
+    data: T[]
+    size?: 'small' | 'default'
+    selection?: boolean
+    defaultSort?: TableSort<K>
+    remoteSort?: boolean
+    onSortChange?: (sort: TableSort<K> | undefined) => void
+    onCurrentChange?(currentRow: T | undefined, oldCurrentRow: T | undefined): void
+}
+
+const ROW_HEIGHT: Record<'small' | 'default', number> = {
+    small: 32,
+    default: 40,
+}
+
+const nextSortOrder = (order: TableOrder | null): TableOrder | null =>
+    order === 'ASC' ? 'DESC' : order === 'DESC' ? null : 'ASC'
+
+const compareValues = (a: any, b: any): number => {
+    if (a === b) return 0
+    if (a == null) return b == null ? 0 : -1
+    if (b == null) return 1
+    if (typeof a === 'string' && typeof b === 'string') return a.localeCompare(b)
+    return a < b ? -1 : a > b ? 1 : 0
+}
+
+const normCompare = (sort: TableColumn['sort']): ((a: any, b: any) => number) | undefined => {
+    if (typeof sort === 'function') return sort
+    return sort ? (a, b) => compareValues(a?.[sort], b?.[sort]) : undefined
+}
+
+export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
+    const size = toRef(props, 'size', 'default')
+    const headerRef = ref<HTMLElement>()
+    const headerSize = useElementSize(headerRef)
+
+    const sort = ref(toRaw(props.defaultSort))
+    const sortedData = computed<any[]>(() => {
+        const { data, remoteSort } = props
+        const current = sort.value
+        if (!current || remoteSort) return data
+        const col = flattenColumns(props.columns).find(c => sortKeyOf(c) === current.prop)
+        const compare = normCompare(col?.sort)
+        if (!compare) return data
+        return current.order === 'DESC' ? data.toSorted((a, b) => compare(b, a)) : data.toSorted(compare)
+    })
+    const selection = useSelection(() => props.data, toRef(props, 'selection', false))
+    const {
+        scrollRef, scrollSize, layout, firstFixedRightId, lastFixedLeftId,
+        hbar, hbarRef, bindMeasure, syncFromMain, onHbarScroll,
+    } = useLayout({
+        columns: computed(() => [selection.column.value, props.columns]),
+        data: sortedData,
+        sort,
+    })
+
+    const rowKeys = new WeakMap<object, number>()
+    let rowKeySeq = 0
+    const getRowKey = (row: object): number => {
+        let key = rowKeys.get(row)
+        if (key === undefined) {
+            key = ++rowKeySeq
+            rowKeys.set(row, key)
+        }
+        return key
+    }
+
+    const { offsets, totalHeight, visibleItems, onScroll } = useVirtualList({
+        items: sortedData,
+        keyOf: getRowKey,
+        estimateHeight: () => ROW_HEIGHT[size.value],
+        viewportHeight: () => scrollSize.value.h,
+        root: scrollRef,
+        resetSource: () => props.data,
+        offset: () => headerSize.value.h || ROW_HEIGHT[size.value],
+    })
+
+    const hasRows = computed(() => sortedData.value.length > 0)
+
+    const currentRow = ref<any | undefined>()
+    watch(() => props.data, data => {
+        const current = currentRow.value
+        if (current !== undefined && !new Set(data).has(current)) {
+            currentRow.value = undefined
+            props.onCurrentChange?.(undefined, current)
+        }
+    })
+
+    const handleRowClick = (row: any) => {
+        if (currentRow.value === row) return
+        const old = currentRow.value
+        currentRow.value = row
+        props.onCurrentChange?.(row, old)
+    }
+
+    const changeSort = (column: TableColumn, givenOrder?: TableOrder) => {
+        const key = sortKeyOf(column)
+        if (key === undefined) return
+        const current = sort.value
+        const currentOrder = current?.prop === key ? current.order : null
+        const order = givenOrder
+            ? (currentOrder === givenOrder ? null : givenOrder)
+            : nextSortOrder(currentOrder)
+        const next = order ? { prop: key, order } : undefined
+        sort.value = next
+        props.onSortChange?.(next)
+    }
+
+    return () => (
+        <div
+            {...attrs}
+            class={[
+                'ui-table relative flex flex-col w-full h-full box-border text-fg bg-surface',
+                size.value === 'default' && 'text-sm',
+                size.value === 'small' && 'text-xs',
+                attrs.class,
+            ]}
+        >
+            {selection.list.value.size > 0 && slots.batch && (
+                <div class='flex-none flex items-center box-border mb-1 px-2.5 py-2 bg-transparent'>
+                    <Typo class='text-fg-weak'>
+                        {tN(msg => msg.nSelected, {
+                            n: <Typo class='font-semibold'>{selection.list.value.size}</Typo>,
+                        })}
+                    </Typo>
+                    <Divider direction='vert' />
+                    {slots.batch([...selection.list.value])}
+                </div>
+            )}
+            <Scrollbar
+                ref={scrollRef}
+                direction='both'
+                class='relative flex-auto min-h-0 w-full box-border [&::-webkit-scrollbar:horizontal]:hidden'
+                onScroll={ev => {
+                    syncFromMain(ev)
+                    onScroll()
+                }}
+            >
+                <div class='relative' style={{ width: `${layout.value.width}px` }}>
+                    <div ref={headerRef} class='sticky top-0 z-3 bg-surface'>
+                        <table
+                            class='table-fixed border-separate border-spacing-0 box-border'
+                            style={{ width: `${layout.value.width}px` }}
+                        >
+                            <colgroup>
+                                {layout.value.cols.map(({ id, width }) => (
+                                    <col key={id} style={{ width: `${width}px` }} />
+                                ))}
+                            </colgroup>
+                            <thead class='font-medium text-fg-weak'>
+                                <tr class={[size.value === 'default' && 'h-10', size.value === 'small' && 'h-8']}>
+                                    {layout.value.cols.map(({ id, original, offsetLeft, offsetRight, order }, idx) => (
+                                        <th
+                                            key={id}
+                                            class={[
+                                                'box-border m-0 text-center align-middle bg-surface border-0 border-b border-solid border-line-lighter overflow-hidden',
+                                                size.value === 'default' && 'py-2',
+                                                size.value === 'small' && 'py-1',
+                                                idx === layout.value.cols.length - 1 && 'border-r',
+                                                original.fixed && 'sticky z-4',
+                                                id === firstFixedRightId.value && 'border-l',
+                                                id === lastFixedLeftId.value && 'border-r',
+                                                sortKeyOf(original) !== undefined && 'cursor-pointer',
+                                            ]}
+                                            style={stickyStyle(original.fixed, offsetLeft, offsetRight)}
+                                            onClick={() => changeSort(original)}
+                                        >
+                                            <div
+                                                ref={bindMeasure(id)}
+                                                class='box-border px-3 leading-5.75 overflow-hidden wrap-break-word flex items-center justify-center gap-0.5'
+                                            >
+                                                {typeof original.label === 'function' ? original.label() : original.label}
+                                                {sortKeyOf(original) !== undefined && (
+                                                    <button
+                                                        type='button'
+                                                        class='relative inline-flex flex-none flex-col items-center justify-center w-6 h-3.5 p-0 m-0 border-0 bg-transparent leading-none cursor-pointer overflow-visible'
+                                                        onClick={ev => stopPropagationAfter(ev, () => changeSort(original))}
+                                                    >
+                                                        <i
+                                                            class={[
+                                                                'absolute left-1.75 size-0 cursor-pointer border-[5px] border-solid -top-1.25 border-t-transparent border-x-transparent',
+                                                                order === 'ASC' ? 'border-b-primary' : 'border-b-fg-placeholder',
+                                                            ]}
+                                                            onClick={ev => stopPropagationAfter(ev, () => changeSort(original, 'ASC'))}
+                                                        />
+                                                        <i
+                                                            class={[
+                                                                'absolute left-1.75 size-0 cursor-pointer border-[5px] border-solid -bottom-0.75 border-b-transparent border-x-transparent',
+                                                                order === 'DESC' ? 'border-t-primary' : 'border-t-fg-placeholder',
+                                                            ]}
+                                                            onClick={ev => stopPropagationAfter(ev, () => changeSort(original, 'DESC'))}
+                                                        />
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                    <div
+                        class='relative box-border'
+                        style={hasRows.value ? { height: `${totalHeight.value}px` } : undefined}
+                    >
+                        {hasRows.value ? (
+                            visibleItems.value.map(({ item: row, index, key }, rowIdx) => (
+                                <div
+                                    key={key}
+                                    class='group absolute inset-x-0 flex items-stretch box-border'
+                                    style={{ top: `${offsets.value[index] ?? 0}px` }}
+                                    data-virtual-index={index}
+                                    onClick={() => handleRowClick(row)}
+                                >
+                                    {layout.value.cols.map(({ id, original, width, offsetLeft, offsetRight }) => (
+                                        <div
+                                            key={id}
+                                            class={[
+                                                'flex-none box-border wrap-break-word border-0 border-solid border-line-lighter',
+                                                rowIdx < visibleItems.value.length - 1 && 'border-b',
+                                                currentRow.value === row || selection.list.value.has(row)
+                                                    ? 'bg-primary-bg'
+                                                    : 'bg-surface group-hover:bg-fill-light',
+                                                size.value === 'small' ? 'py-1' : 'py-2',
+                                                original.fixed && 'sticky z-2',
+                                                id === firstFixedRightId.value && 'border-l',
+                                                id === lastFixedLeftId.value && 'border-r',
+                                            ]}
+                                            style={{ width: `${width}px`, ...stickyStyle(original.fixed, offsetLeft, offsetRight) }}
+                                        >
+                                            <div
+                                                ref={bindMeasure(id)}
+                                                class='flex items-center justify-center h-full box-border px-3 leading-5.75 overflow-hidden wrap-break-word'
+                                            >
+                                                {original.render?.(row, index)}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            ))
+                        ) : (
+                            <div class='flex items-center justify-center min-h-15 py-2.5 text-sm text-fg-weak'>
+                                {t(msg => msg.noData)}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </Scrollbar>
+            {hbar.value && (
+                <div
+                    class='flex-none box-border'
+                    style={{ width: `${hbar.value.track}px` }}
+                >
+                    <Scrollbar
+                        ref={hbarRef}
+                        direction='horiz'
+                        gutter='auto'
+                        class='[&::-webkit-scrollbar-thumb]:bg-fg-weak/30! [&::-webkit-scrollbar-thumb:hover]:bg-fg-weak/50! h-2.5'
+                        onScroll={onHbarScroll}
+                    >
+                        <div class='h-px' style={{ width: `${hbar.value.content}px` }} />
+                    </Scrollbar>
+                </div>
+            )}
+        </div>
+    )
+}, {
+    props: ['columns', 'data', 'size', 'selection', 'defaultSort', 'remoteSort', 'onSortChange', 'onCurrentChange'],
+})
+
