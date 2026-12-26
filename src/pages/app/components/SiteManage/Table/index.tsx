@@ -124,7 +124,7 @@ const _default = defineComponent<{}>((_, ctx) => {
                             align="center"
                             v-slots={({ row }: RenderParam) => (
                                 <ConfirmButton
-                                    buttonProps={{ icon: Delete, type: 'danger', size: 'small', link: true }}
+                                    buttonProps={{ icon: Delete, type: 'danger', size: 'small', effect: 'link' }}
                                     buttonText={t(msg => msg.button.delete)}
                                     onConfirm={() => doDelete(row)}
                                 />

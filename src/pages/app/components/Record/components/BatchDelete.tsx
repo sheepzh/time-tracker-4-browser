@@ -11,7 +11,7 @@ import { ElMessage, ElMessageBox } from "element-plus"
 import { defineComponent } from "vue"
 import { detectScope } from '../common'
 import { useRecord } from "../context"
-import type { RecordFilterOption } from "../types"
+import type { RecordFilter } from "../types"
 
 async function extractExample(hostExample: string | undefined, groupIdExample: number | undefined): Promise<string> {
     if (hostExample) return hostExample
@@ -23,7 +23,7 @@ async function extractExample(hostExample: string | undefined, groupIdExample: n
     return 'NaN'
 }
 
-async function computeBatchDeleteMsg(selected: tt4b.stat.Row[], filter: RecordFilterOption): Promise<string> {
+async function computeBatchDeleteMsg(selected: tt4b.stat.Row[], filter: RecordFilter): Promise<string> {
     const host: string[] = []
     const groupIds: number[] = []
     selected.forEach(row => {
@@ -46,7 +46,7 @@ async function computeBatchDeleteMsg(selected: tt4b.stat.Row[], filter: RecordFi
         : t(msg => msg.record.batchDelete.confirmMsg, { count, example, date: cvt2LocaleDate(scope) })
 }
 
-async function deleteBatch(selected: tt4b.stat.Row[], filter: RecordFilterOption) {
+async function deleteBatch(selected: tt4b.stat.Row[], filter: RecordFilter) {
     const scope = detectScope(filter)
     if (scope === "row") {
         await batchDeleteStats(selected)

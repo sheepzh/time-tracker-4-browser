@@ -1,11 +1,11 @@
 import { t } from '@i18n'
 import messages from '@i18n/message/common/operation'
-import { type ButtonProps, ElButton, ElMessageBox, ElPopconfirm } from 'element-plus'
-import type { CSSProperties, FunctionalComponent } from 'vue'
+import { Button, type ButtonProps } from '@pages/ui'
+import { ElMessageBox, ElPopconfirm } from 'element-plus'
+import type { FunctionalComponent } from 'vue'
 
 type Props = {
     type?: 'popover' | 'message-box'
-    style?: CSSProperties
     confirmText?: string
     buttonText?: string
     buttonProps: ButtonProps
@@ -30,9 +30,9 @@ const ConfirmButton: FunctionalComponent<Props> = (props, { attrs }) => {
         }).then(onConfirm).catch(() => { })
 
         return (
-            <ElButton style={props.style} {...attrs} {...buttonProps} onClick={handleClick}>
+            <Button  {...attrs} {...buttonProps} onClick={handleClick}>
                 {buttonText}
-            </ElButton>
+            </Button>
         )
     }
 
@@ -44,13 +44,14 @@ const ConfirmButton: FunctionalComponent<Props> = (props, { attrs }) => {
             confirmButtonType={buttonProps.type}
             v-slots={{
                 reference: () => (
-                    <ElButton style={props.style} {...attrs} {...buttonProps}>
+                    <Button  {...attrs} {...buttonProps}>
                         {buttonText}
-                    </ElButton>
+                    </Button>
                 ),
             }}
         />
     )
 }
+ConfirmButton.props = ['type', 'confirmText', 'buttonText', 'buttonProps', 'visible', 'onConfirm'] satisfies (keyof Props)[]
 
 export default ConfirmButton

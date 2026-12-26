@@ -6,14 +6,14 @@ import { t } from '@app/locale'
 import { cvt2LocaleDate } from '@pages/util/time'
 import type { DayRange } from '@util/day'
 import { getGroupName, isGroup, isSite } from "@util/stat"
-import type { RecordFilterOption, RecordSort } from "./types"
+import type { RecordFilter, RecordSort } from "./types"
 
 type DeleteScope = DayRange | 'all' | 'row'
 
-export const detectScope = ({ mergeDate, dateRange }: RecordFilterOption): DeleteScope =>
+export const detectScope = ({ mergeDate, dateRange }: RecordFilter): DeleteScope =>
     mergeDate ? (dateRange ?? 'all') : 'row'
 
-export function computeDeleteConfirmMsg(row: tt4b.stat.Row, filterOption: RecordFilterOption, groupMap: Record<number, chrome.tabGroups.TabGroup>): string {
+export function computeDeleteConfirmMsg(row: tt4b.stat.Row, filterOption: RecordFilter, groupMap: Record<number, chrome.tabGroups.TabGroup>): string {
     let url: string
     if (isGroup(row)) {
         url = getGroupName(groupMap, row)
@@ -28,7 +28,7 @@ export function computeDeleteConfirmMsg(row: tt4b.stat.Row, filterOption: Record
     return t(msg => msg.item.operation.deleteConfirmMsg, { url, date })
 }
 
-export async function handleDelete(row: tt4b.stat.Row, filterOption: RecordFilterOption) {
+export async function handleDelete(row: tt4b.stat.Row, filterOption: RecordFilter) {
     const scope = detectScope(filterOption)
     if (scope === 'row') {
         // Delete one day
@@ -44,7 +44,7 @@ export async function handleDelete(row: tt4b.stat.Row, filterOption: RecordFilte
 }
 
 const cvt2GroupQuery = (
-    { query, mergeDate, dateRange: date, focusRange, timeRange }: RecordFilterOption,
+    { query, mergeDate, dateRange: date, focusRange, timeRange }: RecordFilter,
     sort?: RecordSort,
 ): tt4b.stat.GroupQuery => ({
     date: date?.toRangeStr(), mergeDate, query,
@@ -54,7 +54,7 @@ const cvt2GroupQuery = (
 })
 
 const cvt2SiteQuery = (
-    { dateRange: date, mergeDate, siteMerge, query, cateIds, focusRange, timeRange }: RecordFilterOption,
+    { dateRange: date, mergeDate, siteMerge, query, cateIds, focusRange, timeRange }: RecordFilter,
     sort?: RecordSort,
 ): Omit<tt4b.stat.SiteQuery, 'remote'> => ({
     date: date?.toRangeStr(), mergeDate,
@@ -67,7 +67,7 @@ const cvt2SiteQuery = (
 })
 
 const cvt2CateQuery = (
-    { dateRange: date, mergeDate, query, cateIds, focusRange, timeRange }: RecordFilterOption,
+    { dateRange: date, mergeDate, query, cateIds, focusRange, timeRange }: RecordFilter,
     sort?: RecordSort,
 ): Omit<tt4b.stat.CateQuery, 'remote'> => ({
     date: date?.toRangeStr(), mergeDate, query, cateIds,
@@ -77,7 +77,7 @@ const cvt2CateQuery = (
 })
 
 export const queryPage = async (
-    filter: RecordFilterOption,
+    filter: RecordFilter,
     sort: RecordSort,
     page: tt4b.common.PageQuery,
     remote: boolean,
@@ -93,7 +93,7 @@ export const queryPage = async (
 }
 
 export const queryAll = async (
-    filter: RecordFilterOption, remote: boolean, sort?: RecordSort
+    filter: RecordFilter, remote: boolean, sort?: RecordSort
 ): Promise<tt4b.stat.Row[]> => {
     const { siteMerge } = filter
     if (siteMerge === 'group') {

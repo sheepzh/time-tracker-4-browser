@@ -94,7 +94,7 @@ const Table = defineComponent<{}>(() => {
                     </ElButton>
                     <ConfirmButton
                         buttonText={t(msg => msg.button.delete)}
-                        buttonProps={{ size: 'small', type: 'danger', icon: Delete, link: true }}
+                        buttonProps={{ size: 'small', type: 'danger', icon: Delete, effect: 'link' }}
                         onConfirm={() => remove(row.id)}
                     />
                 </>}

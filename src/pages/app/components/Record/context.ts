@@ -1,34 +1,31 @@
 import type { RecordQuery } from '@app/router/constants'
 import { isOptionalIntArray, isTimeFormat } from '@app/util/types'
-import { localReactive, useDayOffset, useProvide, useProvider, useRemoteValue, useRequest } from '@hooks'
+import { localReactive, useDayOffset, useProvide, useProvider } from '@hooks'
 import { queryStr, type MakeRouteQuery } from '@pages/util/route'
-import { fmtDur } from '@pages/util/time'
-import { sum } from '@util/array'
 import { DayRange } from '@util/day'
 import {
     createObjectGuard, createOptionalGuard, createStringUnionGuard, isBoolean, isOptionalString,
 } from 'typescript-guard'
 import { ref, watch, type ShallowRef } from "vue"
 import { useRoute, useRouter } from "vue-router"
-import { queryAll } from './common'
-import type { RecordFilterOption, RecordSort } from "./types"
+import type { RecordFilter, RecordSort } from "./types"
 
 type Context = {
-    filter: RecordFilterOption
+    filter: RecordFilter
     sort: ShallowRef<RecordSort>
 }
 
 const NAMESPACE = 'record'
 
 const isSortProp = createStringUnionGuard<RecordSort['prop']>('date', 'host', 'focus', 'time')
-const isSiteMerge = createStringUnionGuard<Exclude<RecordFilterOption['siteMerge'], undefined>>(
+const isSiteMerge = createStringUnionGuard<Exclude<RecordFilter['siteMerge'], undefined>>(
     'cate', 'domain', 'group',
 )
 
 /**
  * Init the query parameters
  */
-function initQuery(filter: RecordFilterOption): RecordSort['prop'] | undefined {
+function initQuery(filter: RecordFilter): RecordSort['prop'] | undefined {
     const route = useRoute()
     const router = useRouter()
     const { q, md, ds, de, mm, sc }: MakeRouteQuery<RecordQuery> = route.query
@@ -47,7 +44,7 @@ function initQuery(filter: RecordFilterOption): RecordSort['prop'] | undefined {
     return isSortProp(sc) ? sc : undefined
 }
 
-type CacheValue = Omit<RecordFilterOption, 'dateRange' | 'timeRange' | 'focusRange'>
+type CacheValue = Omit<RecordFilter, 'dateRange' | 'timeRange' | 'focusRange'>
 
 const isCacheValue = createObjectGuard<CacheValue>({
     query: isOptionalString,
@@ -59,7 +56,7 @@ const isCacheValue = createObjectGuard<CacheValue>({
 
 export const initRecordContext = () => {
     const { today } = useDayOffset()
-    const filter = localReactive<RecordFilterOption, keyof CacheValue>('record_filter', isCacheValue, {
+    const filter = localReactive<RecordFilter, keyof CacheValue>('record_filter', isCacheValue, {
         query: undefined,
         mergeDate: false,
         timeFormat: 'default',
@@ -69,20 +66,8 @@ export const initRecordContext = () => {
     const querySort = initQuery(filter)
     watch(today, val => filter.dateRange = val.rangeTo(0), { once: true })
     const sort = ref<RecordSort>({ order: 'DESC', prop: querySort ?? 'focus' })
-    const context: Context = { filter, sort }
-    useProvide<Context>(NAMESPACE, context)
+
+    useProvide<Context>(NAMESPACE, { filter, sort })
 }
 
 export const useRecord = () => useProvider<Context>(NAMESPACE, 'filter', 'sort')
-
-export const useSummary = () => {
-    const { filter } = useRecord()
-    const remote = useRemoteValue()
-    const { data, refresh, loading } = useRequest(async () => {
-        const rows = await queryAll(filter, remote.value)
-        const visit = sum(rows.map(e => e.time))
-        const focus = sum(rows.map(e => e.focus))
-        return { visit, focus: fmtDur(focus, { format: filter.timeFormat }) }
-    }, { defaultValue: { visit: 0, focus: '0s' } })
-    return { data, refresh, loading }
-}

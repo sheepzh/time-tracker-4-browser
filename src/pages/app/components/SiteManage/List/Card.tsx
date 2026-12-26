@@ -49,7 +49,7 @@ const Card = defineComponent<Props>(props => {
                         </ElTag>
                     </Flex>
                     <ConfirmButton
-                        buttonProps={{ icon: Delete, type: 'danger', size: 'small', link: true }}
+                        buttonProps={{ icon: Delete, type: 'danger', size: 'small', effect: 'link' }}
                         onConfirm={doDelete}
                     >
                         {t(msg => msg.button.delete)}

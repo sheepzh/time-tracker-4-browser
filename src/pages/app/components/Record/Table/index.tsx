@@ -23,10 +23,10 @@ import CompositionTable from '../components/CompositionTable'
 import TooltipSiteList from '../components/TooltipSiteList'
 import { useRecord } from "../context"
 import Summary from '../Summary'
-import type { RecordFilterOption, RecordSort } from "../types"
+import type { RecordFilter, RecordSort } from "../types"
 import { Actions, CateCell, TimeCell } from './cells'
 
-const computeVisible = ({ siteMerge, mergeDate }: RecordFilterOption, list: tt4b.stat.Row[]) => ({
+const computeVisible = ({ siteMerge, mergeDate }: RecordFilter, list: tt4b.stat.Row[]) => ({
     index: !siteMerge || siteMerge === 'group',
     date: !mergeDate,
     site: !siteMerge || siteMerge === 'domain',

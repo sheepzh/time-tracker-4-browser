@@ -81,8 +81,7 @@ const Card = defineComponent<Props>(props => {
                 </Flex>
                 <ConfirmButton
                     visible={canDelete.value}
-                    buttonProps={{ icon: Delete, type: 'danger', text: true, size: 'small' }}
-                    style={{ padding: 0 }}
+                    buttonProps={{ icon: Delete, type: 'danger', effect: 'text', size: 'small', class: 'p-0' }}
                     confirmText={computeDeleteConfirmMsg(props.value, filter, {})}
                     onConfirm={onDelete}
                 />

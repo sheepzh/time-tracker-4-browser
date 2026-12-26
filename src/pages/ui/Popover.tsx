@@ -1,5 +1,5 @@
 import { useShadow } from '@hooks'
-import { defineComponent, Teleport, watch, type ClassValue } from 'vue'
+import { defineComponent, Teleport, toRef, watch, type ClassValue } from 'vue'
 import type { AttrProps } from './utils/common'
 import { useFloatingPos, type FloatingPlacement } from './utils/floating'
 
@@ -23,6 +23,7 @@ const PLACEMENT_MAP: Record<PopoverPlacement, FloatingPlacement> = {
 }
 
 export const Popover = defineComponent<PopoverProps>((props, { slots, attrs }) => {
+    const trigger = toRef(props, 'trigger', 'click')
     const [visible, setVisible] = useShadow(() => props.visible ?? false)
     watch(visible, val => props.onChange?.(val))
 
@@ -34,10 +35,7 @@ export const Popover = defineComponent<PopoverProps>((props, { slots, attrs }) =
         closeOnOutsideClick: true,
     })
 
-    const handleClick = () => {
-        if (props.trigger === 'manual') return
-        setVisible(!visible.value)
-    }
+    const handleClick = () => trigger.value === 'click' && setVisible(!visible.value)
 
     return () => (
         <div {...attrs} ref={triggerRef} class='ui-popover inline-flex items-center' onClick={handleClick}>

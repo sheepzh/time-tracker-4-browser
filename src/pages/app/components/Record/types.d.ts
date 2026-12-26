@@ -5,7 +5,7 @@ export type RecordSort = TableSort<tt4b.core.Dimension | 'host' | 'date'>
 
 export type SiteMerge = Exclude<tt4b.stat.MergeMethod, 'date'>
 
-export type RecordFilterOption = {
+export type RecordFilter = {
     query?: string
     dateRange: DayRange | undefined
     mergeDate: boolean

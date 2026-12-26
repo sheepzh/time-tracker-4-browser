@@ -344,7 +344,7 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
                         })}
                     </Typo>
                     <Divider direction='vert' />
-                    {slots.batch(selection.list.value)}
+                    {slots.batch([...selection.list.value])}
                 </div>
             )}
             <Scrollbar

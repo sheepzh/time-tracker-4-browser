@@ -113,7 +113,7 @@ export const Actions = defineComponent<ActionCellProps>(props => {
         </Button>
         <ConfirmButton
             visible={!remote.value && deleteVisible(props.value)}
-            buttonProps={{ icon: Delete, type: 'danger', size: 'small', link: true }}
+            buttonProps={{ icon: Delete, type: 'danger', size: 'small', effect: 'link' }}
             buttonText={t(msg => msg.button.delete)}
             confirmText={computeDeleteConfirmMsg(props.value, filter, groupMap.value)}
             onConfirm={() => handleDelete(props.value, filter).then(props.onDelete)}

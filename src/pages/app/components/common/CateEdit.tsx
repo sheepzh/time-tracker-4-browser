@@ -1,30 +1,12 @@
 import { sendMsg2Runtime } from '@api/sw/common'
 import { useCategory } from '@app/context'
 import { t } from '@app/locale'
-import { css } from '@emotion/css'
 import { useManualRequest, useState } from '@hooks'
-import { Box, Flex } from '@pages/components'
+import { Divider, Input, Scrollbar, Tag, Typo } from '@pages/ui'
+import { Popover } from '@pages/ui/Popover'
 import { CATE_NOT_SET_ID } from '@util/site'
-import { ElDivider, ElInput, ElPopover, ElTag, type InputInstance } from 'element-plus'
+import { type InputInstance } from 'element-plus'
 import { computed, defineComponent, nextTick, ref, toRef, watch, type FunctionalComponent } from 'vue'
-
-const OPTION_STYLES = {
-    normal: css`
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        &:hover {
-            background-color: var(--el-fill-color-light);
-        }
-    `,
-    active: css`
-        color: var(--el-color-primary);
-        font-weight: 600;
-    `,
-    creating: css`
-        color: var(--el-color-primary);
-    `
-}
 
 type OptionProps = {
     label?: string
@@ -32,25 +14,28 @@ type OptionProps = {
     onClick?: NoArgCallback
 }
 const Option: FunctionalComponent<OptionProps> = ({ onClick, label, type }) => (
-    <Box
-        padding='5px 10px' borderRadius={4} fontSize='base' lineHeight={20} cursor='pointer'
-        class={[OPTION_STYLES.normal, type && OPTION_STYLES[type]]}
+    <div
+        class={[
+            'w-40 flex-none box-border rounded text-xs leading-2 cursor-pointer truncate hover:bg-fill-light text-wrap',
+            type === 'active' && 'text-primary font-semibold',
+            type === 'creating' && 'text-primary',
+        ]}
         onClick={onClick}
     >
         {label}
-    </Box>
+    </div>
 )
 
 const CateEdit = defineComponent<ModelValue<number | undefined>>(props => {
     const curr = toRef(props, 'modelValue', CATE_NOT_SET_ID)
     const cate = useCategory()
     const visible = ref(false)
-    const name = computed(() => cate.nameMap[props.modelValue ?? CATE_NOT_SET_ID])
-    const notSet = computed(() => props.modelValue === undefined || props.modelValue === CATE_NOT_SET_ID)
+    const name = computed(() => cate.nameMap[curr.value])
+    const notSet = computed(() => curr.value === CATE_NOT_SET_ID)
 
     const filterInput = ref<InputInstance>()
-    const [input, setInput] = useState<string>()
-    const newName = computed(() => input.value?.trim() ?? '')
+    const [input, setInput] = useState<string>('')
+    const newName = computed(() => input.value.trim())
     const query = computed(() => newName.value.toLowerCase())
     const options = computed(() => cate.all.filter(c => !query.value || c.name.toLowerCase().includes(query.value)))
     const duplicated = computed(() => newName.value && cate.all.some(c => c.name === newName.value))
@@ -84,39 +69,34 @@ const CateEdit = defineComponent<ModelValue<number | undefined>>(props => {
     }
 
     return () => (
-        <ElPopover
+        <Popover
             visible={visible.value}
-            onUpdate:visible={val => visible.value = val}
-            trigger='click'
+            onChange={val => visible.value = val}
             placement='bottom'
-            width='auto'
+            class='min-w-0 max-w-full'
             v-slots={{
-                reference: () => (
-                    <ElTag
-                        size='small'
-                        type={notSet.value ? 'info' : undefined}
-                        style={{ cursor: 'pointer' }}
-                    >
-                        {name.value}
-                    </ElTag>
-                ),
+                reference: () => notSet.value
+                    ? <Typo class='text-xs cursor-pointer text-fg-placeholder truncate'>{name.value}</Typo>
+                    : <Tag size='small' class='cursor-pointer min-w-0 max-w-full'>
+                        <span class='truncate'>{name.value}</span>
+                    </Tag>,
                 default: () => (
-                    <Flex column gap={4} width={180}>
-                        <ElInput
+                    <div class='flex flex-col gap-1 w-45'>
+                        <Input
                             ref={filterInput}
                             modelValue={query.value}
                             placeholder={t(msg => msg.shared.cate.filterOrCreate)}
                             disabled={creating.value}
-                            onInput={setInput}
-                            onKeydown={ev => ev instanceof KeyboardEvent && onKeydown(ev)}
+                            onChange={setInput}
+                            onKeydown={onKeydown}
                         />
-                        <Flex column style={{ maxHeight: '220px', overflowY: 'auto', marginTop: '6px' }}>
+                        <Scrollbar direction='vert' class='flex flex-col max-h-55 overflow-hidden mt-1.5'>
                             <Option
                                 label={cate.nameMap[CATE_NOT_SET_ID]}
                                 type={curr.value === CATE_NOT_SET_ID ? 'active' : undefined}
                                 onClick={() => select()}
                             />
-                            <ElDivider style={{ marginBlock: '1px' }} />
+                            <Divider class='px-2 box-border flex-none' />
                             {options.value.map(({ id, name }) => (
                                 <Option
                                     key={id}
@@ -131,8 +111,8 @@ const CateEdit = defineComponent<ModelValue<number | undefined>>(props => {
                                 type='creating'
                                 onClick={() => onCreate(newName.value)}
                             />
-                        </Flex>
-                    </Flex>
+                        </Scrollbar>
+                    </div>
                 )
             }}
         />
