@@ -350,7 +350,7 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
                         })}
                     </Typo>
                     <Divider direction='vert' />
-                    {slots.batch({ getSelections: () => [...selection.list.value] } satisfies BatchParam<any>)}
+                    {slots.batch(selection.list.value)}
                 </div>
             )}
             <Scrollbar
@@ -494,4 +494,3 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
     props: ['columns', 'data', 'size', 'selection', 'defaultSort', 'remoteSort', 'onSortChange', 'onCurrentChange'],
 })
 
-export type BatchParam<T> = { getSelections: () => T[] }

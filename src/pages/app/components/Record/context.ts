@@ -11,12 +11,11 @@ import {
 import { ref, watch, type ShallowRef } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { queryAll } from './common'
-import type { DisplayComponent, RecordFilterOption, RecordSort } from "./types"
+import type { RecordFilterOption, RecordSort } from "./types"
 
 type Context = {
     filter: RecordFilterOption
     sort: ShallowRef<RecordSort>
-    comp: ShallowRef<DisplayComponent | undefined>
 }
 
 const NAMESPACE = 'record'
@@ -69,16 +68,12 @@ export const initRecordContext = () => {
     }, { dateRange: today.value.rangeTo(0) })
     const querySort = initQuery(filter)
     watch(today, val => filter.dateRange = val.rangeTo(0), { once: true })
-    const sort = ref<RecordSort>({ order: 'descending', prop: querySort ?? 'focus' })
-    const comp = ref<DisplayComponent>()
-
-    const context: Context = { filter, sort, comp }
+    const sort = ref<RecordSort>({ order: 'DESC', prop: querySort ?? 'focus' })
+    const context: Context = { filter, sort }
     useProvide<Context>(NAMESPACE, context)
-
-    return context
 }
 
-export const useRecord = () => useProvider<Context>(NAMESPACE, 'comp', 'filter', 'sort')
+export const useRecord = () => useProvider<Context>(NAMESPACE, 'filter', 'sort')
 
 export const useSummary = () => {
     const { filter } = useRecord()

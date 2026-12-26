@@ -5,11 +5,9 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { localReactive } from '@hooks'
 import { Flex } from '@pages/components'
 import { getPaginationIconProps } from "@pages/element-ui/rtl"
 import { ElPagination } from "element-plus"
-import { createObjectGuard, isInt } from 'typescript-guard'
 import type { FunctionalComponent } from 'vue'
 
 type Props = {
@@ -36,8 +34,3 @@ const Pagination: FunctionalComponent<Props> = ({ disabled, defaultValue, total,
 Pagination.displayName = 'Pagination'
 
 export default Pagination
-
-const isValidCache = createObjectGuard({ size: isInt })
-export const useStoredPage = (storeKey: string) => localReactive<tt4b.common.PageQuery, 'size'>(
-    `pagination_${storeKey}`, isValidCache, { size: 20 }, { num: 1 },
-)

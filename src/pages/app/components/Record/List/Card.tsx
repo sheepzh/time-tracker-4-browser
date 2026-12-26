@@ -44,7 +44,7 @@ const SiteTitle: FunctionalComponent<{ value: tt4b.stat.SiteRow, cateNames: Reco
             trigger="click"
             disabled={siteKey.type === 'merged'}
             v-slots={{
-                content: () => <TooltipSiteList modelValue={mergedRows ?? []} />,
+                content: () => <TooltipSiteList value={mergedRows ?? []} />,
                 default: () => <HostAlert value={siteKey} iconUrl={iconUrl} clickable={false} />,
             }}
         />

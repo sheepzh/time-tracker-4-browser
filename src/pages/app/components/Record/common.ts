@@ -43,19 +43,13 @@ export async function handleDelete(row: tt4b.stat.Row, filterOption: RecordFilte
     isGroup(row) && await deleteSiteStatByGroup(row.groupKey, range)
 }
 
-const cvtOrderDir = (order?: RecordSort['order']): tt4b.common.SortDirection | undefined => {
-    if (order === 'ascending') return 'ASC'
-    else if (order === 'descending') return 'DESC'
-    else return undefined
-}
-
 const cvt2GroupQuery = (
     { query, mergeDate, dateRange: date, focusRange, timeRange }: RecordFilterOption,
     sort?: RecordSort,
 ): tt4b.stat.GroupQuery => ({
     date: date?.toRangeStr(), mergeDate, query,
     sortKey: sort?.prop !== 'host' ? sort?.prop : undefined,
-    sortDirection: cvtOrderDir(sort?.order),
+    sortDirection: sort?.order,
     focusRange, timeRange,
 })
 
@@ -68,7 +62,7 @@ const cvt2SiteQuery = (
     query, cateIds,
     virtual: true,
     sortKey: sort?.prop,
-    sortDirection: cvtOrderDir(sort?.order),
+    sortDirection: sort?.order,
     focusRange, timeRange,
 })
 
@@ -78,7 +72,7 @@ const cvt2CateQuery = (
 ): Omit<tt4b.stat.CateQuery, 'remote'> => ({
     date: date?.toRangeStr(), mergeDate, query, cateIds,
     sortKey: sort?.prop !== 'host' ? sort?.prop : undefined,
-    sortDirection: cvtOrderDir(sort?.order),
+    sortDirection: sort?.order,
     focusRange, timeRange,
 })
 

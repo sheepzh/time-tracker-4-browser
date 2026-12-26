@@ -15,13 +15,13 @@ import List from "./List"
 import Table from "./Table"
 
 const _default = defineComponent<{}>(() => {
-    const { comp } = initRecordContext()
+    initRecordContext()
     const isXs = useXsState()
 
     return () => <ContentContainer v-slots={{
         filter: () => <Filter />,
         action: () => <DownloadFile />,
-        default: () => isXs.value ? <List ref={comp} /> : <Table ref={comp} />
+        default: () => isXs.value ? <List /> : <Table />
     }} />
 })
 

@@ -8,12 +8,13 @@ import { changeSitesCate, deleteSites, fillInitialAlias, getSitePage, modifySite
 import CateEdit from '@app/components/common/CateEdit'
 import ColumnHeader from '@app/components/common/ColumnHeader'
 import HostAlert from '@app/components/common/HostAlert'
-import Pagination, { useStoredPage } from '@app/components/common/Pagination'
+import Pagination from '@app/components/common/Pagination'
 import { ContentCard } from '@app/Layout/Content'
 import { t } from '@app/locale'
 import { Delete } from '@element-plus/icons-vue'
-import { useOperation, useRequest } from '@hooks'
+import { localReactive, useOperation, useRequest } from '@hooks'
 import { ConfirmButton, EditableImg, Flex } from '@pages/components'
+import { isPageQuery } from '@util/guard'
 import { ElTable, ElTableColumn, ElTag, TagProps, type RenderRowData } from "element-plus"
 import { defineComponent, ref } from "vue"
 import { ALL_TYPES } from '../common'
@@ -32,7 +33,7 @@ const TYPE_TAG: Record<tt4b.site.Type, TagProps['type']> = {
 const _default = defineComponent<{}>((_, ctx) => {
     const selected = ref<tt4b.site.SiteInfo[]>([])
     const { filter } = useSiteManage()
-    const page = useStoredPage('site_table')
+    const page = localReactive('site_table_page', isPageQuery, { num: 1, size: 20 })
     const { data: pagination, refresh, loading } = useRequest(() => {
         const { query: fuzzyQuery, cateIds, types, host } = filter
         return getSitePage({ fuzzyQuery, cateIds, types, host }, page)

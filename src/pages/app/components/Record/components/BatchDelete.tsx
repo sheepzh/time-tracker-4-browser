@@ -4,9 +4,10 @@ import {
 } from "@api/sw/stat"
 import { t } from '@app/locale'
 import { DeleteFilled } from "@element-plus/icons-vue"
+import { Button } from '@pages/ui'
 import { cvt2LocaleDate } from '@pages/util/time'
 import { isGroup, isNormalSite, isSite } from "@util/stat"
-import { ElButton, ElMessage, ElMessageBox } from "element-plus"
+import { ElMessage, ElMessageBox } from "element-plus"
 import { defineComponent } from "vue"
 import { detectScope } from '../common'
 import { useRecord } from "../context"
@@ -58,16 +59,17 @@ async function deleteBatch(selected: tt4b.stat.Row[], filter: RecordFilterOption
     }
 }
 
-const BatchDelete = defineComponent<{}>(() => {
-    const { filter, comp } = useRecord()
-    const onClick = async () => {
-        const inst = comp.value
-        if (!inst) return
+type Props = {
+    list: tt4b.stat.Row[]
+    onDelete?: NoArgCallback
+}
 
-        const selection = inst.getSelected()
-        if (!selection?.length) return ElMessage.info("No item selected")
+const BatchDelete = defineComponent<Props>(props => {
+    const { filter } = useRecord()
+    const onClick = async () => {
+        if (!props.list.length) return ElMessage.info("No item selected")
         ElMessageBox({
-            message: await computeBatchDeleteMsg(selection, filter),
+            message: await computeBatchDeleteMsg(props.list, filter),
             type: "warning",
             confirmButtonText: t(msg => msg.button.okay),
             showCancelButton: true,
@@ -75,17 +77,17 @@ const BatchDelete = defineComponent<{}>(() => {
             closeOnPressEscape: false,
             closeOnClickModal: false
         }).then(async () => {
-            await deleteBatch(selection, filter)
+            await deleteBatch(props.list, filter)
             ElMessage.success(t(msg => msg.operation.successMsg))
-            inst.refresh()
+            props.onDelete?.()
         }).catch(() => { })
     }
 
     return () => (
-        <ElButton type="danger" link size='small' icon={DeleteFilled} onClick={onClick}>
+        <Button type="danger" effect='link' size='small' icon={DeleteFilled} onClick={onClick}>
             {t(msg => msg.button.delete)}
-        </ElButton>
+        </Button>
     )
-})
+}, { props: ['list', 'onDelete'] })
 
 export default BatchDelete
