@@ -1,4 +1,4 @@
-import type { TableSort } from '@pages/ui/Table'
+import type { TableSort } from '@pages/ui'
 import type { DayRange } from '@util/day'
 
 export type RecordSort = TableSort<tt4b.core.Dimension | 'host' | 'date'>

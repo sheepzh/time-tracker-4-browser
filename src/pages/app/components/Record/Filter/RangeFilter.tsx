@@ -1,10 +1,9 @@
 import { t } from '@app/locale'
 import { useShadow } from '@hooks'
-import { Flex } from '@pages/components'
+import { Button, Form, FormItem, Input, Select } from '@pages/ui'
 import { MILL_PER_HOUR, MILL_PER_MINUTE } from '@util/day'
 import { DURATION_CONFIG, type DurationUnit } from '@util/duration'
-import { ElButton, ElForm, ElFormItem, ElInput, ElSelect } from 'element-plus'
-import { type CSSProperties, defineComponent, type FunctionalComponent, ref, watch } from 'vue'
+import { defineComponent, type FunctionalComponent, ref, watch } from 'vue'
 import { useRecord } from '../context'
 
 type Value = Tuple<number | undefined, 2>
@@ -57,7 +56,6 @@ const parseInitial = (defaultValue?: Value): Initial => {
     return { start: mill2Str(unit, start), end: mill2Str(unit, end), unit }
 }
 
-const INPUT_STYLE: CSSProperties = { width: '70px' }
 type FocusRangeInputInstance = { clear: NoArgCallback }
 
 const FocusRangeInput = defineComponent<ModelValue<Value | undefined>>((props, { expose }) => {
@@ -86,46 +84,46 @@ const FocusRangeInput = defineComponent<ModelValue<Value | undefined>>((props, {
     })
 
     return () => <>
-        <ElInput
+        <Input
             size='small'
             modelValue={start.value}
-            onInput={v => start.value = cleanInput(v, PRECISIONS[unit.value])}
-            style={INPUT_STYLE}
+            onChange={v => start.value = cleanInput(v, PRECISIONS[unit.value])}
+            class='w-18'
             placeholder='0'
         />
         &ensp;-&ensp;
-        <ElInput
+        <Input
             size='small'
             modelValue={end.value}
-            onInput={v => end.value = cleanInput(v, PRECISIONS[unit.value])}
-            style={INPUT_STYLE}
+            onChange={v => end.value = cleanInput(v, PRECISIONS[unit.value])}
+            class='w-18'
             placeholder='∞'
         />
         &ensp;
-        <ElSelect
+        <Select
             size='small'
             options={Object.entries(DURATION_CONFIG).map(([value, { unit: label }]) => ({ label, value }))}
             modelValue={unit.value}
-            onChange={v => unit.value = v}
-            style={{ width: '60px' }}
+            onChange={v => unit.value = v as DurationUnit}
+            class='w-15'
         />
     </>
 }, { props: ['modelValue', 'onChange'] })
 
 const TimeRangeInput: FunctionalComponent<ModelValue<Value | undefined>> = ({ modelValue, onChange }) => <>
-    <ElInput
+    <Input
         size='small'
-        modelValue={modelValue?.[0]}
-        onInput={v => onChange?.([str2Int(cleanInput(v)), modelValue?.[1]])}
-        style={INPUT_STYLE}
+        modelValue={modelValue?.[0]?.toString() ?? ''}
+        onChange={v => onChange?.([str2Int(cleanInput(v)), modelValue?.[1]])}
+        class='w-18'
         placeholder='0'
     />
     &ensp;-&ensp;
-    <ElInput
+    <Input
         size='small'
-        modelValue={modelValue?.[1]}
-        onInput={v => onChange?.([modelValue?.[0], str2Int(cleanInput(v))])}
-        style={INPUT_STYLE}
+        modelValue={modelValue?.[1]?.toString() ?? ''}
+        onChange={v => onChange?.([modelValue?.[0], str2Int(cleanInput(v))])}
+        class='w-18'
         placeholder='∞'
     />
 </>
@@ -156,27 +154,27 @@ const RangeFilter = defineComponent<{ onClose?: NoArgCallback }>(props => {
     }
 
     return () => (
-        <Flex column gap={10}>
-            <ElForm labelWidth={80} labelPosition='left' size='small'>
-                <ElFormItem label={t(msg => msg.item.focus)}>
+        <div class='flex flex-col gap-2.5'>
+            <Form labelClass='w-20' labelPosition='left' size='small'>
+                <FormItem label={t(msg => msg.item.focus)}>
                     <FocusRangeInput ref={focusInput} modelValue={focus.value} onChange={setFocus} />
-                </ElFormItem>
-                <ElFormItem label={t(msg => msg.item.time)}>
+                </FormItem>
+                <FormItem label={t(msg => msg.item.time)}>
                     <TimeRangeInput modelValue={time.value} onChange={setTime} />
-                </ElFormItem>
-            </ElForm>
-            <Flex justify='end'>
-                <ElButton text size='small' onClick={onCancel}>
+                </FormItem>
+            </Form>
+            <div class='flex justify-end'>
+                <Button effect='text' size='small' onClick={onCancel}>
                     {t(msg => msg.button.cancel)}
-                </ElButton>
-                <ElButton size='small' type='info' onClick={onClear}>
+                </Button>
+                <Button size='small' type='info' onClick={onClear}>
                     {t(msg => msg.button.clear)}
-                </ElButton>
-                <ElButton size='small' type='primary' onClick={onConfirm}>
+                </Button>
+                <Button size='small' type='primary' onClick={onConfirm}>
                     {t(msg => msg.button.confirm)}
-                </ElButton>
-            </Flex>
-        </Flex>
+                </Button>
+            </div>
+        </div>
     )
 }, { props: ['onClose'] })
 

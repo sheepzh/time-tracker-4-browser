@@ -34,7 +34,7 @@ const ButtonBase: FunctionalComponent<ButtonProps> = (
         aria-disabled={disabled || loading}
         onClick={onClick}
         class={[
-            'ui-button inline-flex items-center justify-center box-border align-middle whitespace-nowrap',
+            'ui-button inline-flex items-center justify-center box-border align-middle whitespace-nowrap capitalize',
             'cursor-pointer select-none appearance-none font-[inherit] font-medium leading-none text-center',
             'border border-solid outline-none transition-all duration-100 focus-visible:outline-2',
             'focus-visible:outline-solid focus-visible:outline-offset-1',

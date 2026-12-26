@@ -7,8 +7,8 @@
 
 import { initLocale } from "@app/locale"
 import { listenMediaSizeChange } from "@hooks"
-import { createElApp } from "@pages/element-ui/app"
 import { initDarkTheme } from "@pages/util/dark-mode"
+import { initApp } from '@pages/util/vue'
 import Main from "./Layout"
 import installRouter from "./router"
 import { injectAppCss } from './styles/index'
@@ -18,7 +18,7 @@ async function main() {
     initDarkTheme()
     listenMediaSizeChange()
     await initLocale()
-    const app = await createElApp(Main)
+    const app = initApp(Main)
     installRouter(app)
 
     const el = document.createElement('div')

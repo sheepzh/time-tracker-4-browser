@@ -1,8 +1,6 @@
 import { t } from '@app/locale'
 import { Check, Close, Edit, Loading, Picture } from '@element-plus/icons-vue'
-import { Icon, Img, Input, Typo, type ImgProps } from '@pages/ui'
-import { Popover } from '@pages/ui/Popover'
-import { ElButton } from 'element-plus'
+import { Button, Icon, Img, Input, Popover, Typo, type ImgProps } from '@pages/ui'
 import { computed, defineComponent, ref, shallowRef } from 'vue'
 
 type EditableImgProps = Pick<ImgProps, 'src' | 'onError'> & {
@@ -80,12 +78,12 @@ const ImgSetup = defineComponent<ImgSetupProps>(props => {
                 placeholder="e.g. https://example.com/image.png"
             />
             <div class='flex justify-end gap-1'>
-                <ElButton icon={Close} size="small" onClick={props.onClose}>
+                <Button icon={Close} size="small" onClick={props.onClose}>
                     {t(msg => msg.button.cancel)}
-                </ElButton>
-                <ElButton icon={Check} size="small" onClick={handleSave} disabled={disabled.value}>
+                </Button>
+                <Button icon={Check} size="small" onClick={handleSave} disabled={disabled.value}>
                     {t(msg => msg.button.save)}
-                </ElButton>
+                </Button>
             </div>
         </div>
     )

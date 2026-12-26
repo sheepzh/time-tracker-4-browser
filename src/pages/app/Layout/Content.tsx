@@ -7,8 +7,7 @@
 
 import { Filter } from '@element-plus/icons-vue'
 import { useElementSize, useSwitch } from '@hooks'
-import { Button, Card, Divider } from '@pages/ui'
-import { Popover } from '@pages/ui/Popover'
+import { Button, Card, Divider, Popover } from '@pages/ui'
 import { Comment, computed, defineComponent, Fragment, isVNode, ref, useSlots, watch, type FunctionalComponent, type VNode } from "vue"
 
 const GAP = 10

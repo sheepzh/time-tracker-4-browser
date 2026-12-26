@@ -182,18 +182,16 @@ export const Pagination = defineComponent<PaginationProps>((props, { attrs }) =>
                 </PagerButton>
             </div>
             <span class='flex flex-none items-center'>
-                <span class='me-2'>
-                    {tN(msg => msg.pagination.jumpTo, {
-                        input: <Input
-                            class='w-14 [&_input]:text-center'
-                            modelValue={pageText.value}
-                            disabled={props.disabled}
-                            onChange={val => pageText.value = val}
-                            onKeydown={({ key }) => key === 'Enter' && commitPage()}
-                            onBlur={commitPage}
-                        />
-                    })}
-                </span>
+                {tN(msg => msg.pagination.jumpTo, {
+                    input: <Input
+                        class='w-14 [&_input]:text-center mx-2'
+                        modelValue={pageText.value}
+                        disabled={props.disabled}
+                        onChange={val => pageText.value = val}
+                        onKeydown={({ key }) => key === 'Enter' && commitPage()}
+                        onBlur={commitPage}
+                    />
+                })}
             </span>
         </div>
     )

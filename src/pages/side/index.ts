@@ -4,8 +4,8 @@
  * This software is released under the MIT License.
  * https://opensource.org/licenses/MIT
  */
-import { createElApp } from "@pages/element-ui/app"
 import { initDarkTheme } from "@pages/util/dark-mode"
+import { initApp } from '@pages/util/vue'
 import { initLocale } from "@side/locale"
 import Main from "./Layout"
 import { injectGlobalCss } from './style'
@@ -14,7 +14,7 @@ async function main() {
     initDarkTheme()
     injectGlobalCss()
     initLocale()
-    const app = await createElApp(Main)
+    const app = initApp(Main)
 
     const el = document.createElement('div')
     document.body.append(el)

@@ -11,8 +11,7 @@ import { ContentCard } from '@app/Layout/Content'
 import { t } from '@app/locale'
 import { localRef, onDocVisible, useManualRequest, useRemoteValue, useRequest, useTabGroups } from '@hooks'
 import { cvtGroupColor } from '@pages/styles/variable'
-import { Pagination, Tooltip } from '@pages/ui'
-import { ColumnOption, Table } from '@pages/ui/Table'
+import { Pagination, Table, Tooltip, type ColumnOption } from '@pages/ui'
 import { cvt2LocaleDate } from '@pages/util/time'
 import { isPageQuery } from '@util/guard'
 import { getComposition, isGroup, isSite } from "@util/stat"
@@ -143,7 +142,7 @@ const _default = defineComponent<{}>(() => {
                 defaultSort={sort.value}
                 onSortChange={val => val && (sort.value = val as RecordSort)}
                 v-slots={{
-                    batch: (list: tt4b.stat.Row[]) => <BatchDelete list={list} />
+                    batch: (list: tt4b.stat.Row[]) => <BatchDelete list={list} onDelete={refresh} />
                 }}
             />
             <div class='flex justify-between w-full items-center'>
