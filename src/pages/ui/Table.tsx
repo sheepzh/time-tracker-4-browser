@@ -38,7 +38,6 @@ type LayoutColumn = {
     realWidth: number
     offsetLeft: number
     offsetRight: number
-    isLast: boolean
     order: TableOrder | undefined
 }
 
@@ -46,8 +45,7 @@ const SELECTION_WIDTH = 48
 
 const flattenColumns = (option: ColumnOption): TableColumn[] => {
     if (!option) return []
-    const list = Array.isArray(option) ? option : [option]
-    return list.flatMap(flattenColumns)
+    return Array.isArray(option) ? option.flatMap(flattenColumns) : [option]
 }
 
 const stickyStyle = (fixed: TableColumn['fixed'], offsetLeft: number, offsetRight: number) => {
@@ -58,6 +56,8 @@ const stickyStyle = (fixed: TableColumn['fixed'], offsetLeft: number, offsetRigh
 
 const sortKeyOf = ({ prop, sort }: TableColumn) => prop ?? (typeof sort === 'string' ? sort : undefined)
 
+const fixedRankOf = ({ fixed }: TableColumn) => fixed === 'left' ? -1 : fixed === 'right' ? 1 : 0
+
 const buildLayout = (
     columns: ColumnOption | undefined,
     viewWidth: number,
@@ -65,17 +65,18 @@ const buildLayout = (
     selection: boolean,
     measured: Record<string, number>,
 ) => {
-    const cols: LayoutColumn[] = flattenColumns(columns).map((col, idx) => ({
-        id: `${idx}`,
-        original: col,
-        realWidth: col.width === 'auto'
-            ? Math.max(col.minWidth ?? 80, measured[idx] ?? 0)
-            : col.width ?? col.minWidth ?? 80,
-        offsetLeft: 0,
-        offsetRight: 0,
-        isLast: false,
-        order: sort && sortKeyOf(col) === sort.prop ? sort.order : undefined,
-    }))
+    const cols: LayoutColumn[] = flattenColumns(columns)
+        .toSorted((a, b) => fixedRankOf(a) - fixedRankOf(b))
+        .map((col, idx) => ({
+            id: `${idx}`,
+            original: col,
+            realWidth: col.width === 'auto'
+                ? Math.max(col.minWidth ?? 80, measured[idx] ?? 0)
+                : col.width ?? col.minWidth ?? 80,
+            offsetLeft: 0,
+            offsetRight: 0,
+            order: sort && sortKeyOf(col) === sort.prop ? sort.order : undefined,
+        }))
     const selectionWidth = selection ? SELECTION_WIDTH : 0
     const flex = cols.filter(c => c.original.width === undefined)
     const extra = viewWidth - selectionWidth - sum(cols.map(c => c.realWidth))
@@ -88,12 +89,10 @@ const buildLayout = (
         }, extra)
         flex[0] && (flex[0].realWidth += rest)
     }
-    const lastColumn = cols.at(-1)
-    if (lastColumn) lastColumn.isLast = true
 
     const fixedLeftWidth = cols.filter(c => c.original.fixed === 'left')
         .reduce((offset, col) => (col.offsetLeft = offset) + col.realWidth, selectionWidth)
-    const fixedRightWidth = cols.filter(c => c.original.fixed === 'right')
+    const fixedRightWidth = cols.filter(c => c.original.fixed === 'right').reverse()
         .reduce((offset, col) => (col.offsetRight = offset) + col.realWidth, 0)
     const width = selectionWidth + sum(cols.map(c => c.realWidth))
     return { cols, width, fixedLeftWidth, fixedRightWidth }
@@ -114,8 +113,8 @@ const useLayout = ({ columns, data, sort, selection }: LayoutOptions) => {
     const layout = computed(() => buildLayout(
         toValue(columns), scrollSize.value.w, toValue(sort), toValue(selection), autoWidths.value,
     ))
-    const overflowX = computed(() => layout.value.width > scrollSize.value.w)
     const firstFixedRightId = computed(() => layout.value.cols.find(c => c.original.fixed === 'right')?.id)
+    const lastFixedLeftId = computed(() => layout.value.cols.findLast(c => c.original.fixed === 'left')?.id)
     const hbar = computed(() => {
         const view = scrollSize.value.w
         const range = layout.value.width - view
@@ -180,7 +179,7 @@ const useLayout = ({ columns, data, sort, selection }: LayoutOptions) => {
     watchPostEffect(measure)
 
     return {
-        scrollRef, scrollSize, layout, overflowX, firstFixedRightId,
+        scrollRef, scrollSize, layout, firstFixedRightId, lastFixedLeftId,
         hbar, hbarRef, bindMeasure, syncFromMain, onHbarScroll,
     }
 }
@@ -225,7 +224,7 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
     const sort = ref(toRaw(props.defaultSort))
 
     const {
-        scrollRef, scrollSize, layout, overflowX, firstFixedRightId,
+        scrollRef, scrollSize, layout, firstFixedRightId, lastFixedLeftId,
         hbar, hbarRef, bindMeasure, syncFromMain, onHbarScroll,
     } = useLayout({
         columns: () => props.columns,
@@ -339,7 +338,7 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
             <Scrollbar
                 ref={scrollRef}
                 direction='both'
-                class='ui-table-scroll relative flex-auto min-h-0 w-full box-border'
+                class='relative flex-auto min-h-0 w-full box-border [&::-webkit-scrollbar:horizontal]:hidden'
                 onScroll={ev => {
                     syncFromMain(ev)
                     onScroll()
@@ -365,7 +364,7 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
                                                 'box-border m-0 text-center align-middle bg-surface border-0 border-b border-solid border-line-lighter overflow-hidden sticky left-0 z-4',
                                                 size.value === 'default' && 'py-2',
                                                 size.value === 'small' && 'py-1',
-                                                layout.value.cols.length > 0 && 'border-r',
+                                                lastFixedLeftId.value === undefined && 'border-r',
                                             ]}
                                         >
                                             <div class='box-border px-3 leading-5.75 overflow-hidden flex items-center justify-center gap-0.5'>
@@ -378,16 +377,17 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
                                             </div>
                                         </th>
                                     )}
-                                    {layout.value.cols.map(({ id, original, isLast, offsetLeft, offsetRight, order }) => (
+                                    {layout.value.cols.map(({ id, original, offsetLeft, offsetRight, order }, idx) => (
                                         <th
                                             key={id}
                                             class={[
                                                 'box-border m-0 text-center align-middle bg-surface border-0 border-b border-solid border-line-lighter overflow-hidden',
                                                 size.value === 'default' && 'py-2',
                                                 size.value === 'small' && 'py-1',
-                                                isLast ? 'border-r-0' : 'border-r',
+                                                idx === layout.value.cols.length - 1 && 'border-r',
                                                 original.fixed && 'sticky z-4',
-                                                overflowX.value && id === firstFixedRightId.value && 'border-l',
+                                                id === firstFixedRightId.value && 'border-l',
+                                                id === lastFixedLeftId.value && 'border-r',
                                                 sortKeyOf(original) !== undefined && 'cursor-pointer',
                                             ]}
                                             style={stickyStyle(original.fixed, offsetLeft, offsetRight)}
@@ -432,7 +432,7 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
                         style={hasRows.value ? { height: `${totalHeight.value}px` } : undefined}
                     >
                         {hasRows.value ? (
-                            visibleItems.value.map(({ item: row, index, key }) => (
+                            visibleItems.value.map(({ item: row, index, key }, rowIdx) => (
                                 <div
                                     key={key}
                                     class='group absolute inset-x-0 flex items-stretch box-border'
@@ -443,11 +443,12 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
                                     {props.selection && (
                                         <div
                                             class={[
-                                                'flex-none box-border wrap-break-word border-0 border-b border-solid border-line-lighter text-center sticky left-0 z-2',
+                                                'flex-none box-border wrap-break-word border-0 border-solid border-line-lighter text-center sticky left-0 z-2',
+                                                rowIdx < visibleItems.value.length - 1 && 'border-b',
                                                 currentRow.value === row || isSelected(row)
                                                     ? 'bg-primary-bg'
                                                     : 'bg-surface group-hover:bg-fill-light',
-                                                layout.value.cols.length > 0 && 'border-r',
+                                                lastFixedLeftId.value === undefined && 'border-r',
                                                 size.value === 'small' ? 'py-1' : 'py-2',
                                             ]}
                                             style={{ width: `${SELECTION_WIDTH}px` }}
@@ -463,18 +464,19 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
                                             </div>
                                         </div>
                                     )}
-                                    {layout.value.cols.map(({ id, isLast, original, realWidth, offsetLeft, offsetRight }) => (
+                                    {layout.value.cols.map(({ id, original, realWidth, offsetLeft, offsetRight }) => (
                                         <div
                                             key={id}
                                             class={[
-                                                'flex-none box-border wrap-break-word border-0 border-b border-solid border-line-lighter',
+                                                'flex-none box-border wrap-break-word border-0 border-solid border-line-lighter',
+                                                rowIdx < visibleItems.value.length - 1 && 'border-b',
                                                 currentRow.value === row || isSelected(row)
                                                     ? 'bg-primary-bg'
                                                     : 'bg-surface group-hover:bg-fill-light',
-                                                isLast ? 'border-r-0' : 'border-r',
                                                 size.value === 'small' ? 'py-1' : 'py-2',
                                                 original.fixed && 'sticky z-2',
-                                                overflowX.value && id === firstFixedRightId.value && 'border-l',
+                                                id === firstFixedRightId.value && 'border-l',
+                                                id === lastFixedLeftId.value && 'border-r',
                                             ]}
                                             style={{ width: `${realWidth}px`, ...stickyStyle(original.fixed, offsetLeft, offsetRight) }}
                                         >
@@ -505,7 +507,7 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
                         ref={hbarRef}
                         direction='horiz'
                         gutter='auto'
-                        class='[&::-webkit-scrollbar-thumb]:bg-fg-weak/30 h-2.5'
+                        class='[&::-webkit-scrollbar-thumb]:bg-fg-weak/30! [&::-webkit-scrollbar-thumb:hover]:bg-fg-weak/50! h-2.5'
                         onScroll={onHbarScroll}
                     >
                         <div class='h-px' style={{ width: `${hbar.value.content}px` }} />
