@@ -83,7 +83,7 @@ const Score: FunctionalComponent<{ score: number, label: string, desc: string }>
         </Typo>
         <div class='inline-flex items-center h-8 gap-1.5 text-sm text-fg-strong'>
             <span class='inline-flex items-center gap-1.5'>
-                {Array.from({ length: MAX_SCORE }, (_, idx) => {
+                {Array.from({ length: MAX_SCORE }, (_, idx) => (
                     <span key={idx} class='relative inline-flex text-xl text-fill'>
                         <Icon><StarFilled /></Icon>
                         <span
@@ -94,9 +94,9 @@ const Score: FunctionalComponent<{ score: number, label: string, desc: string }>
                             <Icon class='flex-none'><StarFilled /></Icon>
                         </span>
                     </span>
-                })}
+                ))}
             </span>
-            <span>{score}</span>
+            <span>{score.toFixed(1)}</span>
         </div>
     </div>
 )

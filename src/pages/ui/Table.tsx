@@ -1,7 +1,7 @@
 import { useElementSize } from '@hooks'
 import { sum } from '@util/array'
 import { stopPropagationAfter } from '@util/document'
-import { computed, defineComponent, ref, shallowRef, toRaw, toRef, toValue, watch, watchPostEffect, type ComponentPublicInstance, type MaybeRefOrGetter, type VNode, type VNodeChild } from 'vue'
+import { computed, defineComponent, ref, shallowRef, toRaw, toRef, toValue, watch, watchPostEffect, type ComponentPublicInstance, type Ref, type VNode, type VNodeChild, type WatchSource } from 'vue'
 import { Checkbox } from './Checkbox'
 import { Divider } from './Divider'
 import { Scrollbar } from './Scrollbar'
@@ -35,7 +35,7 @@ export type ColumnOption<T extends Record<string, any> = Record<string, any>, K 
 type LayoutColumn = {
     id: string
     original: TableColumn
-    realWidth: number
+    width: number
     offsetLeft: number
     offsetRight: number
     order: TableOrder | undefined
@@ -62,7 +62,6 @@ const buildLayout = (
     columns: ColumnOption | undefined,
     viewWidth: number,
     sort: TableSort | undefined,
-    selection: boolean,
     measured: Record<string, number>,
 ) => {
     const cols: LayoutColumn[] = flattenColumns(columns)
@@ -70,48 +69,46 @@ const buildLayout = (
         .map((col, idx) => ({
             id: `${idx}`,
             original: col,
-            realWidth: col.width === 'auto'
+            width: col.width === 'auto'
                 ? Math.max(col.minWidth ?? 80, measured[idx] ?? 0)
                 : col.width ?? col.minWidth ?? 80,
             offsetLeft: 0,
             offsetRight: 0,
             order: sort && sortKeyOf(col) === sort.prop ? sort.order : undefined,
         }))
-    const selectionWidth = selection ? SELECTION_WIDTH : 0
     const flex = cols.filter(c => c.original.width === undefined)
-    const extra = viewWidth - selectionWidth - sum(cols.map(c => c.realWidth))
+    const extra = viewWidth - sum(cols.map(c => c.width))
     if (flex.length && extra > 0) {
-        const total = sum(flex.map(c => c.realWidth))
+        const total = sum(flex.map(c => c.width))
         const rest = flex.reduce((acc, col) => {
-            const share = total > 0 ? Math.floor(col.realWidth * extra / total) : 0
-            col.realWidth += share
+            const share = total > 0 ? Math.floor(col.width * extra / total) : 0
+            col.width += share
             return acc - share
         }, extra)
-        flex[0] && (flex[0].realWidth += rest)
+        flex[0] && (flex[0].width += rest)
     }
 
     const fixedLeftWidth = cols.filter(c => c.original.fixed === 'left')
-        .reduce((offset, col) => (col.offsetLeft = offset) + col.realWidth, selectionWidth)
+        .reduce((offset, col) => (col.offsetLeft = offset) + col.width, 0)
     const fixedRightWidth = cols.filter(c => c.original.fixed === 'right').reverse()
-        .reduce((offset, col) => (col.offsetRight = offset) + col.realWidth, 0)
-    const width = selectionWidth + sum(cols.map(c => c.realWidth))
+        .reduce((offset, col) => (col.offsetRight = offset) + col.width, 0)
+    const width = sum(cols.map(c => c.width))
     return { cols, width, fixedLeftWidth, fixedRightWidth }
 }
 
 type LayoutOptions = {
-    columns: MaybeRefOrGetter<ColumnOption>
-    data: MaybeRefOrGetter<any[]>
-    sort: MaybeRefOrGetter<TableSort | undefined>
-    selection: MaybeRefOrGetter<boolean>
+    columns: Ref<ColumnOption>
+    data: Ref<any[]>
+    sort: Ref<TableSort | undefined>
 }
 
-const useLayout = ({ columns, data, sort, selection }: LayoutOptions) => {
+const useLayout = ({ columns, data, sort }: LayoutOptions) => {
     const scrollRef = ref<HTMLElement>()
     const scrollSize = useElementSize(scrollRef)
 
     const autoWidths = shallowRef<Record<string, number>>({})
     const layout = computed(() => buildLayout(
-        toValue(columns), scrollSize.value.w, toValue(sort), toValue(selection), autoWidths.value,
+        columns.value, scrollSize.value.w, sort.value, autoWidths.value,
     ))
     const firstFixedRightId = computed(() => layout.value.cols.find(c => c.original.fixed === 'right')?.id)
     const lastFixedLeftId = computed(() => layout.value.cols.findLast(c => c.original.fixed === 'left')?.id)
@@ -184,6 +181,48 @@ const useLayout = ({ columns, data, sort, selection }: LayoutOptions) => {
     }
 }
 
+const useSelection = (data: WatchSource, enabled: Ref<boolean>) => {
+    const list = shallowRef(new Set<any>())
+    watch(data, rows => {
+        const set = new Set(rows)
+        const next = new Set([...list.value].filter(r => set.has(r)))
+        next.size !== list.value.size && (list.value = next)
+    })
+    const state = computed(() => {
+        const cnt = list.value.size
+        if (!cnt) return 'none'
+        const total = toValue(data).length
+        return cnt === total ? 'all' : 'partial'
+    })
+    const toggleRow = (row: any) => {
+        const next = new Set(list.value)
+        if (next.has(row)) next.delete(row)
+        else next.add(row)
+        list.value = next
+    }
+    const toggleAll = () => list.value = state.value === 'all' ? new Set() : new Set(toValue(data))
+    const column = computed<TableColumn | undefined>(() => enabled.value ? {
+        fixed: 'left',
+        width: SELECTION_WIDTH,
+        label: () => (
+            <Checkbox
+                disabled={!toValue(data).length}
+                modelValue={state.value === 'all'}
+                indeterminate={state.value === 'partial'}
+                onClick={ev => stopPropagationAfter(ev, toggleAll)}
+            />
+        ),
+        render: row => (
+            <Checkbox
+                modelValue={list.value.has(row)}
+                onClick={ev => ev.stopPropagation()}
+                onChange={() => toggleRow(row)}
+            />
+        )
+    } : undefined)
+    return { list, column }
+}
+
 export type TableProps<T extends Record<string, any> = Record<string, any>, K extends string = string> = AttrProps & {
     columns: ColumnOption<any, K>
     data: T[]
@@ -222,17 +261,6 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
     const headerSize = useElementSize(headerRef)
 
     const sort = ref(toRaw(props.defaultSort))
-
-    const {
-        scrollRef, scrollSize, layout, firstFixedRightId, lastFixedLeftId,
-        hbar, hbarRef, bindMeasure, syncFromMain, onHbarScroll,
-    } = useLayout({
-        columns: () => props.columns,
-        data: () => props.data,
-        sort,
-        selection: () => !!props.selection,
-    })
-
     const sortedData = computed<any[]>(() => {
         const { data, remoteSort } = props
         const current = sort.value
@@ -241,6 +269,15 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
         const compare = normCompare(col?.original.sort)
         if (!compare) return data
         return current.order === 'DESC' ? data.toSorted((a, b) => compare(b, a)) : data.toSorted(compare)
+    })
+    const selection = useSelection(() => props.data, toRef(props, 'selection', false))
+    const {
+        scrollRef, scrollSize, layout, firstFixedRightId, lastFixedLeftId,
+        hbar, hbarRef, bindMeasure, syncFromMain, onHbarScroll,
+    } = useLayout({
+        columns: computed(() => [selection.column.value, props.columns]),
+        data: sortedData,
+        sort,
     })
 
     const rowKeys = new WeakMap<object, number>()
@@ -267,32 +304,13 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
     const hasRows = computed(() => sortedData.value.length > 0)
 
     const currentRow = ref<any | undefined>()
-    const selected = shallowRef<Set<any>>(new Set())
     watch(() => props.data, data => {
-        const dataSet = new Set(data)
-        const next = new Set([...selected.value].filter(row => dataSet.has(row)))
-        if (next.size !== selected.value.size) selected.value = next
         const current = currentRow.value
-        if (current !== undefined && !dataSet.has(current)) {
+        if (current !== undefined && !new Set(data).has(current)) {
             currentRow.value = undefined
             props.onCurrentChange?.(undefined, current)
         }
     })
-    const isSelected = (row: any) => selected.value.has(row)
-    const selectionState = computed(() => {
-        const selectedCnt = selected.value.size
-        const totalCnt = sortedData.value.length
-        if (!selectedCnt) return 'none'
-        return selectedCnt === totalCnt ? 'all' : 'partial'
-    })
-    const toggleRow = (row: any) => {
-        const next = new Set(selected.value)
-        if (next.has(row)) next.delete(row)
-        else next.add(row)
-        selected.value = next
-    }
-    const toggleAll = () => selected.value = selectionState.value === 'all' ? new Set() : new Set(sortedData.value)
-    const getSelections = () => [...selected.value]
 
     const handleRowClick = (row: any) => {
         if (currentRow.value === row) return
@@ -324,15 +342,15 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
                 attrs.class,
             ]}
         >
-            {selected.value.size > 0 && slots.batch && (
+            {selection.list.value.size > 0 && slots.batch && (
                 <div class='flex-none flex items-center box-border mb-1 px-2.5 py-2 bg-transparent'>
                     <Typo class='text-fg-weak'>
                         {tN(msg => msg.nSelected, {
-                            n: <Typo class='font-semibold'>{selected.value.size}</Typo>,
+                            n: <Typo class='font-semibold'>{selection.list.value.size}</Typo>,
                         })}
                     </Typo>
                     <Divider direction='vert' />
-                    {slots.batch({ getSelections } satisfies BatchParam<any>)}
+                    {slots.batch({ getSelections: () => [...selection.list.value] } satisfies BatchParam<any>)}
                 </div>
             )}
             <Scrollbar
@@ -351,32 +369,12 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
                             style={{ width: `${layout.value.width}px` }}
                         >
                             <colgroup>
-                                {props.selection && <col style={{ width: `${SELECTION_WIDTH}px` }} />}
-                                {layout.value.cols.map(({ id, realWidth }) => (
-                                    <col key={id} style={{ width: `${realWidth}px` }} />
+                                {layout.value.cols.map(({ id, width }) => (
+                                    <col key={id} style={{ width: `${width}px` }} />
                                 ))}
                             </colgroup>
                             <thead class='font-medium text-fg-weak'>
                                 <tr class={[size.value === 'default' && 'h-10', size.value === 'small' && 'h-8']}>
-                                    {props.selection && (
-                                        <th
-                                            class={[
-                                                'box-border m-0 text-center align-middle bg-surface border-0 border-b border-solid border-line-lighter overflow-hidden sticky left-0 z-4',
-                                                size.value === 'default' && 'py-2',
-                                                size.value === 'small' && 'py-1',
-                                                lastFixedLeftId.value === undefined && 'border-r',
-                                            ]}
-                                        >
-                                            <div class='box-border px-3 leading-5.75 overflow-hidden flex items-center justify-center gap-0.5'>
-                                                <Checkbox
-                                                    disabled={sortedData.value.length === 0}
-                                                    modelValue={selectionState.value === 'all'}
-                                                    indeterminate={selectionState.value === 'partial'}
-                                                    onClick={ev => stopPropagationAfter(ev, toggleAll)}
-                                                />
-                                            </div>
-                                        </th>
-                                    )}
                                     {layout.value.cols.map(({ id, original, offsetLeft, offsetRight, order }, idx) => (
                                         <th
                                             key={id}
@@ -440,37 +438,13 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
                                     data-virtual-index={index}
                                     onClick={() => handleRowClick(row)}
                                 >
-                                    {props.selection && (
-                                        <div
-                                            class={[
-                                                'flex-none box-border wrap-break-word border-0 border-solid border-line-lighter text-center sticky left-0 z-2',
-                                                rowIdx < visibleItems.value.length - 1 && 'border-b',
-                                                currentRow.value === row || isSelected(row)
-                                                    ? 'bg-primary-bg'
-                                                    : 'bg-surface group-hover:bg-fill-light',
-                                                lastFixedLeftId.value === undefined && 'border-r',
-                                                size.value === 'small' ? 'py-1' : 'py-2',
-                                            ]}
-                                            style={{ width: `${SELECTION_WIDTH}px` }}
-                                        >
-                                            <div class='box-border px-3 leading-5.75 overflow-hidden wrap-break-word'>
-                                                <div class='flex items-center justify-center h-5.75'>
-                                                    <Checkbox
-                                                        modelValue={isSelected(row)}
-                                                        onClick={ev => ev.stopPropagation()}
-                                                        onChange={() => toggleRow(row)}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-                                    {layout.value.cols.map(({ id, original, realWidth, offsetLeft, offsetRight }) => (
+                                    {layout.value.cols.map(({ id, original, width, offsetLeft, offsetRight }) => (
                                         <div
                                             key={id}
                                             class={[
                                                 'flex-none box-border wrap-break-word border-0 border-solid border-line-lighter',
                                                 rowIdx < visibleItems.value.length - 1 && 'border-b',
-                                                currentRow.value === row || isSelected(row)
+                                                currentRow.value === row || selection.list.value.has(row)
                                                     ? 'bg-primary-bg'
                                                     : 'bg-surface group-hover:bg-fill-light',
                                                 size.value === 'small' ? 'py-1' : 'py-2',
@@ -478,7 +452,7 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
                                                 id === firstFixedRightId.value && 'border-l',
                                                 id === lastFixedLeftId.value && 'border-r',
                                             ]}
-                                            style={{ width: `${realWidth}px`, ...stickyStyle(original.fixed, offsetLeft, offsetRight) }}
+                                            style={{ width: `${width}px`, ...stickyStyle(original.fixed, offsetLeft, offsetRight) }}
                                         >
                                             <div
                                                 ref={bindMeasure(id)}
