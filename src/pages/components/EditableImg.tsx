@@ -1,12 +1,11 @@
 import { t } from '@app/locale'
 import { Check, Close, Edit, Loading, Picture } from '@element-plus/icons-vue'
-import { Icon, Typo } from '@pages/ui'
-import { ElButton, ElInput, ElPopover } from 'element-plus'
-import { computed, CSSProperties, defineComponent, ref, shallowRef } from 'vue'
-import Flex from './Flex'
-import Img, { ALL_IMG_PROPS, type ImgProps } from './Img'
+import { Icon, Img, Input, Typo, type ImgProps } from '@pages/ui'
+import { Popover } from '@pages/ui/Popover'
+import { ElButton } from 'element-plus'
+import { computed, defineComponent, ref, shallowRef } from 'vue'
 
-type EditableImgProps = ImgProps & {
+type EditableImgProps = Pick<ImgProps, 'src' | 'onError'> & {
     onSave: ArgCallback<string | undefined>
 }
 
@@ -17,29 +16,6 @@ type ImgSetupProps = Pick<EditableImgProps, 'onSave'> & {
 
 type SetupState = 'empty' | 'invalid' | 'checking' | 'failed' | 'ready'
 
-const STATE_STYLES: Record<SetupState, CSSProperties> = {
-    empty: {
-        borderColor: 'var(--el-border-color-lighter)',
-        backgroundColor: 'var(--el-fill-color-blank)'
-    },
-    invalid: {
-        borderColor: 'var(--el-color-danger)',
-        backgroundColor: 'var(--el-color-danger-light-9)'
-    },
-    checking: {
-        borderColor: 'var(--el-border-color)',
-        backgroundColor: 'var(--el-fill-color-light)'
-    },
-    failed: {
-        borderColor: 'var(--el-color-danger)',
-        backgroundColor: 'var(--el-color-danger-light-9)'
-    },
-    ready: {
-        borderColor: 'var(--el-color-success)',
-        backgroundColor: 'var(--el-color-success-light-9)'
-    },
-}
-
 const STATE_HINTS: Partial<Record<SetupState, string>> = {
     invalid: 'INVALID URL',
     failed: 'FAILED TO LOAD'
@@ -47,7 +23,7 @@ const STATE_HINTS: Partial<Record<SetupState, string>> = {
 
 const ImgSetup = defineComponent<ImgSetupProps>(props => {
     const url = ref(props.initial)
-    const src = computed(() => url.value.trim() ?? undefined)
+    const src = computed(() => url.value.trim())
     const result = shallowRef<{ src: string; ok: boolean }>()
 
     const state = computed<SetupState>(() => {
@@ -66,19 +42,15 @@ const ImgSetup = defineComponent<ImgSetupProps>(props => {
     const handleSave = () => !disabled.value && props.onSave(src.value || undefined)
 
     return () => (
-        <Flex column gap={10}>
-            <Flex
-                align="center"
-                justify="center"
-                height={120}
-                padding={8}
-                style={{
-                    border: '1px solid',
-                    borderRadius: 'var(--el-border-radius-base)',
-                    transition: 'all var(--el-transition-duration)',
-                    boxSizing: 'border-box',
-                    ...STATE_STYLES[state.value],
-                }}
+        <div class='flex flex-col gap-2.5'>
+            <div
+                class={[
+                    'flex items-center justify-center h-30 p-2 border border-solid rounded transition-all box-border',
+                    state.value === 'empty' && 'border-line-lighter bg-surface',
+                    state.value === 'checking' && 'border-line bg-fill-light',
+                    state.value === 'ready' && 'border-success bg-success-bg',
+                    (state.value === 'failed' || state.value === 'invalid') && 'border-danger bg-danger-bg',
+                ]}
             >
                 <Icon v-show={state.value === 'empty'} class='text-4xl text-info'>
                     <Picture />
@@ -96,26 +68,26 @@ const ImgSetup = defineComponent<ImgSetupProps>(props => {
                         onLoad={() => result.value = { src: src.value, ok: true }}
                         onError={() => result.value = { src: src.value, ok: false }}
                         size={80}
-                        style={{ objectFit: 'contain' }}
+                        class='object-contain'
                     />
                 </div>
-            </Flex>
-            <ElInput
+            </div>
+            <Input
                 modelValue={url.value}
-                onUpdate:modelValue={val => url.value = val}
+                onChange={val => url.value = val}
                 size="small"
                 clearable
                 placeholder="e.g. https://example.com/image.png"
             />
-            <Flex justify="flex-end" gap={4}>
+            <div class='flex justify-end gap-1'>
                 <ElButton icon={Close} size="small" onClick={props.onClose}>
                     {t(msg => msg.button.cancel)}
                 </ElButton>
                 <ElButton icon={Check} size="small" onClick={handleSave} disabled={disabled.value}>
                     {t(msg => msg.button.save)}
                 </ElButton>
-            </Flex>
-        </Flex>
+            </div>
+        </div>
     )
 }, { props: ['initial', 'onSave', 'onClose'] })
 
@@ -128,21 +100,18 @@ export default defineComponent<EditableImgProps>(props => {
     }
 
     return () => (
-        <Flex align="center" gap={2}>
-            <Img {...props} />
-            <ElPopover
+        <div class='flex items-center gap-0.5'>
+            <Img src={props.src} onError={props.onError} size={12} />
+            <Popover
                 visible={visible.value}
-                onUpdate:visible={val => visible.value = val}
+                onChange={val => visible.value = val}
                 placement="top"
-                width={280}
-                trigger="click"
-                // Destroy when inactive to reset url
-                persistent={false}
+                panelClass='w-70'
                 v-slots={{
                     reference: () => <Icon class='cursor-pointer'><Edit /></Icon>,
                     default: () => <ImgSetup initial={props.src ?? ''} onSave={handleSave} onClose={hide} />
                 }}
             />
-        </Flex>
+        </div>
     )
-}, { props: [...ALL_IMG_PROPS, 'onSave'] })
+}, { props: ['src', 'onError', 'onSave'] })

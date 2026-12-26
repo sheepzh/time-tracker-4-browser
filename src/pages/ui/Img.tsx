@@ -1,15 +1,14 @@
 import { useState } from '@hooks'
-import { type CSSProperties, defineComponent, watch } from 'vue'
+import type { AttrProps } from '@pages/ui'
+import { defineComponent, watch } from 'vue'
 
-export type ImgProps = Partial<Pick<HTMLImageElement, 'src' | 'alt' | 'title'>> & {
-    style?: CSSProperties
+export type ImgProps = AttrProps & Partial<Pick<HTMLImageElement, 'src' | 'alt' | 'title'>> & {
     onLoad?: ArgCallback<Event>
     onError?: ArgCallback<Event>
     size?: number
 }
-export const ALL_IMG_PROPS: (keyof ImgProps)[] = ['src', 'alt', 'title', 'style', 'onLoad', 'onError', 'size']
 
-export default defineComponent<ImgProps>((props, ctx) => {
+export const Img = defineComponent<ImgProps>((props, ctx) => {
     const [imgErr, setImgErr] = useState(false)
     watch(() => props.src, () => setImgErr(false))
     const handleError = (event: Event) => {
@@ -27,7 +26,7 @@ export default defineComponent<ImgProps>((props, ctx) => {
             onError={handleError}
             width={props.size}
             height={props.size}
-            style={props.style}
+            class={props.class}
         />
     )
-}, { props: ALL_IMG_PROPS })
+}, { props: ['src', 'alt', 'title', 'onLoad', 'onError', 'size', 'class'] })

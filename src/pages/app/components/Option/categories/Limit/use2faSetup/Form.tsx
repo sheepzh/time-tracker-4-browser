@@ -1,6 +1,7 @@
 import { t } from '@app/locale'
 import { useCopy, useRequest, useState } from '@hooks'
-import { Flex, Img } from '@pages/components'
+import { Flex } from '@pages/components'
+import { Img } from '@pages/ui'
 import { generateQrDataUrl } from '@pages/util/qrcode'
 import { ElButton, ElForm, ElFormItem, ElInput, ElText } from 'element-plus'
 import { computed, defineComponent, toRef, watch } from 'vue'

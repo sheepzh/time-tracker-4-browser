@@ -8,8 +8,8 @@
 import { getMembers } from "@api/crowdin"
 import { t } from '@app/locale'
 import { useRequest } from '@hooks'
-import { Box, Flex, Img } from '@pages/components'
-import { Divider } from '@pages/ui'
+import { Box, Flex } from '@pages/components'
+import { Divider, Img } from '@pages/ui'
 import { defineComponent } from "vue"
 
 const _default = defineComponent(() => {
@@ -29,7 +29,7 @@ const _default = defineComponent(() => {
                     >
                         <Img
                             src={avatarUrl} alt={username} title={username}
-                            style={{ width: '60px', height: '60px', borderRadius: '30px' }}
+                            class='size-15 rounded-[30px]'
                         />
                     </a>
                 ))}

@@ -142,4 +142,10 @@ export const Input = defineComponent<InputProps>((props, { slots, attrs: { class
             </div>
         </div>
     )
+}, {
+    inheritAttrs: false,
+    props: [
+        'modelValue', 'onChange', 'onFocus', 'onBlur', 'onKeydown', 'password', 'size', 'placeholder', 'disabled',
+        'readonly', 'maxlength', 'clearable', 'showPassword', 'prefixIcon', 'wrapperClass',
+    ]
 })

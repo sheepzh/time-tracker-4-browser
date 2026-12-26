@@ -1,5 +1,5 @@
-import { Flex, Img } from '@pages/components'
-import { Icon } from '@pages/ui'
+import { Flex } from '@pages/components'
+import { Icon, Img } from '@pages/ui'
 import { ElText } from 'element-plus'
 import { computed, type CSSProperties, defineComponent, h, } from 'vue'
 import { SITE_SUMMARY_DROPDOWN_SLOT, SITE_TYPE_ICON } from './common'
@@ -30,7 +30,7 @@ const Summary = defineComponent<{}>(() => {
     return () => (
         <Flex column justify='center' align='stretch' gap={10} marginTop={20} marginBottom={20}>
             <Flex align='center' justify='center' gap={12} height={35} fontSize={TITLE_SIZE}>
-                <Img src={site.value?.iconUrl} size={TITLE_SIZE} style={{ flexShrink: 0 }}>
+                <Img src={site.value?.iconUrl} size={TITLE_SIZE} class='shrink-0'>
                     <Icon>
                         {site.value?.type ? h(SITE_TYPE_ICON[site.value.type]) : null}
                     </Icon>

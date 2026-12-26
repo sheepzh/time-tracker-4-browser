@@ -1,4 +1,4 @@
-import { useMounted } from '@hooks'
+import { useHotKey, useMounted } from '@hooks'
 import { isRtl } from '@util/document'
 import { clamp } from '@util/number'
 import { nextTick, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
@@ -20,6 +20,7 @@ type Options = {
 
 const VIEWPORT_GAP = 8
 const DEFAULT_OFFSET = 12
+const ARROW_GAP = 10
 
 type Instance = {
     panel: MaybeRefOrGetter<HTMLElement | undefined>
@@ -44,6 +45,7 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
     const position = ref({ top: 0, left: 0 })
     const side = ref(toValue(placement).side)
     const triggerWidth = ref(0)
+    const arrowOffset = ref(0)
 
     const calcPosition = () => {
         const trigger = triggerRef.value
@@ -91,6 +93,10 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
             }
         }
         side.value = finalSide
+        const { top, left } = position.value
+        arrowOffset.value = finalSide === 'top' || finalSide === 'bottom'
+            ? clamp(rect.left + rect.width / 2 - left, ARROW_GAP, size.width - ARROW_GAP)
+            : clamp(rect.top + rect.height / 2 - top, ARROW_GAP, size.height - ARROW_GAP)
     }
 
     const handleViewportChange = () => toValue(visible) && calcPosition()
@@ -108,28 +114,24 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
         if (isInDescendant(instance, target)) return
         onClose()
     }
-    const handleKeyDown = (ev: KeyboardEvent) => ev.key === 'Escape' && toValue(visible) && onClose()
+    useHotKey('Escape', () => toValue(visible) && onClose())
 
-    let attached = false
+    let controller: AbortController | undefined
     const attach = () => {
-        if (attached) return
-        attached = true
+        controller?.abort()
+        controller = new AbortController()
+        const { signal } = controller
         const trigger = triggerRef.value
         trigger && (instance.parent = [...ACTIVE_INSTANCES].find(c => toValue(c.panel)?.contains(trigger)))
         ACTIVE_INSTANCES.add(instance)
-        window.addEventListener('resize', handleViewportChange)
-        window.addEventListener('scroll', handleScroll, true)
+        window.addEventListener('resize', handleViewportChange, { signal })
+        window.addEventListener('scroll', handleScroll, { capture: true, signal })
         document.addEventListener('mousedown', handleMouseDown, true)
-        document.addEventListener('keydown', handleKeyDown)
     }
     const detach = () => {
-        if (!attached) return
-        attached = false
+        controller?.abort()
+        controller = undefined
         ACTIVE_INSTANCES.delete(instance)
-        window.removeEventListener('resize', handleViewportChange)
-        window.removeEventListener('scroll', handleScroll, true)
-        document.removeEventListener('mousedown', handleMouseDown, true)
-        document.removeEventListener('keydown', handleKeyDown)
     }
 
     watch(() => toValue(visible), val => {
@@ -148,5 +150,5 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
     })
 
 
-    return { triggerRef, panelRef, position, side, triggerWidth, calcPosition }
+    return { triggerRef, panelRef, position, side, triggerWidth, arrowOffset, calcPosition }
 }

@@ -6,8 +6,8 @@
  */
 
 import { Monitor } from '@element-plus/icons-vue'
-import { Flex, Img } from '@pages/components'
-import { Icon } from '@pages/ui'
+import { Flex } from '@pages/components'
+import { Icon, Img } from '@pages/ui'
 import { IS_SAFARI } from "@util/constant/environment"
 import { isRemainHost } from '@util/constant/remain-host'
 import { ElLink } from "element-plus"

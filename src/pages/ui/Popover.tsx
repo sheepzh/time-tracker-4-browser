@@ -39,31 +39,31 @@ export const Popover = defineComponent<PopoverProps>((props, { slots, attrs }) =
         setVisible(!visible.value)
     }
 
-    return () => <>
+    return () => (
         <div {...attrs} ref={triggerRef} class='ui-popover inline-flex items-center' onClick={handleClick}>
             {slots.reference?.()}
+            {visible.value && (
+                <Teleport to='body'>
+                    <div
+                        ref={panelRef}
+                        class={[
+                            'ui-popover-panel fixed z-3000 box-border',
+                            !props.bare && [
+                                'p-3 min-w-37.5 rounded border border-solid border-line-lighter bg-surface-overlay shadow-card',
+                                'text-fg text-sm leading-[1.4] wrap-break-word',
+                            ],
+                            props.panelClass,
+                        ]}
+                        style={{
+                            top: `${position.value.top}px`,
+                            left: `${position.value.left}px`,
+                            minWidth: triggerWidth.value ? `${triggerWidth.value}px` : undefined,
+                        }}
+                    >
+                        {slots.default?.()}
+                    </div>
+                </Teleport>
+            )}
         </div>
-        {visible.value && (
-            <Teleport to='body'>
-                <div
-                    ref={panelRef}
-                    class={[
-                        'ui-popover-panel fixed z-3000 box-border',
-                        !props.bare && [
-                            'p-3 min-w-37.5 rounded border border-solid border-line-lighter bg-surface-overlay shadow-card',
-                            'text-fg text-sm leading-[1.4] wrap-break-word',
-                        ],
-                        props.panelClass,
-                    ]}
-                    style={{
-                        top: `${position.value.top}px`,
-                        left: `${position.value.left}px`,
-                        minWidth: triggerWidth.value ? `${triggerWidth.value}px` : undefined,
-                    }}
-                >
-                    {slots.default?.()}
-                </div>
-            </Teleport>
-        )}
-    </>
+    )
 }, { props: ['visible', 'onChange', 'placement', 'offset', 'trigger', 'bare', 'panelClass'] })

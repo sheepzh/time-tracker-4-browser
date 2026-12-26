@@ -94,7 +94,6 @@ const _default = defineComponent<{}>((_, ctx) => {
                             v-slots={({ row }: RenderParam) => row.type === 'normal' && (
                                 <Flex justify="center">
                                     <EditableImg
-                                        size={12}
                                         src={row.iconUrl ?? ''}
                                         onError={() => changeIcon(row, undefined)}
                                         onSave={url => changeIcon(row, url)}
