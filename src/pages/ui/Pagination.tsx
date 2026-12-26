@@ -1,22 +1,25 @@
 import { ArrowLeft, ArrowRight, DArrowLeft, DArrowRight, MoreFilled } from '@element-plus/icons-vue'
 import { useShadow } from '@hooks'
+import { clamp } from '@util/number'
 import { isInt } from 'typescript-guard'
 import { computed, defineComponent, watch, type FunctionalComponent } from 'vue'
 import { Icon } from './Icon'
 import { Input } from './Input'
 import { Select } from './Select'
 import type { AttrProps } from './utils/common'
-import { t } from './utils/i18n'
+import { t, tN } from './utils/i18n'
 
 const PAGER_COUNT = 7
 const MORE_STEP = PAGER_COUNT - 2
 
-export type PaginationProps = AttrProps & {
+type PageValue = {
+    num: number
+    size: number
+}
+
+export type PaginationProps = AttrProps & ModelValue<PageValue> & {
     total: number
-    currentPage?: number
-    pageSize: number
     disabled?: boolean
-    onChange?: (currentPage: number, pageSize: number) => void
 }
 
 type PagerButtonProps = AttrProps & {
@@ -48,28 +51,24 @@ const PagerButton: FunctionalComponent<PagerButtonProps> = (
 )
 PagerButton.props = ['active', 'disabled', 'onClick']
 
+const calcPc = (total: number, size: number) => size ? Math.max(1, Math.ceil(total / size)) : 1
+
 export const Pagination = defineComponent<PaginationProps>((props, { attrs }) => {
     const total = computed(() => Math.max(0, props.total))
-    const pageCountOf = (size: number) => Math.max(1, Math.ceil(total.value / size))
-    const pageCount = computed(() => pageCountOf(props.pageSize))
-    const clampPage = (page: number, max: number) => Math.min(Math.max(1, page), max)
-    const currentPage = computed(() => clampPage(props.currentPage ?? 1, pageCount.value))
+    const pageCount = computed(() => calcPc(total.value, props.modelValue.size))
 
-    const change = (page: number, size: number) => {
-        const nextPage = clampPage(page, pageCountOf(size))
-        if (nextPage === currentPage.value && size === props.pageSize) return
-        props.onChange?.(nextPage, size)
+    const emit = ({ num, size }: Partial<PageValue>) => {
+        size ??= props.modelValue.size
+        num = clamp(num ?? props.modelValue.num, 1, calcPc(total.value, size))
+        if (num === props.modelValue.num && size === props.modelValue.size) return
+        props.onChange?.({ num, size })
     }
 
-    watch([pageCount, () => props.currentPage], ([count, page]) => {
-        const raw = page ?? 1
-        const clamped = clampPage(raw, count)
-        if (clamped !== raw) props.onChange?.(clamped, props.pageSize)
-    }, { immediate: true })
+    watch(total, () => emit(props.modelValue))
 
     const pager = computed(() => {
         const count = pageCount.value
-        const page = currentPage.value
+        const page = props.modelValue.num
         const half = Math.floor(PAGER_COUNT / 2)
         const showPrevMore = count > PAGER_COUNT && page > half + 1
         const showNextMore = count > PAGER_COUNT && page < count - half
@@ -81,13 +80,13 @@ export const Pagination = defineComponent<PaginationProps>((props, { attrs }) =>
 
     const totalText = computed(() => t(msg => msg.pagination.total, { total: total.value }))
 
-    const [pageText] = useShadow(() => currentPage.value.toString())
+    const [pageText] = useShadow(() => props.modelValue.num.toString())
 
     const commitPage = () => {
         const parsed = Number.parseInt(pageText.value, 10)
-        const next = Number.isNaN(parsed) ? currentPage.value : clampPage(parsed, pageCount.value)
+        const next = Number.isNaN(parsed) ? props.modelValue.num : clamp(parsed, 1, pageCount.value)
         pageText.value = String(next)
-        change(next, props.pageSize)
+        emit({ num: next })
     }
 
     return () => (
@@ -104,26 +103,26 @@ export const Pagination = defineComponent<PaginationProps>((props, { attrs }) =>
             <span class='flex-none'>
                 <Select
                     class='w-32'
-                    modelValue={props.pageSize}
+                    modelValue={props.modelValue.size}
                     options={[10, 20, 50, 100].map(value => ({
                         value,
                         label: t(msg => msg.pagination.perPage, { n: value }),
                     }))}
                     disabled={props.disabled}
-                    onChange={val => isInt(val) && change(1, val)}
+                    onChange={size => isInt(size) && emit({ num: 1, size })}
                 />
             </span>
             <div class='flex flex-none items-center'>
                 <PagerButton
-                    disabled={props.disabled || currentPage.value <= 1}
-                    onClick={() => change(currentPage.value - 1, props.pageSize)}
+                    disabled={props.disabled || props.modelValue.num <= 1}
+                    onClick={() => emit({ num: props.modelValue.num - 1 })}
                 >
                     <Icon class='text-xs rtl:-scale-x-100'><ArrowLeft /></Icon>
                 </PagerButton>
                 <PagerButton
-                    active={currentPage.value === 1}
+                    active={props.modelValue.num === 1}
                     disabled={props.disabled}
-                    onClick={() => change(1, props.pageSize)}
+                    onClick={() => emit({ num: 1 })}
                 >
                     {1}
                 </PagerButton>
@@ -131,7 +130,7 @@ export const Pagination = defineComponent<PaginationProps>((props, { attrs }) =>
                     <PagerButton
                         class='group'
                         disabled={props.disabled}
-                        onClick={() => change(currentPage.value - MORE_STEP, props.pageSize)}
+                        onClick={() => emit({ num: props.modelValue.num - MORE_STEP })}
                     >
                         <span class='group-hover:hidden group-focus-visible:hidden'>
                             <Icon class='text-xs'><MoreFilled /></Icon>
@@ -144,9 +143,9 @@ export const Pagination = defineComponent<PaginationProps>((props, { attrs }) =>
                 {pager.value.pages.map(page => (
                     <PagerButton
                         key={page}
-                        active={currentPage.value === page}
+                        active={props.modelValue.num === page}
                         disabled={props.disabled}
-                        onClick={() => change(page, props.pageSize)}
+                        onClick={() => emit({ num: page })}
                     >
                         {page}
                     </PagerButton>
@@ -155,7 +154,7 @@ export const Pagination = defineComponent<PaginationProps>((props, { attrs }) =>
                     <PagerButton
                         class='group'
                         disabled={props.disabled}
-                        onClick={() => change(currentPage.value + MORE_STEP, props.pageSize)}
+                        onClick={() => emit({ num: props.modelValue.num + MORE_STEP })}
                     >
                         <span class='group-hover:hidden group-focus-visible:hidden'>
                             <Icon class='text-xs'><MoreFilled /></Icon>
@@ -167,36 +166,38 @@ export const Pagination = defineComponent<PaginationProps>((props, { attrs }) =>
                 )}
                 {pageCount.value > 1 && (
                     <PagerButton
-                        active={currentPage.value === pageCount.value}
+                        active={props.modelValue.num === pageCount.value}
                         disabled={props.disabled}
-                        onClick={() => change(pageCount.value, props.pageSize)}
+                        onClick={() => emit({ num: pageCount.value })}
                     >
                         {pageCount.value}
                     </PagerButton>
                 )}
                 <PagerButton
-                    disabled={props.disabled || currentPage.value >= pageCount.value}
-                    onClick={() => change(currentPage.value + 1, props.pageSize)}
+                    disabled={props.disabled || props.modelValue.num >= pageCount.value}
+                    onClick={() => emit({ num: props.modelValue.num + 1 })}
                 >
                     <Icon class='text-xs rtl:-scale-x-100'><ArrowRight /></Icon>
                 </PagerButton>
             </div>
             <span class='flex flex-none items-center'>
-                <span class='me-2'>{t(msg => msg.pagination.jumpTo)}</span>
-                <Input
-                    class='w-14 [&_input]:text-center'
-                    modelValue={pageText.value}
-                    disabled={props.disabled}
-                    onChange={val => pageText.value = val}
-                    onKeydown={({ key }) => key === 'Enter' && commitPage()}
-                    onBlur={commitPage}
-                />
-                {t(msg => msg.pagination.pageUnit) && <span class='ms-2'>{t(msg => msg.pagination.pageUnit)}</span>}
+                <span class='me-2'>
+                    {tN(msg => msg.pagination.jumpTo, {
+                        input: <Input
+                            class='w-14 [&_input]:text-center'
+                            modelValue={pageText.value}
+                            disabled={props.disabled}
+                            onChange={val => pageText.value = val}
+                            onKeydown={({ key }) => key === 'Enter' && commitPage()}
+                            onBlur={commitPage}
+                        />
+                    })}
+                </span>
             </span>
         </div>
     )
 }, {
     inheritAttrs: false,
-    props: ['total', 'currentPage', 'pageSize', 'disabled', 'onChange'],
+    props: ['total', 'modelValue', 'disabled', 'onChange'],
 })
 

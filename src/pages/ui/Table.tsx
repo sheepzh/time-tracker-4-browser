@@ -113,31 +113,25 @@ const useLayout = ({ columns, data, sort }: LayoutOptions) => {
     const firstFixedRightId = computed(() => layout.value.cols.find(c => c.original.fixed === 'right')?.id)
     const lastFixedLeftId = computed(() => layout.value.cols.findLast(c => c.original.fixed === 'left')?.id)
     const hbar = computed(() => {
-        const view = scrollSize.value.w
-        const range = layout.value.width - view
-        const { fixedLeftWidth, fixedRightWidth } = layout.value
-        const track = view - fixedLeftWidth - fixedRightWidth
-        return range > 0 && track > 0
-            ? { left: fixedLeftWidth, track, ratio: track / view, content: track * layout.value.width / view }
-            : undefined
+        const content = layout.value.width
+        const track = scrollSize.value.w
+        return content > track && track > 0 ? { track, content } : undefined
     })
     const hbarRef = ref<HTMLElement>()
-    const syncFromMain = (ev: Event) => {
-        const bar = hbar.value
+    const syncFromMain = ({ currentTarget }: Event) => {
         const el = hbarRef.value
-        if (!bar || !el) return
-        const next = (ev.currentTarget as HTMLElement).scrollLeft * bar.ratio
+        if (!hbar.value || !el || !(currentTarget instanceof HTMLElement)) return
+        const next = currentTarget.scrollLeft
         if (Math.abs(el.scrollLeft - next) > 1) el.scrollLeft = next
     }
-    const onHbarScroll = (ev: Event) => {
-        const bar = hbar.value
+    const onHbarScroll = ({ currentTarget }: Event) => {
         const el = scrollRef.value
-        if (!bar || !el) return
-        const next = (ev.currentTarget as HTMLElement).scrollLeft / bar.ratio
+        if (!hbar.value || !el || !(currentTarget instanceof HTMLElement)) return
+        const next = currentTarget.scrollLeft
         if (Math.abs(el.scrollLeft - next) > 1) el.scrollLeft = next
     }
     watch(hbar, bar => {
-        if (bar && hbarRef.value && scrollRef.value) hbarRef.value.scrollLeft = scrollRef.value.scrollLeft * bar.ratio
+        if (bar && hbarRef.value && scrollRef.value) hbarRef.value.scrollLeft = scrollRef.value.scrollLeft
     }, { flush: 'post' })
     watch([data, columns], () => autoWidths.value = {})
 
@@ -265,8 +259,8 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
         const { data, remoteSort } = props
         const current = sort.value
         if (!current || remoteSort) return data
-        const col = layout.value.cols.find(c => sortKeyOf(c.original) === current.prop)
-        const compare = normCompare(col?.original.sort)
+        const col = flattenColumns(props.columns).find(c => sortKeyOf(c) === current.prop)
+        const compare = normCompare(col?.sort)
         if (!compare) return data
         return current.order === 'DESC' ? data.toSorted((a, b) => compare(b, a)) : data.toSorted(compare)
     })
@@ -475,7 +469,7 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
             {hbar.value && (
                 <div
                     class='flex-none box-border'
-                    style={{ width: `${hbar.value.track}px`, marginInlineStart: `${hbar.value.left}px` }}
+                    style={{ width: `${hbar.value.track}px` }}
                 >
                     <Scrollbar
                         ref={hbarRef}

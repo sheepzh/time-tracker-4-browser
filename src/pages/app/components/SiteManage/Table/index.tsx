@@ -8,12 +8,12 @@ import { changeSitesCate, deleteSites, fillInitialAlias, getSitePage, modifySite
 import CateEdit from '@app/components/common/CateEdit'
 import ColumnHeader from '@app/components/common/ColumnHeader'
 import HostAlert from '@app/components/common/HostAlert'
-import Pagination from '@app/components/common/Pagination'
 import { ContentCard } from '@app/Layout/Content'
 import { t } from '@app/locale'
 import { Delete } from '@element-plus/icons-vue'
-import { localReactive, useOperation, useRequest } from '@hooks'
+import { localRef, useOperation, useRequest } from '@hooks'
 import { ConfirmButton, EditableImg, Flex } from '@pages/components'
+import { Pagination } from '@pages/ui'
 import { isPageQuery } from '@util/guard'
 import { ElTable, ElTableColumn, ElTag, TagProps, type RenderRowData } from "element-plus"
 import { defineComponent, ref } from "vue"
@@ -33,10 +33,10 @@ const TYPE_TAG: Record<tt4b.site.Type, TagProps['type']> = {
 const _default = defineComponent<{}>((_, ctx) => {
     const selected = ref<tt4b.site.SiteInfo[]>([])
     const { filter } = useSiteManage()
-    const page = localReactive('site_table_page', isPageQuery, { num: 1, size: 20 })
+    const page = localRef('site_table_page', isPageQuery, { num: 1, size: 20 })
     const { data: pagination, refresh, loading } = useRequest(() => {
         const { query: fuzzyQuery, cateIds, types, host } = filter
-        return getSitePage({ fuzzyQuery, cateIds, types, host }, page)
+        return getSitePage({ fuzzyQuery, cateIds, types, host }, page.value)
     }, { defaultValue: { list: [], total: 0 } })
 
     const changeIcon = useOperation(({ type, host, alias }: tt4b.site.SiteInfo, iconUrl: string | undefined) => {
@@ -135,9 +135,9 @@ const _default = defineComponent<{}>((_, ctx) => {
                 <Flex justify='center'>
                     <Pagination
                         disabled={loading.value}
-                        defaultValue={page}
+                        modelValue={page.value}
                         total={pagination.value.total}
-                        onChange={val => Object.assign(page, val)}
+                        onChange={val => page.value = val}
                     />
                 </Flex>
             </Flex>

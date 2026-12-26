@@ -7,12 +7,11 @@
 import { modifySite } from '@api/sw/site'
 import Editable from '@app/components/common/Editable'
 import HostAlert from '@app/components/common/HostAlert'
-import Pagination from '@app/components/common/Pagination'
 import { ContentCard } from '@app/Layout/Content'
 import { t } from '@app/locale'
-import { localReactive, onDocVisible, useManualRequest, useRemoteValue, useRequest, useTabGroups } from '@hooks'
+import { localRef, onDocVisible, useManualRequest, useRemoteValue, useRequest, useTabGroups } from '@hooks'
 import { cvtGroupColor } from '@pages/styles/variable'
-import { Tooltip } from '@pages/ui'
+import { Pagination, Tooltip } from '@pages/ui'
 import { ColumnOption, Table } from '@pages/ui/Table'
 import { cvt2LocaleDate } from '@pages/util/time'
 import { isPageQuery } from '@util/guard'
@@ -38,12 +37,12 @@ const computeVisible = ({ siteMerge, mergeDate }: RecordFilterOption, list: tt4b
 })
 
 const _default = defineComponent<{}>(() => {
-    const page = localReactive<tt4b.common.PageQuery>('record_table_page', isPageQuery, { num: 1, size: 20 })
+    const page = localRef<tt4b.common.PageQuery>('record_table_page', isPageQuery, { num: 1, size: 20 })
     const { sort, filter } = useRecord()
     const remote = useRemoteValue()
     const { groupMap } = useTabGroups()
     const table = ref<ComponentPublicInstance>()
-    const { data, refresh, loading } = useRequest(() => queryPage(filter, sort.value, page, remote.value), {
+    const { data, refresh, loading } = useRequest(() => queryPage(filter, sort.value, page.value, remote.value), {
         loadingTarget: () => table.value?.$el,
         defaultValue: { list: [], total: 0 },
     })
@@ -87,9 +86,8 @@ const _default = defineComponent<{}>(() => {
                 <span
                     class='inline-block size-4.5 rounded'
                     style={{ backgroundColor: cvtGroupColor(groupMap.value[row.groupKey]?.color) }}
-                >
-                    {groupMap.value[row.groupKey]?.title ?? `ID: ${row.groupKey}`}
-                </span>
+                />
+                {groupMap.value[row.groupKey]?.title ?? `ID: ${row.groupKey}`}
             </div>,
         },
         visible.value.cate && {
@@ -152,9 +150,9 @@ const _default = defineComponent<{}>(() => {
                 <Summary />
                 <Pagination
                     disabled={loading.value}
-                    defaultValue={page}
+                    modelValue={page.value}
                     total={data.value.total}
-                    onChange={val => Object.assign(page, val)}
+                    onChange={val => page.value = val}
                 />
             </div>
         </ContentCard>

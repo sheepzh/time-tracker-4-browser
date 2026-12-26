@@ -31,7 +31,7 @@ export const Popover = defineComponent<PopoverProps>((props, { slots, attrs }) =
         placement: () => PLACEMENT_MAP[props.placement ?? 'bottom'],
         offset: () => props.offset,
         onClose: () => setVisible(false),
-        closeOnOutsideClick: () => true,
+        closeOnOutsideClick: true,
     })
 
     const handleClick = () => {

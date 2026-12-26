@@ -126,7 +126,7 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
         ACTIVE_INSTANCES.add(instance)
         window.addEventListener('resize', handleViewportChange, { signal })
         window.addEventListener('scroll', handleScroll, { capture: true, signal })
-        document.addEventListener('mousedown', handleMouseDown, true)
+        document.addEventListener('mousedown', handleMouseDown, { capture: true, signal })
     }
     const detach = () => {
         controller?.abort()

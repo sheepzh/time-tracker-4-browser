@@ -17,7 +17,12 @@
             "endDate": "End date"
         },
         "nSelected": "{n} items selected",
-        "noData": "No data"
+        "noData": "No data",
+        "pagination": {
+            "total": "Total {total}",
+            "perPage": "{n}/page",
+            "jumpTo": "Go to {input}"
+        }
     },
     "ja": {
         "date": {
