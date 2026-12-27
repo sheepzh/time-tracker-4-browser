@@ -1,6 +1,6 @@
 import { useCategory } from "@app/context"
 import { t } from "@app/locale"
-import { MultiSelect } from '@pages/ui/MultiSelect'
+import { MultiSelect } from '@pages/ui'
 import { CATE_NOT_SET_ID } from "@util/site"
 import { isNumber } from 'typescript-guard'
 import { computed, defineComponent } from "vue"

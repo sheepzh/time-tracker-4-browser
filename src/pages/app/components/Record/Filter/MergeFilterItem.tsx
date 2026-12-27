@@ -1,6 +1,6 @@
 import { t } from '@app/locale'
 import { useSiteMerge } from '@hooks'
-import { MultiSelect } from '@pages/ui/MultiSelect'
+import { MultiSelect } from '@pages/ui'
 import { truthy } from '@util/lang'
 import { createArrayGuard, createStringUnionGuard } from 'typescript-guard'
 import { computed, defineComponent } from "vue"

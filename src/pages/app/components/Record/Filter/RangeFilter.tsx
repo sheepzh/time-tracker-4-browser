@@ -130,26 +130,14 @@ const TimeRangeInput: FunctionalComponent<ModelValue<Value | undefined>> = ({ mo
 
 const RangeFilter = defineComponent<{ onClose?: NoArgCallback }>(props => {
     const { filter } = useRecord()
-    const [time, setTime, resetTime] = useShadow(() => filter.timeRange)
-    const [focus, setFocus, resetFocus] = useShadow(() => filter.focusRange)
+    const [time, setTime] = useShadow(() => filter.timeRange)
+    const [focus, setFocus] = useShadow(() => filter.focusRange)
 
     const focusInput = ref<FocusRangeInputInstance>()
 
-    const onClear = () => {
-        setFocus([undefined, undefined])
-        setTime([undefined, undefined])
-        focusInput.value?.clear()
-    }
-
-    const onConfirm = () => {
-        filter.timeRange = time.value
-        filter.focusRange = focus.value
-        props.onClose?.()
-    }
-
-    const onCancel = () => {
-        resetFocus()
-        resetTime()
+    const emit = (time?: Tuple<number | undefined, 2>, focus?: Tuple<number | undefined, 2>) => {
+        filter.timeRange = time
+        filter.focusRange = focus
         props.onClose?.()
     }
 
@@ -164,13 +152,10 @@ const RangeFilter = defineComponent<{ onClose?: NoArgCallback }>(props => {
                 </FormItem>
             </Form>
             <div class='flex justify-end'>
-                <Button effect='text' size='small' onClick={onCancel}>
-                    {t(msg => msg.button.cancel)}
-                </Button>
-                <Button size='small' type='info' onClick={onClear}>
+                <Button size='small' onClick={() => emit(undefined, undefined)}>
                     {t(msg => msg.button.clear)}
                 </Button>
-                <Button size='small' type='primary' onClick={onConfirm}>
+                <Button size='small' type='primary' onClick={() => emit(time.value, focus.value)}>
                     {t(msg => msg.button.confirm)}
                 </Button>
             </div>

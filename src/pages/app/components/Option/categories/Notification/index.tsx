@@ -2,8 +2,8 @@ import { OptionItem, OptionLines } from '@app/components/Option/components'
 import type { CategoryInstance } from '@app/components/Option/types'
 import { t, tWeekDays } from '@app/locale'
 import { QuestionFilled } from '@element-plus/icons-vue'
-import { Icon, Tooltip } from '@pages/ui'
-import { ElInput, ElLink, ElMessage, ElSelect, ElTimePicker } from 'element-plus'
+import { Link, Tooltip } from '@pages/ui'
+import { ElInput, ElMessage, ElSelect, ElTimePicker } from 'element-plus'
 import { computed, defineComponent, type StyleValue } from 'vue'
 import Footer from './Footer'
 import { useNotification } from './useNotification'
@@ -97,12 +97,11 @@ const Notification = defineComponent((_, ctx) => {
                             placeholder="https://example.com/notification"
                         />
                         <Tooltip content='Document' placement='top'>
-                            <ElLink
+                            <Link
                                 target='_blank' underline='never'
                                 href="https://github.com/sheepzh/time-tracker-4-browser/blob/main/examples/notification/README.md"
-                            >
-                                <Icon><QuestionFilled /></Icon>
-                            </ElLink>
+                                icon={QuestionFilled}
+                            />
                         </Tooltip>
                     </OptionItem>
                     <OptionItem label="Security Token {input}">

@@ -1,7 +1,7 @@
 import { t, type I18nKey } from '@app/locale'
 import { Flex } from '@pages/components'
 import { ElAlert, type AlertProps } from 'element-plus'
-import { type FunctionalComponent } from 'vue'
+import type { FunctionalComponent } from 'vue'
 
 type Props = {
     type?: AlertProps['type']

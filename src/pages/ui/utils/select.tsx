@@ -104,7 +104,11 @@ type MenuOptions = {
     onActivate: ArgCallback<number>
 }
 export const SelectMenu: FunctionalComponent<MenuOptions> = (props, { slots }) => (
-    <Scrollbar direction='vert' gutter='auto' class='max-h-65'>
+    <Scrollbar
+        direction='vert'
+        gutter='auto'
+        class='max-h-65 [&::-webkit-scrollbar-thumb]:bg-fg-weak/30! [&::-webkit-scrollbar-thumb:hover]:bg-fg-weak/50!'
+    >
         {props.options.map((opt, idx) => (
             <div
                 key={idx}

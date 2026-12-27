@@ -1,8 +1,8 @@
 import { useSwitch } from '@hooks'
 import { Flex } from '@pages/components'
-import { Icon } from '@pages/ui'
-import { ElCheckbox, ElLink, ElPopover, ElText } from 'element-plus'
-import { type Component, defineComponent, type FunctionalComponent, h } from 'vue'
+import { Icon, Link } from '@pages/ui'
+import { ElCheckbox, ElPopover, ElText } from 'element-plus'
+import { type Component, defineComponent, type FunctionalComponent } from 'vue'
 
 export type PopoverInstance = { close: NoArgCallback }
 
@@ -49,12 +49,5 @@ export const OptionCheckbox: FunctionalComponent<CheckboxProps> = ({ modelValue,
     </Flex>
 )
 
-export const OptionLink: FunctionalComponent<{ href: string, icon?: Component }> = ({ href, icon }) => (
-    <ElLink
-        href={href}
-        target='_blank'
-        style={{ '--el-link-text-color': 'unset', '--el-link-hover-text-color': 'unset' }}
-    >
-        {icon ? h(icon) : <OptionIcon />}
-    </ElLink>
-)
+export const OptionLink: FunctionalComponent<{ href: string, icon?: Component }> = ({ href, icon }) =>
+    <Link href={href} target='_blank' class='text-inherit! hover:text-inherit!' icon={icon ?? OptionIcon} />

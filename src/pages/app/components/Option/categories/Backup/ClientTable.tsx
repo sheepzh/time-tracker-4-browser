@@ -10,9 +10,10 @@ import { t } from '@app/locale'
 import { Loading, RefreshRight } from "@element-plus/icons-vue"
 import { css } from '@emotion/css'
 import { useRequest } from '@hooks'
+import { Link } from '@pages/ui'
 import { cvt2LocaleDate } from '@pages/util/time'
 import {
-    ElLink, ElMessage, ElRadio, ElTable, ElTableColumn, ElTag, useNamespace, type RenderRowData,
+    ElMessage, ElRadio, ElTable, ElTableColumn, ElTag, useNamespace, type RenderRowData
 } from "element-plus"
 import { defineComponent, ref, toRaw, type StyleValue } from "vue"
 
@@ -56,8 +57,8 @@ const _default = defineComponent<{ onSelect: ArgCallback<tt4b.backup.Client> }>(
                 width={50}
                 v-slots={{
                     header: () => (
-                        <ElLink
-                            icon={loading.value ? <Loading /> : <RefreshRight />}
+                        <Link
+                            icon={loading.value ? Loading : RefreshRight}
                             onClick={refresh}
                             type="primary"
                             underline="never"

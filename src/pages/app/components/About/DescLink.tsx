@@ -1,20 +1,11 @@
-import { useXsState } from "@hooks"
-import { Flex } from '@pages/components'
-import { ElLink } from "element-plus"
-import { type Component, defineComponent, h, useSlots } from "vue"
+import { Link } from '@pages/ui'
+import type { Component, FunctionalComponent } from "vue"
 
-const _default = defineComponent<{ href?: string, icon?: Component }>(props => {
-    const { icon, href } = props
-    const isXs = useXsState()
-
-    return () => (
-        <ElLink href={href} target="_blank">
-            {icon && !isXs.value && <Flex inline width=".8rem" height=".8rem" marginInline="0 4px">
-                {h(icon)}
-            </Flex>}
-            {useSlots().default?.() ?? href ?? ''}
-        </ElLink>
-    )
-}, { props: ['href', 'icon'] })
+const _default: FunctionalComponent<{ href?: string, icon?: Component }> = ({ href, icon }, { slots }) => (
+    <Link href={href} target="_blank" icon={icon} iconClass='max-sm:hidden'>
+        {slots.default?.() ?? href ?? ''}
+    </Link>
+)
+_default.props = ['href', 'icon']
 
 export default _default

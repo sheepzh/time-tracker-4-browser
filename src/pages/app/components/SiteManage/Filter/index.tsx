@@ -13,7 +13,7 @@ import { Check, Close, Connection, Delete, Grid, Plus } from "@element-plus/icon
 import { useSwitch, useXsState } from '@hooks'
 import { Flex } from '@pages/components'
 import { Rule } from '@pages/icons'
-import { MultiSelect } from '@pages/ui/MultiSelect'
+import { MultiSelect } from '@pages/ui'
 import { isSiteType } from '@util/guard'
 import { ElButton, ElDialog, ElForm, ElFormItem } from 'element-plus'
 import { computed, defineComponent, watch } from "vue"
