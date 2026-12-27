@@ -29,7 +29,7 @@ export const Link: FunctionalComponent<Props> = (
             type === 'primary' && 'text-primary hover:text-primary-hover',
             type === 'success' && 'text-success hover:text-success-hover',
             type === 'info' && 'text-info hover:text-info-hover',
-            type === 'warning' && 'text-waring hover:text-warning-hover',
+            type === 'warning' && 'text-warning hover:text-warning-hover',
             type === 'danger' && 'text-danger hover:text-danger-hover',
             (underline === 'always' || underline === true) && 'underline',
             underline === 'hover' && 'no-underline hover:underline',

@@ -1,5 +1,5 @@
 import { Check, Minus } from '@element-plus/icons-vue'
-import { defineComponent } from 'vue'
+import type { FunctionalComponent } from 'vue'
 import { Icon } from './Icon'
 import type { AttrProps } from './utils/common'
 
@@ -12,19 +12,22 @@ export type CheckboxProps = AttrProps & Partial<ModelValue<boolean>> & {
     onClick?: ArgCallback<MouseEvent>
 }
 
-export const Checkbox = defineComponent<CheckboxProps>((props, { attrs }) => () => (
+export const Checkbox: FunctionalComponent<CheckboxProps> = (
+    { modelValue, disabled, indeterminate, label, border, size = 'default', onClick, onChange },
+    { attrs },
+) => (
     <label
         {...attrs}
         class={[
             'ui-checkbox relative inline-flex flex-none items-center align-middle select-none',
-            props.disabled ? 'cursor-not-allowed' : 'cursor-pointer',
-            props.border && [
+            disabled ? 'cursor-not-allowed' : 'cursor-pointer',
+            border && [
                 'box-border h-8 ps-2.25 pe-3.75 rounded border border-solid',
-                props.disabled ? 'border-line-light bg-fill-light'
-                    : [props.modelValue ? 'border-primary' : 'border-line hover:border-primary', 'bg-surface'],
+                disabled ? 'border-line-light bg-fill-light'
+                    : [modelValue ? 'border-primary' : 'border-line hover:border-primary', 'bg-surface'],
             ],
         ]}
-        onClick={props.onClick}
+        onClick={onClick}
     >
         <span class="relative inline-flex flex-none items-center justify-center align-middle size-3.5">
             <input
@@ -36,29 +39,27 @@ export const Checkbox = defineComponent<CheckboxProps>((props, { attrs }) => () 
                     'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-primary',
                     'disabled:bg-fill-light disabled:border-line-light disabled:cursor-not-allowed',
                 ]}
-                disabled={props.disabled}
-                checked={props.modelValue}
-                onChange={({ target }) => target instanceof HTMLInputElement && props.onChange?.(target.checked)}
-                ref={el => el instanceof HTMLInputElement && (el.indeterminate = !!props.indeterminate)}
+                disabled={disabled}
+                checked={modelValue}
+                onChange={({ target }) => target instanceof HTMLInputElement && onChange?.(target.checked)}
+                ref={el => el instanceof HTMLInputElement && (el.indeterminate = !!indeterminate)}
             />
-            {(props.indeterminate || props.modelValue) && (
+            {(indeterminate || modelValue) && (
                 <Icon class="pointer-events-none absolute text-white text-xs">
-                    {props.indeterminate ? <Minus /> : <Check />}
+                    {indeterminate ? <Minus /> : <Check />}
                 </Icon>
             )}
         </span>
-        {props.label && (
+        {label && (
             <span class={[
                 'ms-2',
-                props.size === 'small' ? 'text-xs' : 'text-sm',
-                props.disabled ? 'text-fg-disabled' : 'text-fg',
+                size === 'small' && 'text-xs',
+                size === 'default' && 'text-sm',
+                disabled ? 'text-fg-disabled' : 'text-fg',
             ]}>
-                {props.label}
+                {label}
             </span>
         )}
     </label>
-), {
-    inheritAttrs: false,
-    props: ['modelValue', 'disabled', 'indeterminate', 'label', 'border', 'size', 'onClick', 'onChange'],
-})
-
+)
+Checkbox.props = ['modelValue', 'disabled', 'indeterminate', 'label', 'border', 'size', 'onClick', 'onChange']

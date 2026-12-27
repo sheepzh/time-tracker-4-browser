@@ -146,4 +146,4 @@ export const SelectMenu = defineComponent<MenuProps>((props, { slots }) => {
             ))}
         </Scrollbar>
     )
-})
+}, { props: ['options', 'onPick'] })

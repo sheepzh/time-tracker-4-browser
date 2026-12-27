@@ -6,7 +6,7 @@ import { Popover } from './Popover'
 import { FORM_ITEM_ERROR } from './utils/form'
 import { labelOf, normOptions, SelectMenu, useSelectMenu, type SelectBaseProps, type SelectOption, type SelectValue } from './utils/select'
 
-export type { SelectOption, SelectValue } from './utils/select'
+export type { SelectOption } from './utils/select'
 
 type SelectProps = SelectBaseProps & ModelValue<SelectValue | undefined> & {
     filterMethod?: ArgCallback<string>
