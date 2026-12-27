@@ -32,7 +32,7 @@ const Migration = defineComponent(() => {
         const timestamp = dateTimeFmt().format(new Date()).replaceAll(/[\s/:.]+/g, '_')
         exportJson(data, `timer_backup_${timestamp}`)
     }, {
-        loadingOptions: { fullscreen: true },
+        loadingTarget: document.body,
         onSuccess: () => Message.success(t(msg => msg.operation.successMsg)),
     })
 
@@ -49,7 +49,7 @@ const Migration = defineComponent(() => {
             if (input) input.value = ''
         }
     }, {
-        loadingOptions: { fullscreen: true },
+        loadingTarget: document.body,
         onSuccess: () => {
             refreshMemory()
             Message.success(t(msg => msg.operation.successMsg))

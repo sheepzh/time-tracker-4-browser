@@ -1,14 +1,13 @@
-import { ElLoadingService, type LoadingInstance, type LoadingOptions } from "element-plus"
+import { createLoading } from '@pages/ui'
 import {
-    onBeforeMount, onMounted, ref, shallowRef, toValue, watch, watchEffect, type Ref, type ShallowRef, type WatchSource
+    onBeforeMount, onMounted, ref, shallowRef, toValue, watch, watchEffect, type MaybeRefOrGetter, type ShallowRef, type WatchSource
 } from "vue"
 
 export type RequestOption<T, P extends any[]> = {
     manual?: boolean
     defaultValue?: T
-    loadingTarget?: string | Ref<HTMLElement | undefined> | Getter<HTMLElement | undefined>
+    loadingTarget?: MaybeRefOrGetter<HTMLElement | undefined>
     loadingText?: string
-    loadingOptions?: LoadingOptions
     defaultParam?: P
     deps?: WatchSource<unknown> | WatchSource<unknown>[]
     onSuccess?: (result: T, before: T | undefined, ...p: P) => void,
@@ -20,12 +19,6 @@ export type RequestResult<T, P extends any[]> = {
     refresh: (...p: P) => void
     refreshAsync: (...p: P) => Promise<void>
     loading: ShallowRef<boolean>
-}
-
-const findLoadingEl = async (target: RequestOption<unknown, unknown[]>['loadingTarget']): Promise<string | HTMLElement | undefined> => {
-    if (!target) return undefined
-    if (typeof target === 'string') return target
-    return toValue(target)
 }
 
 export function useRequest<P extends any[], T>(
@@ -42,19 +35,19 @@ export function useRequest<P extends any[], T>(
 ): RequestResult<T, P> {
     const {
         deps, manual,
-        defaultValue, defaultParam = ([] as any[] as P), loadingTarget,
+        defaultValue, defaultParam = ([] as any[] as P), loadingTarget, loadingText,
         onSuccess, onError,
     } = option ?? {}
     const data = shallowRef(defaultValue) as ShallowRef<T>
     const loading = ref(false)
-    const createLoading = useLoading(option)
+    const newLoading = () => createLoading({ target: toValue(loadingTarget), text: loadingText })
 
     const refreshAsync = async (...p: P) => {
         loading.value = true
-        let loadingInstance: LoadingInstance | null | undefined
+        let closeLoading: NoArgCallback | undefined
         try {
             const pending = getter?.(...p)
-            loadingInstance = await createLoading?.()
+            closeLoading = newLoading()
             const value = await pending
             const before = data.value
             data.value = value
@@ -64,7 +57,7 @@ export function useRequest<P extends any[], T>(
             onError?.(e)
         } finally {
             loading.value = false
-            loadingInstance?.close?.()
+            closeLoading?.()
         }
     }
     const refresh = (...p: P): void => void refreshAsync(...p)
@@ -81,21 +74,6 @@ export function useRequest<P extends any[], T>(
         hook(() => watchEffect(() => refresh(...defaultParam)))
     }
     return { data, refresh, refreshAsync, loading }
-}
-
-const useLoading = (option?: RequestOption<any, any>): Getter<LoadingInstance | null> | null => {
-    const { loadingTarget, loadingText, loadingOptions } = option ?? {}
-
-    if (loadingOptions) return () => ElLoadingService(loadingOptions)
-    if (loadingTarget || loadingText) {
-        return async () => {
-            let loadingEl = await findLoadingEl(loadingTarget)
-            // fallback use document
-            if (loadingText) loadingEl ??= document.body
-            return loadingEl ? ElLoadingService({ target: loadingEl, text: loadingText }) : null
-        }
-    }
-    return null
 }
 
 export function useManualRequest<P extends any[], T>(
