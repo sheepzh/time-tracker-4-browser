@@ -1,6 +1,6 @@
 import { getSitePage } from '@api/sw/site'
-import ScrollList from '@app/components/common/ScrollList'
 import { useScrollRequest } from '@hooks'
+import ScrollList from '@pages/ui/ScrollList'
 import { defineComponent } from 'vue'
 import { useSiteManage } from '../context'
 import { DisplayComponent } from '../types'

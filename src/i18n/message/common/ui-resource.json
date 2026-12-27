@@ -18,6 +18,7 @@
         },
         "nSelected": "{n} items selected",
         "noData": "No data",
+        "noMore": "No more",
         "pagination": {
             "total": "Total {total}",
             "perPage": "{n}/page",

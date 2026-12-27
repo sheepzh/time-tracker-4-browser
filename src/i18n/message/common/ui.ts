@@ -7,6 +7,7 @@ export type UiMessage = {
     }
     nSelected: string
     noData: string
+    noMore: string
     pagination: {
         total: string
         perPage: string

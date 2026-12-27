@@ -4,8 +4,8 @@
  * This software is released under the MIT License.
  * https://opensource.org/licenses/MIT
  */
-import ScrollList from '@app/components/common/ScrollList'
 import { useLimitData } from "@app/components/Limit/context"
+import ScrollList from '@pages/ui/ScrollList'
 import { defineComponent } from "vue"
 import Card from "./Card"
 
