@@ -147,4 +147,4 @@ export const MultiSelect = defineComponent<Props>((props, { attrs: { class: cls,
             }}
         />
     )
-})
+}, { props: ['modelValue', 'onChange', 'options', 'placeholder', 'size', 'clearable', 'disabled'] })
