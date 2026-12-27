@@ -1,5 +1,5 @@
 import { Loading } from '@element-plus/icons-vue'
-import { h, isVNode, type ButtonHTMLAttributes, type Component, type FunctionalComponent, type VNode } from 'vue'
+import { h, isVNode, type ButtonHTMLAttributes, type ClassValue, type Component, type FunctionalComponent, type VNode } from 'vue'
 import { Icon } from './Icon'
 import type { AttrProps, Size, Variant } from './utils/common'
 
@@ -17,6 +17,7 @@ export type ButtonProps = AttrProps & {
     icon?: Component | VNode
     nativeType?: ButtonHTMLAttributes['type']
     onClick?: ArgCallback<MouseEvent>
+    labelClass?: ClassValue
 }
 
 type SubProps = MakeRequired<Omit<ButtonProps, 'effect'>, 'size' | 'type' | 'shape'> & {
@@ -24,7 +25,7 @@ type SubProps = MakeRequired<Omit<ButtonProps, 'effect'>, 'size' | 'type' | 'sha
 }
 
 const ButtonBase: FunctionalComponent<ButtonProps> = (
-    { type = 'default', size = 'default', effect = 'solid', shape = 'round', loading, disabled, icon, nativeType = 'button', onClick },
+    { type = 'default', size = 'default', effect = 'solid', shape = 'round', loading, disabled, icon, labelClass, nativeType = 'button', onClick },
     { slots, attrs }
 ) => (
     <button
@@ -77,13 +78,14 @@ const ButtonBase: FunctionalComponent<ButtonProps> = (
                 size === 'default' && 'ms-1.5',
                 size === 'small' && 'ms-1',
                 size === 'large' && 'ms-2',
-            ]
+            ],
+            labelClass,
         ]}>
             {slots.default()}
         </span>}
     </button>
 )
-ButtonBase.props = ['type', 'size', 'effect', 'shape', 'loading', 'disabled', 'icon', 'nativeType', 'onClick']
+ButtonBase.props = ['type', 'size', 'effect', 'shape', 'loading', 'disabled', 'icon', 'nativeType', 'labelClass', 'onClick']
 
 const Solid: FunctionalComponent<SubProps> = ({ type, inactive, ...attrs }, { slots }) => (
     <ButtonBase
@@ -186,4 +188,4 @@ export const Button: FunctionalComponent<ButtonProps> = ({
     const Comp = BUTTON_EFFECT[effect]
     return <Comp {...attrs} type={type} size={size} shape={shape} inactive={inactive} v-slots={slots} />
 }
-Button.props = ['type', 'size', 'effect', 'shape', 'loading', 'disabled', 'icon', 'nativeType', 'onClick']
+Button.props = ['type', 'size', 'effect', 'shape', 'loading', 'disabled', 'icon', 'nativeType', 'labelClass', 'onClick']

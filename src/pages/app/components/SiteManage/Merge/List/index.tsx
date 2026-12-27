@@ -9,7 +9,8 @@ import { addMergeRule, deleteMergeRule, listAllMergeRules } from "@api/sw/merge"
 import { t } from '@app/locale'
 import { useOperation, useRequest } from '@hooks'
 import { Flex } from '@pages/components'
-import { ElMessage, ElMessageBox } from "element-plus"
+import { Message } from '@pages/ui'
+import { ElMessageBox } from "element-plus"
 import { defineComponent, ref } from "vue"
 import AddButton from './AddButton'
 import Item, { type ItemInstance } from './Item'
@@ -25,7 +26,7 @@ const _default = defineComponent<{}>(() => {
     const handleChange = useOperation(async (origin: string, merged: string | number, index: number) => {
         const hasDuplicate = items.value.some((o, i) => o.origin === origin && i !== index)
         if (hasDuplicate) {
-            ElMessage.warning(t(msg => msg.siteManage.merge.duplicateMsg, { origin }))
+            Message.warning(t(msg => msg.siteManage.merge.duplicateMsg, { origin }))
             itemRefs.value?.[index]?.forceEdit?.()
             return false
         }
@@ -40,7 +41,7 @@ const _default = defineComponent<{}>(() => {
     const handleAdd = async (origin: string, merged: string | number): Promise<boolean> => {
         const alreadyExist = items.value.some(item => item.origin === origin)
         if (alreadyExist) {
-            ElMessage.warning(t(msg => msg.siteManage.merge.duplicateMsg, { origin }))
+            Message.warning(t(msg => msg.siteManage.merge.duplicateMsg, { origin }))
             return false
         }
         const content = t(msg => msg.siteManage.merge.addConfirmMsg, { origin })

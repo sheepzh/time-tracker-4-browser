@@ -7,7 +7,8 @@
 import { t } from '@app/locale'
 import { css } from '@emotion/css'
 import { useState } from '@hooks'
-import { ElForm, ElFormItem, ElInput, ElMessage, ElMessageBox, useNamespace } from "element-plus"
+import { Message } from '@pages/ui'
+import { ElForm, ElFormItem, ElInput, ElMessageBox, useNamespace } from "element-plus"
 
 export const usePswEdit = () => {
     const [psw, setPsw, resetPsw] = useState<string>()
@@ -50,11 +51,11 @@ export const usePswEdit = () => {
             beforeClose(action, _instance, done) {
                 if (action !== 'confirm') return done()
                 if (!psw.value) {
-                    return ElMessage.error("No password filled in")
+                    return Message.error("No password filled in")
                 } else if (!confirmPsw.value) {
-                    return ElMessage.error("Please re-enter the password")
+                    return Message.error("Please re-enter the password")
                 } else if (psw.value !== confirmPsw.value) {
-                    return ElMessage.error("The two passwords you entered are different")
+                    return Message.error("The two passwords you entered are different")
                 }
                 done()
             },

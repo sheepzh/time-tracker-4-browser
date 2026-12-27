@@ -10,9 +10,9 @@ import { Lock } from '@element-plus/icons-vue'
 import { onDocVisible } from '@hooks'
 import { fmtHourMinute, t as t_, tN, type I18nKey } from '@i18n'
 import sharedMessages, { type SharedMessage } from '@i18n/message/common/shared'
-import { Button, Icon, Select, Typo } from '@pages/ui'
+import { Button, Icon, Message, Select, Typo } from '@pages/ui'
 import { MILL_PER_MINUTE } from '@util/day'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 import { isNumber } from 'typescript-guard'
 import { computed, defineComponent, inject, onBeforeUnmount, ref, watch } from 'vue'
 import { routerViewLocationKey } from 'vue-router'
@@ -137,10 +137,10 @@ const DataLock = defineComponent<{}>((_, { slots }) => {
             if (action !== 'confirm') return done()
             unlock(instance.inputValue, duration.value)
                 .then(ok => {
-                    if (!ok) return ElMessage.error(t(msg => msg.incorrectPassword))
+                    if (!ok) return Message.error(t(msg => msg.incorrectPassword))
                     done()
                 })
-                .catch(() => ElMessage.error(t(msg => msg.incorrectPassword)))
+                .catch(() => Message.error(t(msg => msg.incorrectPassword)))
         },
     }).catch(() => { })
 

@@ -1,7 +1,7 @@
 import { t } from '@app/locale'
 import { useManualRequest, useProvide, useProvider } from "@hooks"
+import { Message } from '@pages/ui'
 import { mergeObject } from '@util/lang'
-import { ElMessage } from "element-plus"
 import { computed, nextTick, reactive, ref, ShallowRef, type Reactive, type Ref } from "vue"
 
 type DialogSopContext<TForm extends Record<string, unknown>> = {
@@ -57,14 +57,14 @@ export function initDialogSopContext<TForm extends Record<string, unknown>>(opti
         if (isLast.value) {
             await onFinish?.({ form, current })
             visible.value = false
-            ElMessage.success(t(msg => msg.operation.successMsg))
+            Message.success(t(msg => msg.operation.successMsg))
         } else {
             const target = current + 1
             await onNext?.({ form, current, target })
             step.value = target
         }
     }, {
-        onError: e => ElMessage.error(e instanceof Error ? e.message : String(e)),
+        onError: e => Message.error(e instanceof Error ? e.message : String(e)),
     })
 
     const doPrevious = async () => {
@@ -77,7 +77,7 @@ export function initDialogSopContext<TForm extends Record<string, unknown>>(opti
                 await onBack?.({ current, target, form })
                 step.value = target
             } catch (e) {
-                ElMessage.warning(e instanceof Error ? e.message : String(e))
+                Message.warning(e instanceof Error ? e.message : String(e))
             }
         }
     }

@@ -11,12 +11,12 @@ import type { CategoryInstance } from '@app/components/Option/types'
 import { useOption } from "@app/components/Option/useOption"
 import { locale, t, tWeekDays } from '@app/locale'
 import { useDayOffset, useManualRequest, usePermissionCheck, useRequest } from '@hooks'
-import { Tooltip } from '@pages/ui'
+import { Message, Tooltip } from '@pages/ui'
 import { rotate } from "@util/array"
 import { IS_FIREFOX, IS_MOBILE } from "@util/constant/environment"
 import { DEFAULT_TRACKING } from "@util/constant/option"
 import { MILL_PER_SECOND } from '@util/day'
-import { ElMessage, ElMessageBox, ElSelect, ElSwitch, ElTimePicker } from "element-plus"
+import { ElMessageBox, ElSelect, ElSwitch, ElTimePicker } from "element-plus"
 import { computed, defineComponent } from "vue"
 import DataPassword from "./DataPassword"
 
@@ -68,7 +68,7 @@ const _default = defineComponent((_props, ctx) => {
         const msg = t(msg => msg.option.tracking.storageConfirm, { type: ALL_STORAGES[type] })
         ElMessageBox.confirm(msg, { type: 'warning' })
             .then(() => changeStorageType(type))
-            .catch(() => ElMessage.info('Cancelled by user'))
+            .catch(() => Message.info('Cancelled by user'))
     }
 
     const interval = computed<number>({

@@ -11,9 +11,10 @@ import { usePswEdit } from "@app/components/Option/usePswEdit"
 import { locale, t } from '@app/locale'
 import { Edit } from "@element-plus/icons-vue"
 import { css } from '@emotion/css'
+import { Button, Input, Message, Select } from '@pages/ui'
 import { processVerification } from '@pages/util/limit'
 import { DEFAULT_LIMIT } from "@util/constant/option"
-import { ElButton, ElInput, ElInputNumber, ElMessage, ElMessageBox, ElSelect, ElSwitch, useNamespace } from "element-plus"
+import { ElInputNumber, ElMessageBox, ElSwitch, useNamespace } from "element-plus"
 import { defineComponent, FunctionalComponent, type StyleValue } from "vue"
 import { use2faSetup } from './use2faSetup'
 import { useVerify } from "./useVerify"
@@ -86,13 +87,9 @@ const confirm4Strict = async (): Promise<void> => {
 }
 
 const TestButton: FunctionalComponent<{ onClick: NoArgCallback }> = props => (
-    <ElButton
-        size="small"
-        style={{ height: '28px', marginInlineStart: '5px' } satisfies StyleValue}
-        onClick={props.onClick}
-    >
+    <Button size="small" class='h-7 ms-1' onClick={props.onClick}>
         {t(msg => msg.button.test)}
-    </ElButton>
+    </Button>
 )
 
 const _default = defineComponent((_, ctx) => {
@@ -125,7 +122,7 @@ const _default = defineComponent((_, ctx) => {
             const psw = await editPsw()
             if (!psw) return
             option.limitPassword = psw
-            ElMessage.success(t(msg => msg.operation.successMsg))
+            Message.success(t(msg => msg.operation.successMsg))
         }).catch(e => console.warn("Failed to verify", e))
     }
 
@@ -136,7 +133,7 @@ const _default = defineComponent((_, ctx) => {
             .catch(e => console.warn("Failed to verify", e))
     }
 
-    const handleTest = () => processVerification(option).then(() => ElMessage.success('Valid!')).catch(console.warn)
+    const handleTest = () => processVerification(option).then(() => Message.success('Valid!')).catch(console.warn)
 
     const levelSelectStyle = useLevelSelectStyle()
 
@@ -186,12 +183,12 @@ const _default = defineComponent((_, ctx) => {
             label={msg => msg.option.limit.level.label}
             defaultValue={t(msg => msg.option.limit.level[DEFAULT_LIMIT.limitLevel])}
         >
-            <ElSelect
+            <Select
                 modelValue={option.limitLevel}
                 size="small"
                 class={levelSelectStyle.cls}
                 style={{ width: `${levelSelectStyle.width}px` }}
-                onChange={handleLevelChange}
+                onChange={val => handleLevelChange(val as tt4b.limit.RestrictionLevel)}
                 options={ALL_LEVEL.map(value => ({ value, label: t(msg => msg.option.limit.level[value]) }))}
             />
             {option.limitLevel === '2fa' && <TestButton onClick={handleTest} />}
@@ -200,14 +197,14 @@ const _default = defineComponent((_, ctx) => {
             v-show={option.limitLevel === "password"}
             label={msg => msg.option.limit.level.passwordLabel}
         >
-            <ElInput
+            <Input
                 modelValue={option.limitPassword}
                 size="small"
-                type="password"
+                password
                 showPassword={verified.value}
-                style={{ width: "300px" }}
+                class='w-75'
                 v-slots={{
-                    append: () => <ElButton icon={Edit} onClick={handlePswEdit} />,
+                    suffix: () => <Button icon={Edit} onClick={handlePswEdit} />,
                 }}
             />
         </OptionItem>
@@ -216,11 +213,11 @@ const _default = defineComponent((_, ctx) => {
             label={msg => msg.option.limit.level.verificationLabel}
             defaultValue={t(msg => (msg.option.limit.level as any)[DEFAULT_LIMIT.limitVerifyDifficulty])}
         >
-            <ElSelect
+            <Select
                 modelValue={option.limitVerifyDifficulty}
                 size="small"
-                onChange={(val: tt4b.limit.VerificationDifficulty) => verify()
-                    .then(() => option.limitVerifyDifficulty = val)
+                onChange={val => verify()
+                    .then(() => option.limitVerifyDifficulty = val as tt4b.limit.VerificationDifficulty)
                     .catch(console.warn)
                 }
                 options={ALL_DIFF.map(value => ({ value, label: t(msg => msg.option.limit.level.verificationDifficulty[value]) }))}
@@ -228,12 +225,12 @@ const _default = defineComponent((_, ctx) => {
             <TestButton onClick={handleTest} />
         </OptionItem>
         <OptionItem label={msg => msg.option.limit.prompt}>
-            <ElInput
+            <Input
                 modelValue={option.limitPrompt}
                 size="small"
-                onInput={val => option.limitPrompt = val}
+                onChange={val => option.limitPrompt = val}
                 placeholder={t(msg => msg.limitModal.defaultPrompt)}
-                style={{ width: "280px" }}
+                class='w-70'
             />
         </OptionItem>
     </OptionLines>

@@ -4,10 +4,11 @@ import { deleteLimits, listLimits, updateLimits } from "@api/sw/limit"
 import { t } from '@app/locale'
 import type { LimitQuery } from '@app/router/constants'
 import { useDocumentVisibility, useOperation, useProvide, useProvider, useRequest } from '@hooks'
+import { Message } from '@pages/ui'
 import { judgeVerificationRequired, processVerification } from '@pages/util/limit'
 import { queryInt, queryStr, type MakeRouteQuery } from '@pages/util/route'
 import { Day } from '@util/day'
-import { ElMessage, ElMessageBox } from "element-plus"
+import { ElMessageBox } from "element-plus"
 import { createStringUnionGuard } from 'typescript-guard'
 import { computed, onMounted, reactive, ref, shallowRef, toRaw, watch, type ShallowRef } from "vue"
 import { useRoute, useRouter } from 'vue-router'
@@ -114,12 +115,12 @@ export const initLimitContext = () => {
 
     const selectedAndThen = (then: ArgCallback<tt4b.limit.Item[]>): void => {
         const list = selected.value
-        if (!list.length) return void ElMessage.info('No limit rule selected')
+        if (!list.length) return void Message.info('No limit rule selected')
         then(list)
     }
 
     const onBatchSuccess = () => {
-        ElMessage.success(t(msg => msg.operation.successMsg))
+        Message.success(t(msg => msg.operation.successMsg))
         refresh()
     }
 

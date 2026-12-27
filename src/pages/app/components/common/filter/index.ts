@@ -1,4 +1,4 @@
-export { default as ButtonFilter } from './ButtonFilter'
+export * from './ButtonFilter'
 export { default as CategoryFilter } from './CategoryFilter'
 export { default as DateRangeFilter } from './DateRangeFilter'
 export { default as InputFilter } from './InputFilter'

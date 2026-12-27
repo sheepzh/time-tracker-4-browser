@@ -4,10 +4,10 @@ import {
 } from "@api/sw/stat"
 import { t } from '@app/locale'
 import { DeleteFilled } from "@element-plus/icons-vue"
-import { Button } from '@pages/ui'
+import { Button, Message } from '@pages/ui'
 import { cvt2LocaleDate } from '@pages/util/time'
 import { isGroup, isNormalSite, isSite } from "@util/stat"
-import { ElMessage, ElMessageBox } from "element-plus"
+import { ElMessageBox } from "element-plus"
 import { defineComponent } from "vue"
 import { detectScope } from '../common'
 import { useRecord } from "../context"
@@ -67,7 +67,6 @@ type Props = {
 const BatchDelete = defineComponent<Props>(props => {
     const { filter } = useRecord()
     const onClick = async () => {
-        if (!props.list.length) return ElMessage.info("No item selected")
         ElMessageBox({
             message: await computeBatchDeleteMsg(props.list, filter),
             type: "warning",
@@ -78,7 +77,7 @@ const BatchDelete = defineComponent<Props>(props => {
             closeOnClickModal: false
         }).then(async () => {
             await deleteBatch(props.list, filter)
-            ElMessage.success(t(msg => msg.operation.successMsg))
+            Message.success(t(msg => msg.operation.successMsg))
             props.onDelete?.()
         }).catch(() => { })
     }

@@ -2,8 +2,9 @@ import { changeSitesCate, deleteSites } from '@api/sw/site'
 import { t } from '@app/locale'
 import { WarnTriangleFilled } from '@element-plus/icons-vue'
 import { useOperation, useSwitch } from '@hooks'
+import { Message } from '@pages/ui'
 import { supportCategory } from '@util/site'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 import { markRaw, ref } from 'vue'
 import { useSiteManage } from '../context'
 
@@ -17,11 +18,11 @@ export const useBatch = () => {
     const batchChange = () => {
         const selected = getSelected()
         if (!selected.length) {
-            return ElMessage.info("No site selected")
+            return Message.info("No site selected")
         }
         const supported = selected.filter(supportCategory)
         if (!supported.length) {
-            return ElMessage.info("Selected sites don't support category")
+            return Message.info("Selected sites don't support category")
         }
         targetCate.value = undefined
         openSelect()

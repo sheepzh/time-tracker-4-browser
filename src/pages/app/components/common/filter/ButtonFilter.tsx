@@ -5,31 +5,13 @@
  * https://opensource.org/licenses/MIT
  */
 import { type I18nKey, t } from '@app/locale'
-import { useXsState } from '@hooks'
-import { type ButtonProps, ElButton } from "element-plus"
-import { defineComponent } from "vue"
+import { Button, type ButtonProps } from '@pages/ui'
+import type { FunctionalComponent } from "vue"
 
-type Props = Pick<ButtonProps, 'icon' | 'type'> & {
+type Props = Pick<ButtonProps, 'icon' | 'type' | 'onClick' | 'effect'> & {
     text: I18nKey
-    onClick?: NoArgCallback
 }
 
-const ButtonFilter = defineComponent<Props>(props => {
-    const isXs = useXsState()
-    return () => isXs.value
-        ? (
-            <ElButton
-                circle
-                size='small'
-                type={props.type ?? 'primary'}
-                icon={props.icon}
-                onClick={props.onClick}
-            />
-        ) : (
-            <ElButton type={props.type ?? 'primary'} icon={props.icon} onClick={props.onClick}>
-                {t(props.text)}
-            </ElButton>
-        )
-}, { props: ['icon', 'onClick', 'text', 'type'] })
-
-export default ButtonFilter
+export const ButtonFilter: FunctionalComponent<Props> = ({ text, ...props }) =>
+    <Button {...props} labelClass='@max-md:hidden!'>{t(text)}</Button>
+ButtonFilter.props = ['effect', 'icon', 'onClick', 'text', 'type']

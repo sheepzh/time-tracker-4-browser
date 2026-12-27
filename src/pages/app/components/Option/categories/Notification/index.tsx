@@ -2,8 +2,8 @@ import { OptionItem, OptionLines } from '@app/components/Option/components'
 import type { CategoryInstance } from '@app/components/Option/types'
 import { t, tWeekDays } from '@app/locale'
 import { QuestionFilled } from '@element-plus/icons-vue'
-import { Link, Tooltip } from '@pages/ui'
-import { ElInput, ElMessage, ElSelect, ElTimePicker } from 'element-plus'
+import { Input, Link, Message, Select, Tooltip } from '@pages/ui'
+import { ElTimePicker } from 'element-plus'
 import { computed, defineComponent, type StyleValue } from 'vue'
 import Footer from './Footer'
 import { useNotification } from './useNotification'
@@ -36,12 +36,12 @@ const Notification = defineComponent((_, ctx) => {
             return
         }
         const result = await checkRequest(option.notificationMethod)
-        result ? option.notificationCycle = val : ElMessage.info('Denied by user')
+        result ? option.notificationCycle = val : Message.info('Denied by user')
     }
 
     const onMethodChange = async (val: tt4b.notification.Method) => {
         const result = await checkRequest(val)
-        result ? option.notificationMethod = val : ElMessage.info('Denied by user')
+        result ? option.notificationMethod = val : Message.info('Denied by user')
     }
 
     ctx.expose({ reset } satisfies CategoryInstance)
@@ -49,17 +49,19 @@ const Notification = defineComponent((_, ctx) => {
     return () => (
         <OptionLines>
             <OptionItem label={msg => msg.option.notification.cycle.label} defaultValue={msg => msg.option.off}>
-                <ElSelect
+                <Select
                     modelValue={option.notificationCycle}
                     size="small"
+                    class='w-30!'
                     style={{ width: "120px" } satisfies StyleValue}
                     onChange={val => onCycleChange(val as tt4b.notification.Cycle)}
                     options={Object.entries(CYCLE_LABELS).map(([value, label]) => ({ value: value as tt4b.notification.Cycle, label }))}
                 />
                 {option.notificationCycle === 'weekly' && <>
-                    <ElSelect
+                    <Select
                         modelValue={weekday.value}
                         size="small"
+                        class='min-w-18! w-18!'
                         style={{ minWidth: "70px", width: "70px", ...PADDING } satisfies StyleValue}
                         onChange={val => weekday.value = val as number}
                         options={ALL_WEEKDAYS.map((label, idx) => ({ value: idx, label }))}
@@ -78,10 +80,10 @@ const Notification = defineComponent((_, ctx) => {
                 )}
             </OptionItem>
             <OptionItem v-show={isNotNone.value} label={msg => msg.option.notification.method.label}>
-                <ElSelect
+                <Select
                     modelValue={option.notificationMethod}
                     size="small"
-                    style={{ width: "150px" } satisfies StyleValue}
+                    class='w-40!'
                     onChange={val => onMethodChange(val as tt4b.notification.Method)}
                     options={Object.entries(METHOD_LABELS).map(([value, label]) => ({ value: value as tt4b.notification.Method, label }))}
                 />
@@ -89,11 +91,11 @@ const Notification = defineComponent((_, ctx) => {
             {isNotNone.value && option.notificationMethod === 'callback' && (
                 <>
                     <OptionItem label={msg => msg.option.notification.method.callback.url} required>
-                        <ElInput
+                        <Input
                             modelValue={option.notificationEndpoint || ''}
                             size="small"
-                            style={{ width: "400px" } satisfies StyleValue}
-                            onInput={val => option.notificationEndpoint = val}
+                            class='w-100'
+                            onChange={val => option.notificationEndpoint = val}
                             placeholder="https://example.com/notification"
                         />
                         <Tooltip content='Document' placement='top'>
@@ -105,13 +107,13 @@ const Notification = defineComponent((_, ctx) => {
                         </Tooltip>
                     </OptionItem>
                     <OptionItem label="Security Token {input}">
-                        <ElInput
+                        <Input
                             modelValue={option.notificationAuthToken || ''}
                             size="small"
-                            type="password"
+                            password
                             showPassword={true}
-                            style={{ width: "300px" } satisfies StyleValue}
-                            onInput={val => option.notificationAuthToken = val}
+                            class='w-75'
+                            onChange={val => option.notificationAuthToken = val}
                             placeholder="Optional"
                         />
                     </OptionItem>

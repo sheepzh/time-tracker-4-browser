@@ -1,9 +1,10 @@
 import { listSites } from '@api/sw/site'
 import { useRequest } from '@hooks'
 import { Box, Flex } from '@pages/components'
+import { Message } from '@pages/ui'
 import { EXCLUDING_PREFIX } from '@util/constant/remain-host'
 import { judgeVirtualFast } from '@util/pattern'
-import { ElAutocomplete, ElMessage, ElScrollbar, ElTag, ElText, type AutocompleteInstance, type TagProps } from 'element-plus'
+import { ElAutocomplete, ElScrollbar, ElTag, ElText, type AutocompleteInstance, type TagProps } from 'element-plus'
 import { computed, defineComponent, nextTick, ref, type FunctionalComponent, type StyleValue } from 'vue'
 import { cvtPxScale } from './common'
 
@@ -127,7 +128,7 @@ export default defineComponent<CondEditorProps>((props, ctx) => {
         const cleaned = cleanCond(url) ?? url.trim()
         if (!cleaned) return
         if (list.value.includes(cleaned)) {
-            ElMessage.warning('URL added already')
+            Message.warning('URL added already')
             return
         }
         props.onChange?.([...list.value, cleaned])

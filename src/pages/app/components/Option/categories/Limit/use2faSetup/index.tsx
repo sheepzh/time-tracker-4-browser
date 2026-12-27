@@ -1,6 +1,7 @@
 import { sendMsg2Runtime } from '@api/sw/common'
 import { t } from '@app/locale'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { Message } from '@pages/ui'
+import { ElMessageBox } from 'element-plus'
 import { ref } from 'vue'
 import Form, { type FormInstance } from './Form'
 
@@ -22,15 +23,15 @@ export const use2faSetup = () => {
                 if (act !== 'confirm') return done()
 
                 const code = form.value?.getVerifyCode().replace(/\s/g, '')
-                if (!code) return ElMessage.error('Verify code is empty')
-                if (!/^\d{6}$/.test(code)) return ElMessage.error('Invalid verify code')
+                if (!code) return Message.error('Verify code is empty')
+                if (!/^\d{6}$/.test(code)) return Message.error('Invalid verify code')
 
                 sendMsg2Runtime('meta.check2fa', code).then(ok => {
-                    if (!ok) return ElMessage.error("Incorrect code")
+                    if (!ok) return Message.error("Incorrect code")
                     instance.action = act
                     instance.inputValue = code
                     done()
-                }).catch(() => ElMessage.error("Failed to check code"))
+                }).catch(() => Message.error("Failed to check code"))
             },
         })
 

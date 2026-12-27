@@ -10,11 +10,9 @@ import { t } from '@app/locale'
 import { Loading, RefreshRight } from "@element-plus/icons-vue"
 import { css } from '@emotion/css'
 import { useRequest } from '@hooks'
-import { Link } from '@pages/ui'
+import { Link, Message } from '@pages/ui'
 import { cvt2LocaleDate } from '@pages/util/time'
-import {
-    ElMessage, ElRadio, ElTable, ElTableColumn, ElTag, useNamespace, type RenderRowData
-} from "element-plus"
+import { ElRadio, ElTable, ElTableColumn, ElTag, useNamespace, type RenderRowData } from "element-plus"
 import { defineComponent, ref, toRaw, type StyleValue } from "vue"
 
 const useStyle = () => {
@@ -32,7 +30,7 @@ const formatTime = ({ minDate, maxDate }: tt4b.backup.Client) => cvt2LocaleDate(
 const _default = defineComponent<{ onSelect: ArgCallback<tt4b.backup.Client> }>(props => {
     const { data: list, loading, refresh } = useRequest(allBackupClients, {
         defaultValue: [],
-        onError: e => ElMessage.error(e instanceof Error ? e.message : String(e ?? 'Unknown error...'))
+        onError: e => Message.error(e instanceof Error ? e.message : String(e ?? 'Unknown error...'))
     })
 
     const selectedCid = ref<string>()

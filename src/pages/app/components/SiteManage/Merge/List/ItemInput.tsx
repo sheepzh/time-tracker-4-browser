@@ -9,10 +9,11 @@ import { t } from '@app/locale'
 import { Check, Close } from "@element-plus/icons-vue"
 import { useShadow } from '@hooks'
 import { Box } from '@pages/components'
+import { Message } from '@pages/ui'
 import { LOCAL_HOST_PATTERN } from "@util/constant/remain-host"
 import { tryParseInteger } from "@util/number"
 import { isValidHost } from "@util/pattern"
-import { ElButton, ElInput, ElMessage } from "element-plus"
+import { ElButton, ElInput } from "element-plus"
 import { computed, defineComponent, StyleValue } from "vue"
 
 type Props = {
@@ -45,7 +46,7 @@ const _default = defineComponent<Props>(props => {
         if (originVal && isValidHost(originVal)) {
             props.onSave?.(originVal, mergedVal)
         } else {
-            ElMessage.warning(t(msg => msg.siteManage.merge.errorOrigin))
+            Message.warning(t(msg => msg.siteManage.merge.errorOrigin))
         }
     }
 

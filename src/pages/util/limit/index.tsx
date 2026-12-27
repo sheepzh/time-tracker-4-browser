@@ -7,9 +7,10 @@ import buttonMessages from "@i18n/message/common/button"
 import calendarMessages from "@i18n/message/common/calendar"
 import sharedMessages from "@i18n/message/common/shared"
 import { getCssVariable } from "@pages/styles/variable"
+import { Message } from '@pages/ui'
 import { type Day } from '@util/day'
 import { dateMinute2Idx, FULL_PERIOD, hasLimited, isEffective, isInPeriod } from "@util/limit"
-import { ElMessage, ElMessageBox, type InputType, useId, useNamespace } from "element-plus"
+import { ElMessageBox, type InputType, useId, useNamespace } from "element-plus"
 import { defineComponent, onMounted, ref } from "vue"
 import verificationProcessor from './processor'
 
@@ -79,13 +80,9 @@ const MODAL_CLS = css`
         background: 0;
     }
 `
-const MSG_CLS = css`
-    left: 50%;
-    transform: translate(-50%);
-`
 const okBtnTxt = () => t_(buttonMessages, { key: msg => msg.okay })
 
-const errMsg = (message: string) => ElMessage.error({ message, customClass: MSG_CLS })
+const errMsg = (message: string) => Message.error(message)
 
 /**
  * Judge wether verification is required
@@ -183,7 +180,7 @@ export function processVerification(option: tt4b.option.LimitOption): Promise<vo
         onComplete: () => {
             const btn = document.querySelector(`.${okBtnClz}`)
             if (!btn) return
-            ElMessage.warning(t(msg => msg.message.timeout))
+            Message.warning(t(msg => msg.message.timeout))
             btn.remove()
         },
         onTick: val => {

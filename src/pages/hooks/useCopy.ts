@@ -1,5 +1,5 @@
 import { Check, CopyDocument } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
+import { Message } from '@pages/ui'
 import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue'
 
 export const useCopy = (text: MaybeRefOrGetter<string>) => {
@@ -14,7 +14,7 @@ export const useCopy = (text: MaybeRefOrGetter<string>) => {
             setTimeout(() => copied.value = false, 1000)
         } catch (e) {
             const errMsg = e instanceof Error ? e.message : e ?? 'Unknown error'
-            ElMessage.error(`Copy failed: ${errMsg}`)
+            Message.error(`Copy failed: ${errMsg}`)
         }
     }
 

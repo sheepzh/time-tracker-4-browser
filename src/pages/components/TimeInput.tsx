@@ -2,11 +2,12 @@ import { CircleClose, Clock } from "@element-plus/icons-vue"
 import { useDebounceFn, useState, useXsState } from '@hooks'
 import { durFmt } from '@i18n'
 import { getStyle } from '@pages/styles/variable'
-import { Icon } from '@pages/ui'
+import { Icon, Message } from '@pages/ui'
 import { range } from "@util/array"
 import { stopPropagationAfter } from '@util/document'
 import {
-    ElInput, ElMessage, ElPopover, ElScrollbar, InputProps,
+    ElInput,
+    ElPopover, ElScrollbar, InputProps,
     useLocale, useNamespace,
     type ScrollbarInstance, type TimePickerDefaultProps
 } from "element-plus"
@@ -159,7 +160,7 @@ export default defineComponent<TimeInputProps>(props => {
     const handleConfirm = () => {
         const value = hour.value * 3600 + minute.value * 60 + second.value
         if (!value && !clearable.value) {
-            return ElMessage.warning(tEle('el.datepicker.selectTime'))
+            return Message.warning(tEle('el.datepicker.selectTime'))
         }
         props.onChange?.(value)
         setPopoverVisible(false)

@@ -7,9 +7,10 @@
 
 import { batchDeleteStats, listGroupStats, listSiteStats } from "@api/sw/stat"
 import { t } from "@app/locale"
+import { Message } from '@element-plus/icons-vue'
 import { useDayOffset } from '@hooks'
 import { BIRTHDAY, MILL_PER_SECOND, type Day } from '@util/day'
-import { ElCard, ElMessage, ElMessageBox } from "element-plus"
+import { ElCard, ElMessageBox } from "element-plus"
 import { defineComponent, type StyleValue } from "vue"
 import { useDataMemory } from "../context"
 import DataManageAlert from '../DataManageAlert'
@@ -38,7 +39,7 @@ const _default = defineComponent<{}>(() => {
     const { today } = useDayOffset()
     const onDelete = async (option: FilterOption) => {
         const q = buildClearStatQuery(option, today.value)
-        if (!q) return ElMessage.warning("Param error")
+        if (!q) return Message.warning("Param error")
         const siteRows = await listSiteStats({ ...q, virtual: true, remote: false })
         const groupRows = await listGroupStats(q)
 
@@ -51,7 +52,7 @@ const _default = defineComponent<{}>(() => {
             confirmButtonText: t(msg => msg.button.confirm),
         }).then(async () => {
             await batchDeleteStats([...siteRows, ...groupRows])
-            ElMessage.success(t(msg => msg.operation.successMsg))
+            Message.success(t(msg => msg.operation.successMsg))
             refreshMemory?.()
         }).catch(() => { })
     }

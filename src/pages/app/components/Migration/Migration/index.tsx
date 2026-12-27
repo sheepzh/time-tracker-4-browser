@@ -10,8 +10,9 @@ import { dateTimeFmt, t } from '@app/locale'
 import { Download, Upload } from "@element-plus/icons-vue"
 import { useManualRequest } from '@hooks'
 import { Flex } from '@pages/components'
+import { Message } from '@pages/ui'
 import { deserialize, exportJson } from "@util/file"
-import { ElButton, ElCard, ElMessage } from "element-plus"
+import { ElButton, ElCard } from "element-plus"
 import { defineComponent, ref, type StyleValue } from "vue"
 import { useDataMemory } from '../context'
 import DataManageAlert from '../DataManageAlert'
@@ -32,7 +33,7 @@ const Migration = defineComponent(() => {
         exportJson(data, `timer_backup_${timestamp}`)
     }, {
         loadingOptions: { fullscreen: true },
-        onSuccess: () => ElMessage.success(t(msg => msg.operation.successMsg)),
+        onSuccess: () => Message.success(t(msg => msg.operation.successMsg)),
     })
 
     const { refresh: onFileSelected } = useManualRequest(async () => {
@@ -51,9 +52,9 @@ const Migration = defineComponent(() => {
         loadingOptions: { fullscreen: true },
         onSuccess: () => {
             refreshMemory()
-            ElMessage.success(t(msg => msg.operation.successMsg))
+            Message.success(t(msg => msg.operation.successMsg))
         },
-        onError: e => ElMessage.error(e instanceof Error ? e.message : String(e)),
+        onError: e => Message.error(e instanceof Error ? e.message : String(e)),
     })
 
     return () => (

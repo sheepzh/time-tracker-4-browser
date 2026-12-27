@@ -1,7 +1,8 @@
 import { hasPerm, requestPerm } from '@api/chrome/permission'
 import { t } from '@i18n'
 import sharedMessages, { type SharedMessage } from '@i18n/message/common/shared'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { Message } from '@pages/ui'
+import { ElMessageBox } from 'element-plus'
 import { useManualRequest, useRequest } from './useRequest'
 
 export const usePermissionCheck = (target: chrome.runtime.ManifestPermission) => {
@@ -12,7 +13,7 @@ export const usePermissionCheck = (target: chrome.runtime.ManifestPermission) =>
             if (granted) {
                 refresh()
             } else {
-                ElMessage.error('Permission request denied')
+                Message.error('Permission request denied')
             }
         },
     })
