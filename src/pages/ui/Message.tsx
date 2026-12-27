@@ -1,4 +1,4 @@
-import { CircleCloseFilled, InfoFilled, SuccessFilled, WalletFilled } from '@element-plus/icons-vue'
+import { CircleCloseFilled, InfoFilled, SuccessFilled, WarningFilled } from '@element-plus/icons-vue'
 import { appendToBody } from '@util/document'
 import { defineComponent, h, onBeforeUnmount, onMounted, render, shallowRef, TransitionGroup, type Component, type FunctionalComponent } from 'vue'
 import { Icon } from './Icon'
@@ -9,7 +9,7 @@ type Type = Exclude<Variant, 'primary' | 'danger'> | 'error'
 const TYPE_ICONS: Record<Type, Component> = {
     success: SuccessFilled,
     info: InfoFilled,
-    warning: WalletFilled,
+    warning: WarningFilled,
     error: CircleCloseFilled,
 }
 
@@ -43,7 +43,7 @@ const MessageItem = defineComponent<ItemProps>(props => {
     return () => (
         <div
             class={[
-                'ui-message pointer-events-auto flex items-center box-border w-max max-w[calc(100vw-32px)]',
+                'ui-message pointer-events-auto flex items-center box-border w-max max-w-[calc(100vw-32px)]',
                 'gap-2 px-4 py-3 border border-solid rounded text-sm leading-none',
                 props.type === 'success' && 'bg-success-bg border-success-border text-success',
                 props.type === 'error' && 'bg-danger-bg border-danger-border text-danger',
@@ -71,11 +71,11 @@ const close = (instance: Instance) => {
 
 const MessageHost: FunctionalComponent<{}> = () => (
     <TransitionGroup
-        enterActiveClass='transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.25,0.1,0.25,0.1)]'
+        enterActiveClass='transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.25,0.1,0.25,1)]'
         enterFromClass='opacity-0 -translate-y-3'
-        leaveActiveClass='transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.25,0.1,0.25,0.1)]'
+        leaveActiveClass='transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.25,0.1,0.25,1)]'
         leaveToClass='opacity-0 -translate-y-3'
-        moveClass='transition-transform duration-300 ease-[cubic-bezier(0.25,0.1,0.25,0.1)]'
+        moveClass='transition-transform duration-200 ease-[cubic-bezier(0.25,0.1,0.25,1)]'
     >
         {INSTANCES.value.map(inst => (
             <MessageItem
