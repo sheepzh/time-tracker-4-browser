@@ -24,11 +24,10 @@ export const MultiSelect = defineComponent<Props>((props, { attrs: { class: cls,
     }
     const remove = (val: SelectValue) => props.onChange?.(props.modelValue.filter(v => v !== val))
     const onPick = (opt: SelectOption) => !opt.disabled && toggle(opt.value)
-    const isSelected = (val: SelectValue) => props.modelValue.includes(val)
 
-    const { menuOpen, active, listRef, onTriggerClick, onKeydown } = useSelectMenu({
-        options, disabled: toRef(props, 'disabled'),
-        isSelected, onPick,
+    const { menuOpen, onTriggerClick, onKeydown } = useSelectMenu({
+        options, disabled: toRef(props, 'disabled'), onPick,
+        isSelected: val => props.modelValue.includes(val),
     })
     const showClear = computed(() => !props.disabled && props.clearable && props.modelValue)
     const tags = computed(() =>
@@ -88,7 +87,7 @@ export const MultiSelect = defineComponent<Props>((props, { attrs: { class: cls,
                     <div
                         {...attrs}
                         class={[
-                            'ui-multi-select-trigger group flex flex-wrap items-center box-border gap-1 w-full min-w-0 py-0.5',
+                            'ui-multi-select-trigger group flex items-center box-border gap-1 w-full min-w-0 py-0.5',
                             'border border-solid rounded bg-surface transition-colors duration-100 outline-none',
                             size.value === 'small' && 'px-2 text-xs min-h-6',
                             size.value === 'default' && 'px-2.5 text-sm min-h-8',
@@ -107,11 +106,13 @@ export const MultiSelect = defineComponent<Props>((props, { attrs: { class: cls,
                         onKeydown={onKeydown}
                     >
                         {slots.prefix && <span class='flex-none text-fg-placeholder'>{slots.prefix()}</span>}
-                        {tags.value.length
-                            ? tags.value.slice(0, visibleCount.value).map(renderTag)
-                            : <span class='flex-1 min-w-0 truncate text-fg-placeholder'>{props.placeholder ?? ''}</span>
-                        }
-                        {visibleCount.value < tags.value.length && renderMoreTag(tags.value.length - visibleCount.value)}
+                        <span ref={tagsRef} class='flex flex-1 items-center gap-1 min-w-0 overflow-hidden'>
+                            {tags.value.length
+                                ? tags.value.slice(0, visibleCount.value).map(renderTag)
+                                : <span class='flex-1 min-w-0 truncate text-fg-placeholder'>{props.placeholder ?? ''}</span>
+                            }
+                            {visibleCount.value < tags.value.length && renderMoreTag(tags.value.length - visibleCount.value)}
+                        </span>
                         <span
                             ref={measureRef}
                             class='absolute top-0 inset-s-0 invisible flex items-center gap-1 w-max pointer-events-none'
@@ -135,15 +136,7 @@ export const MultiSelect = defineComponent<Props>((props, { attrs: { class: cls,
                         </span>
                     </div>
                 ),
-                default: () => <SelectMenu
-                    ref={listRef}
-                    options={options.value}
-                    isSelected={val => props.modelValue.includes(val)}
-                    active={active.value}
-                    onActivate={val => active.value = val}
-                    onPick={onPick}
-                    v-slots={{ default: slots.default }}
-                />,
+                default: () => <SelectMenu options={options.value} onPick={onPick} v-slots={slots.default} />,
             }}
         />
     )

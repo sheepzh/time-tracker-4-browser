@@ -21,18 +21,16 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
     const options = computed(() => normOptions(props.options))
     const formItemError = inject(FORM_ITEM_ERROR, undefined)
     const selected = computed(() => options.value.find(opt => opt.value === props.modelValue))
-    const pick = (opt: SelectOption) => {
+    const onPick = (opt: SelectOption) => {
         if (opt.disabled) return
         props.onChange?.(opt.value)
         menuOpen.value = false
     }
     const showClear = computed(() => props.clearable && selected.value != undefined)
 
-    const { menuOpen, active, listRef, onTriggerClick, onKeydown } = useSelectMenu({
-        options,
-        disabled: toRef(props, 'disabled'),
+    const { menuOpen, onTriggerClick, onKeydown } = useSelectMenu({
+        options, disabled: toRef(props, 'disabled'), onPick,
         isSelected: val => selected.value?.value === val,
-        onPick: pick,
     })
 
     const inputRef = ref<HTMLInputElement>()
@@ -103,15 +101,7 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
                         </span>
                     </div>
                 ),
-                default: () => <SelectMenu
-                    ref={listRef}
-                    options={options.value}
-                    isSelected={val => props.modelValue === val}
-                    active={active.value}
-                    onActivate={val => active.value = val}
-                    onPick={pick}
-                    v-slots={{ default: slots.default }}
-                />,
+                default: () => <SelectMenu options={options.value} onPick={onPick} v-slots={slots.default} />,
             }}
         />
     )
