@@ -1,8 +1,9 @@
 import { useCategory } from "@app/context"
 import { t } from "@app/locale"
+import { MultiSelect } from '@pages/ui/MultiSelect'
 import { CATE_NOT_SET_ID } from "@util/site"
-import { ElSelect } from "element-plus"
-import { computed, defineComponent, type StyleValue } from "vue"
+import { isNumber } from 'typescript-guard'
+import { computed, defineComponent } from "vue"
 
 type Props = ModelValue<number[] | undefined> & {
     disabled?: boolean
@@ -17,17 +18,13 @@ const CategoryFilter = defineComponent<Props>(props => {
     ])
 
     return () => (
-        <ElSelect
-            modelValue={props.modelValue}
-            onChange={(val: number[]) => props.onChange?.(val)}
-            multiple
+        <MultiSelect
+            class='w-50'
+            modelValue={props.modelValue ?? []}
+            onChange={val => props.onChange?.(val.filter(isNumber))}
             clearable
-            filterable
-            collapseTags
             disabled={props.disabled}
-            onClear={() => props.onChange?.(undefined)}
             placeholder={t(msg => msg.siteManage.column.cate)}
-            style={{ width: '200px' } satisfies StyleValue}
             options={options.value}
         />
     )

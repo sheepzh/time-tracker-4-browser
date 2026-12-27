@@ -5,9 +5,9 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { isTimeFormat } from '@app/util/types'
 import { localReactive, useDayOffset, useProvide, useProvider } from '@hooks'
 import type { DayRange } from '@util/day'
+import { isTimeFormat } from '@util/guard'
 import { createObjectGuard } from 'typescript-guard'
 import { watch } from 'vue'
 

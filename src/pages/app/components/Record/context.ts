@@ -1,8 +1,8 @@
 import type { RecordQuery } from '@app/router/constants'
-import { isOptionalIntArray, isTimeFormat } from '@app/util/types'
 import { localReactive, useDayOffset, useProvide, useProvider } from '@hooks'
 import { queryStr, type MakeRouteQuery } from '@pages/util/route'
 import { DayRange } from '@util/day'
+import { isOptionalIntArray, isTimeFormat } from '@util/guard'
 import {
     createObjectGuard, createOptionalGuard, createStringUnionGuard, isBoolean, isOptionalString,
 } from 'typescript-guard'

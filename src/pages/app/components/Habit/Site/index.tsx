@@ -11,9 +11,9 @@ import { GRID_CELL_STYLE, GRID_WRAPPER_STYLE } from '@app/components/common/grid
 import { KanbanCard } from "@app/components/common/kanban"
 import { RemoteIcon } from '@app/components/common/RemoteIcon'
 import { t } from '@app/locale'
-import { isOptionalIntArray } from '@app/util/types'
 import { localReactive, useRemoteValue, useRequest, useXsState } from '@hooks'
 import { Flex } from '@pages/components'
+import { isOptionalIntArray } from '@util/guard'
 import { createObjectGuard } from 'typescript-guard'
 import { computed, defineComponent, ref } from "vue"
 import { useHabitFilter } from '../context'

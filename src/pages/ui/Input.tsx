@@ -29,7 +29,7 @@ export type InputInstance = {
     select: NoArgCallback
 }
 
-export const Input = defineComponent<InputProps>((props, { slots, attrs: { class: cls, style, ...attrs }, expose }) => {
+export const Input = defineComponent<InputProps>((props, { slots, attrs: { class: cls, ...attrs }, expose }) => {
     const text = toRef(props, 'modelValue', '')
     const size = toRef(props, 'size', 'default')
     const formItemError = inject(FORM_ITEM_ERROR, undefined)
@@ -69,7 +69,6 @@ export const Input = defineComponent<InputProps>((props, { slots, attrs: { class
                 cls ?? 'w-full',
                 props.disabled && 'cursor-not-allowed',
             ]}
-            style={style}
         >
             <div class={[
                 'flex flex-1 items-center box-border gap-1 min-w-0 border border-solid rounded transition-colors duration-100',

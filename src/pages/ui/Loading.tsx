@@ -1,3 +1,4 @@
+import { Loading } from '@element-plus/icons-vue'
 import { render, type Directive } from 'vue'
 import { Icon } from './Icon'
 
@@ -16,8 +17,9 @@ export const createLoading = (options: LoadingOptions = {}): NoArgCallback => {
     render(
         <div class='ui-loading absolute inset-0 z-100 flex flex-col items-center justify-center gap-2 bg-surface/80'>
             <Icon class='animate-rotating text-3xl text-primary'>
-                {text && <span class='text-lg text-primary'>{text}</span>}
+                <Loading />
             </Icon>
+            {text && <span class='text-lg text-primary'>{text}</span>}
         </div>,
         container,
     )

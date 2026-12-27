@@ -28,8 +28,8 @@ export function fmtDur(milliseconds: number | undefined | null, option?: DurForm
     }
     const [conversion, defaultFraction, unit] = UNIT_MAP[format]
     const val = milliseconds / conversion
-    if (hideUnit) return val.toFixed(fraction ?? defaultFraction)
-    return unitFmt(unit, fraction).format(val)
+    fraction ??= defaultFraction
+    return hideUnit ? val.toFixed(fraction) : unitFmt(unit, fraction).format(val)
 }
 
 type DateLike = string | Date | Day | number | Temporal.PlainDate

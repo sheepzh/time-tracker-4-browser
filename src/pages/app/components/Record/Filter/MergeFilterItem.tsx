@@ -1,20 +1,10 @@
 import { t } from '@app/locale'
-import { Calendar, Collection, Link, Menu } from "@element-plus/icons-vue"
 import { useSiteMerge } from '@hooks'
-import { Flex } from '@pages/components'
-import { Icon, Tooltip } from '@pages/ui'
+import { MultiSelect } from '@pages/ui/MultiSelect'
 import { truthy } from '@util/lang'
-import { ElCheckboxButton, ElCheckboxGroup, ElText } from "element-plus"
 import { createArrayGuard, createStringUnionGuard } from 'typescript-guard'
-import { type Component, computed, defineComponent, h } from "vue"
+import { computed, defineComponent } from "vue"
 import { useRecord } from "../context"
-
-const METHOD_ICONS: Record<tt4b.stat.MergeMethod, Component> = {
-    cate: Collection,
-    date: Calendar,
-    domain: Link,
-    group: Menu,
-}
 
 const isMergeMethod = createArrayGuard(
     createStringUnionGuard<tt4b.stat.MergeMethod>('cate', 'date', 'domain', 'group')
@@ -38,22 +28,14 @@ const MergeFilterItem = defineComponent<{}>(() => {
     })
 
     return () => (
-        <Flex gap={9}>
-            <ElText tag="b" type="info">
-                {t(msg => msg.shared.merge.mergeBy)}
-            </ElText>
-            <ElCheckboxGroup modelValue={selected.value} onChange={v => isMergeMethod(v) && (selected.value = v)}>
-                {items.value.map(method => (
-                    <ElCheckboxButton value={method}>
-                        <Tooltip content={t(msg => msg.shared.merge.mergeMethod[method])} offset={20} placement="top">
-                            <span style={{ margin: '-6px' }}>
-                                <Icon>{h(METHOD_ICONS[method])}</Icon>
-                            </span>
-                        </Tooltip>
-                    </ElCheckboxButton>
-                ))}
-            </ElCheckboxGroup>
-        </Flex>
+        <MultiSelect
+            class='w-50'
+            modelValue={selected.value}
+            clearable
+            onChange={val => isMergeMethod(val) && (selected.value = val)}
+            options={items.value.map(value => ({ value, label: t(msg => msg.shared.merge.mergeMethod[value]) }))}
+            v-slots={{ prefix: () => t(msg => msg.shared.merge.mergeBy) }}
+        />
     )
 })
 

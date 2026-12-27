@@ -6,13 +6,15 @@
  */
 import CateEdit from '@app/components/common/CateEdit'
 import DropdownButton, { type DropdownButtonItem } from '@app/components/common/DropdownButton'
-import { ButtonFilter, CategoryFilter, InputFilter, MultiSelectFilter, } from '@app/components/common/filter'
+import { ButtonFilter, CategoryFilter, InputFilter } from '@app/components/common/filter'
 import { useCategory } from "@app/context"
 import { t } from '@app/locale'
 import { Check, Close, Connection, Delete, Grid, Plus } from "@element-plus/icons-vue"
 import { useSwitch, useXsState } from '@hooks'
 import { Flex } from '@pages/components'
 import { Rule } from '@pages/icons'
+import { MultiSelect } from '@pages/ui/MultiSelect'
+import { isSiteType } from '@util/guard'
 import { ElButton, ElDialog, ElForm, ElFormItem } from 'element-plus'
 import { computed, defineComponent, watch } from "vue"
 import { ALL_TYPES } from "../common"
@@ -71,11 +73,13 @@ const Filter = defineComponent<{}>(() => {
                     onSearch={val => filter.query = val}
                     class='w-60'
                 />
-                <MultiSelectFilter
+                <MultiSelect
+                    class='w-50'
                     placeholder={t(msg => msg.siteManage.column.type)}
+                    clearable
                     options={ALL_TYPES.map(type => ({ value: type, label: t(msg => msg.shared.site.type[type]) }))}
                     modelValue={filter.types ?? []}
-                    onChange={val => filter.types = val as tt4b.site.Type[]}
+                    onChange={val => filter.types = val.filter(isSiteType)}
                 />
                 <CategoryFilter
                     disabled={cateDisabled.value}

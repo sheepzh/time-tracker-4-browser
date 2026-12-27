@@ -441,7 +441,8 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
                                                 currentRow.value === row || selection.list.value.has(row)
                                                     ? 'bg-primary-bg'
                                                     : 'bg-surface group-hover:bg-fill-light',
-                                                size.value === 'small' ? 'py-1' : 'py-2',
+                                                size.value === 'small' && 'py-1',
+                                                size.value === 'default' && 'py-2',
                                                 original.fixed && 'sticky z-2',
                                                 id === firstFixedRightId.value && 'border-l',
                                                 id === lastFixedLeftId.value && 'border-r',

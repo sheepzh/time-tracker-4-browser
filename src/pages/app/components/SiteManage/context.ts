@@ -1,6 +1,6 @@
-import { isOptionalIntArray } from '@app/util/types'
 import { localReactive, useProvide, useProvider } from '@hooks'
 import { queryStr } from '@pages/util/route'
+import { isOptionalIntArray } from '@util/guard'
 import { createObjectGuard } from 'typescript-guard'
 import { type Ref, ref } from 'vue'
 import { useRoute } from 'vue-router'

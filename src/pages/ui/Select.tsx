@@ -3,9 +3,8 @@ import { stopPropagationAfter } from '@util/document'
 import { computed, defineComponent, inject, ref, toRef, type ClassValue } from 'vue'
 import { Icon } from './Icon'
 import { Popover } from './Popover'
-import { Scrollbar } from './Scrollbar'
 import { FORM_ITEM_ERROR } from './utils/form'
-import { labelOf, normalizeOptions, useSelectMenu, type SelectBaseProps, type SelectOption, type SelectValue } from './utils/select'
+import { labelOf, normOptions, SelectMenu, useSelectMenu, type SelectBaseProps, type SelectOption, type SelectValue } from './utils/select'
 
 export type { SelectOption, SelectValue } from './utils/select'
 
@@ -19,7 +18,7 @@ export type SelectInstance = {
 
 export const Select = defineComponent<SelectProps>((props, { slots, attrs, expose }) => {
     const size = toRef(props, 'size', 'default')
-    const options = computed(() => normalizeOptions(props.options))
+    const options = computed(() => normOptions(props.options))
     const formItemError = inject(FORM_ITEM_ERROR, undefined)
     const selected = computed(() => options.value.find(opt => opt.value === props.modelValue))
     const pick = (opt: SelectOption) => {
@@ -104,35 +103,15 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
                         </span>
                     </div>
                 ),
-                default: () => (
-                    <Scrollbar ref={listRef} direction='vert' gutter='auto' class='max-h-65'>
-                        {options.value.map((opt, idx) => (
-                            <div
-                                key={idx}
-                                class={[
-                                    'ui-select-option flex items-center box-border min-h-8 px-2 py-1.5 rounded-md text-sm overflow-hidden',
-                                    opt.disabled
-                                        ? 'text-fg-disabled cursor-not-allowed'
-                                        : [
-                                            'text-fg cursor-pointer',
-                                            active.value === idx && 'bg-fill-light',
-                                            selected.value?.value === opt.value && 'text-primary font-medium',
-                                        ]
-                                ]}
-                                onMousedown={ev => ev.preventDefault()}
-                                onMouseenter={() => !opt.disabled && (active.value = idx)}
-                                onClick={() => pick(opt)}
-                            >
-                                <span class={[
-                                    'min-w-0 flex-1',
-                                    slots.default ? 'flex items-center overflow-hidden whitespace-nowrap' : 'truncate',
-                                ]}>
-                                    {slots.default?.({ item: opt }) ?? labelOf(opt)}
-                                </span>
-                            </div>
-                        ))}
-                    </Scrollbar>
-                )
+                default: () => <SelectMenu
+                    ref={listRef}
+                    options={options.value}
+                    isSelected={val => props.modelValue === val}
+                    active={active.value}
+                    onActivate={val => active.value = val}
+                    onPick={pick}
+                    v-slots={{ default: slots.default }}
+                />,
             }}
         />
     )

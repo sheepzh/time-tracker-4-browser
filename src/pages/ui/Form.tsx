@@ -1,4 +1,4 @@
-import { computed, defineComponent, inject, onBeforeMount, onMounted, provide, ref, toRefs, type ClassValue, type InjectionKey, type ToRefs } from 'vue'
+import { computed, defineComponent, inject, onBeforeUnmount, onMounted, provide, ref, toRefs, type ClassValue, type InjectionKey, type ToRefs } from 'vue'
 import type { AttrProps } from './utils/common'
 import { FORM_ITEM_ERROR } from './utils/form'
 
@@ -32,14 +32,14 @@ export const Form = defineComponent<FormProps>((props, { slots, attrs, expose })
     props: ['model', 'labelClass', 'labelPosition', 'size'],
 })
 
-type FormItemProps = {
+type FormItemProps = AttrProps & {
     label?: string
     prop?: string
     required?: boolean
     message?: string
 }
 
-export const FormItem = defineComponent<FormItemProps>((props, { slots }) => {
+export const FormItem = defineComponent<FormItemProps>((props, { slots, attrs }) => {
     const form = inject(FORM_CONTEXT_KEY, undefined)
     const error = ref('')
     provide(FORM_ITEM_ERROR, error)
@@ -55,7 +55,7 @@ export const FormItem = defineComponent<FormItemProps>((props, { slots }) => {
     }
     const field: Validator = { validate }
     onMounted(() => form?.fields.add(field))
-    onBeforeMount(() => form?.fields.delete(field))
+    onBeforeUnmount(() => form?.fields.delete(field))
 
     const onFocusout = ({ currentTarget, relatedTarget }: FocusEvent) => {
         if (relatedTarget instanceof Node && currentTarget instanceof Node && currentTarget.contains(relatedTarget)) return
@@ -66,6 +66,7 @@ export const FormItem = defineComponent<FormItemProps>((props, { slots }) => {
         'mb-4.5',
         labelPos.value === 'top' && 'block',
         labelPos.value === 'left' && 'flex',
+        attrs.class,
     ]}>
         <div class={[
             labelPos.value === 'top' && 'block w-fit mb-2',

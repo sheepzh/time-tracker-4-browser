@@ -1,5 +1,6 @@
 import { useState } from '@hooks'
-import { nextTick, ref, watch, type Ref, type ToRefs } from 'vue'
+import { nextTick, ref, watch, type FunctionalComponent, type Ref, type ToRefs } from 'vue'
+import { Scrollbar } from '../Scrollbar'
 import type { AttrProps } from './common'
 
 export type SelectValue = string | number | null
@@ -91,6 +92,43 @@ export const useSelectMenu = ({ isSelected, onPick, options, disabled }: Props) 
     return { menuOpen, active, listRef, onTriggerClick, onKeydown }
 }
 
-export const normalizeOptions = (value: SelectBaseProps['options']): SelectOption[] => Array.isArray(value)
+export const normOptions = (value: SelectBaseProps['options']): SelectOption[] => Array.isArray(value)
     ? value.map(opt => typeof opt === 'object' && opt !== null ? opt : { value: opt })
     : Object.entries(value).map(([value, label]) => ({ value, label }))
+
+type MenuOptions = {
+    options: SelectOption[]
+    active: number
+    isSelected: (val: SelectValue) => boolean
+    onPick: ArgCallback<SelectOption>
+    onActivate: ArgCallback<number>
+}
+export const SelectMenu: FunctionalComponent<MenuOptions> = (props, { slots }) => (
+    <Scrollbar direction='vert' gutter='auto' class='max-h-65'>
+        {props.options.map((opt, idx) => (
+            <div
+                key={idx}
+                class={[
+                    'ui-select-option flex items-center box-border min-h-8 px-2 py-1.5 rounded-md text-sm overflow-hidden',
+                    opt.disabled
+                        ? 'text-fg-disabled cursor-not-allowed'
+                        : [
+                            'text-fg cursor-pointer',
+                            props.active === idx && 'bg-fill-light',
+                            props.isSelected(opt.value) && 'text-primary font-medium',
+                        ]
+                ]}
+                onMousedown={ev => ev.preventDefault()}
+                onMouseenter={() => !opt.disabled && props.onActivate(idx)}
+                onClick={() => props.onPick?.(opt)}
+            >
+                <span class={[
+                    'min-w-0 flex-1',
+                    slots.default ? 'flex items-center overflow-hidden whitespace-nowrap' : 'truncate',
+                ]}>
+                    {slots.default?.(opt) ?? labelOf(opt)}
+                </span>
+            </div>
+        ))}
+    </Scrollbar>
+)

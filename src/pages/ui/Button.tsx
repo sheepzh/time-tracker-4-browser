@@ -57,7 +57,8 @@ const ButtonBase: FunctionalComponent<ButtonProps> = (
                     size === 'large' && 'h-10 px-4.75 py-3',
                 ]
             ],
-            size === 'small' ? 'text-xs' : 'text-sm',
+            size === 'small' && 'text-xs',
+            (size === 'default' || size === 'large') && 'text-sm',
             (disabled || loading) && 'cursor-not-allowed',
             loading && [
                 'relative pointer-events-none',
