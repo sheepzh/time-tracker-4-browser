@@ -11,21 +11,28 @@ export const createLoading = (options: LoadingOptions = {}): NoArgCallback => {
     let { target, text } = options
     text && (target ??= document.body)
     if (!target) return () => { }
-    if (getComputedStyle(target).position === 'static') target.style.position = 'relative'
-    const container = document.createElement('div')
-    target.appendChild(container)
-    render(
-        <div class='ui-loading absolute inset-0 z-100 flex flex-col items-center justify-center gap-2 bg-surface/80'>
-            <Icon class='animate-rotating text-3xl text-primary'>
-                <Loading />
-            </Icon>
-            {text && <span class='text-lg text-primary'>{text}</span>}
-        </div>,
-        container,
-    )
+    let container: HTMLElement | undefined
+    const timer = setTimeout(() => {
+        if (getComputedStyle(target).position === 'static') target.style.position = 'relative'
+        container = document.createElement('div')
+        target.appendChild(container)
+        render(
+            <div class='ui-loading absolute inset-0 z-100 flex flex-col items-center justify-center gap-2 bg-surface/80'>
+                <Icon class='animate-rotating text-3xl text-primary'>
+                    <Loading />
+                </Icon>
+                {text && <span class='text-lg text-primary'>{text}</span>}
+            </div>,
+            container,
+        )
+    })
+
     return () => {
-        render(null, container)
-        container.remove()
+        clearTimeout(timer)
+        if (container) {
+            render(null, container)
+            container.remove()
+        }
     }
 }
 
