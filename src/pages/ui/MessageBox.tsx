@@ -12,6 +12,7 @@ import type { Variant } from './utils/common'
 type MessageBoxAction = 'confirm' | 'cancel' | 'close'
 
 type MessageBoxData = MessageBoxAction | { value: string; action: MessageBoxAction }
+type ButtonOptions = ButtonProps & { text?: string | (() => string) }
 
 type MessageBoxOptions = {
     title?: string
@@ -20,14 +21,14 @@ type MessageBoxOptions = {
     icon?: Component
     hideCancel?: boolean
     inputProps?: InputProps
-    confirm?: ButtonProps & { text?: string }
-    cancel?: ButtonProps & { text?: string } | false
+    confirm?: ButtonOptions
+    cancel?: ButtonOptions | false
     modalDisabled?: boolean
     escDisabled?: boolean
     beforeClose?: (action: MessageBoxAction, inputValue: string) => Promise<boolean | void>
 }
 
-type ConfirmOptions = Omit<MessageBoxOptions, 'message' | 'hideCancel'>
+type ConfirmOptions = Omit<MessageBoxOptions, 'message'>
 
 type PanelProps = MessageBoxOptions & {
     onDone: (action: MessageBoxAction, value: string) => void
@@ -74,6 +75,7 @@ const Panel = defineComponent<PanelProps>(props => {
                         <Icon class={[
                             'shrink-0 text-base',
                             props.type === 'info' && 'text-info',
+                            props.type === 'success' && 'text-success',
                             props.type === 'warning' && 'text-warning',
                             props.type === 'danger' && 'text-danger',
                             props.type === 'primary' && 'text-primary',
@@ -102,7 +104,9 @@ const Panel = defineComponent<PanelProps>(props => {
                         </Button>
                     )}
                     <Button {...props.confirm} onClick={() => trigger('confirm')}>
-                        {props.confirm?.text ?? t_(buttonMessages, { key: msg => msg.okay })}
+                        {typeof props.confirm?.text === 'function'
+                            ? props.confirm.text()
+                            : props.confirm?.text ?? t_(buttonMessages, { key: msg => msg.okay })}
                     </Button>
                 </div>
             </div>
@@ -110,7 +114,7 @@ const Panel = defineComponent<PanelProps>(props => {
     )
 }, {
     props: [
-        'title', 'message', 'type', 'icon', 'hideCancel', 'inputProps', 'confirm', 'cancel', 'modalDisabled',
+        'title', 'message', 'type', 'icon', 'inputProps', 'confirm', 'cancel', 'modalDisabled',
         'escDisabled', 'beforeClose', 'onDone',
     ],
 })
@@ -139,4 +143,4 @@ const confirm = (
     return show(options)
 }
 
-export const MessageBox = Object.assign(show, { confirm })
+export const MessageBox = { confirm, show }

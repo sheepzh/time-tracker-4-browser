@@ -369,14 +369,13 @@ export const Table = defineComponent<TableProps>((props, { attrs, slots }) => {
                             </colgroup>
                             <thead class='font-medium text-fg-weak'>
                                 <tr class={[size.value === 'default' && 'h-10', size.value === 'small' && 'h-8']}>
-                                    {layout.value.cols.map(({ id, original, offsetLeft, offsetRight, order }, idx) => (
+                                    {layout.value.cols.map(({ id, original, offsetLeft, offsetRight, order }) => (
                                         <th
                                             key={id}
                                             class={[
                                                 'box-border m-0 text-center align-middle bg-surface border-0 border-b border-solid border-line-lighter overflow-hidden',
                                                 size.value === 'default' && 'py-2',
                                                 size.value === 'small' && 'py-1',
-                                                idx === layout.value.cols.length - 1 && 'border-r',
                                                 original.fixed && 'sticky z-4',
                                                 id === firstFixedRightId.value && 'border-l',
                                                 id === lastFixedLeftId.value && 'border-r',

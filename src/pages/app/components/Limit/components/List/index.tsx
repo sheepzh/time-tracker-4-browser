@@ -5,7 +5,7 @@
  * https://opensource.org/licenses/MIT
  */
 import { useLimitData } from "@app/components/Limit/context"
-import ScrollList from '@pages/ui/ScrollList'
+import { ScrollList } from '@pages/ui'
 import { defineComponent } from "vue"
 import Card from "./Card"
 

@@ -1,7 +1,7 @@
 import { useRemoteValue, useScrollRequest } from '@hooks'
 import { tN } from '@i18n'
 import uiMessages from '@i18n/message/common/ui'
-import ScrollList from '@pages/ui/ScrollList'
+import { ScrollList } from '@pages/ui'
 import { getHost } from "@util/stat"
 import { computed, defineComponent, ref } from "vue"
 import { queryPage } from "../common"

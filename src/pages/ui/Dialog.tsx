@@ -104,6 +104,6 @@ export const Dialog = defineComponent<DialogProps>((props, { attrs, slots, expos
     )
 }, {
     inheritAttrs: false,
-    props: ['onOpened', 'title', 'width', 'top', 'fullscreen', 'modelDisabled'],
+    props: ['onOpened', 'title', 'width', 'top', 'fullscreen', 'modalDisabled'],
 })
 

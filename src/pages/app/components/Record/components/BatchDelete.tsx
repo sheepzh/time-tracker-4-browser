@@ -4,10 +4,9 @@ import {
 } from "@api/sw/stat"
 import { t } from '@app/locale'
 import { DeleteFilled } from "@element-plus/icons-vue"
-import { Button, Message } from '@pages/ui'
+import { Button, Message, MessageBox } from '@pages/ui'
 import { cvt2LocaleDate } from '@pages/util/time'
 import { isGroup, isNormalSite, isSite } from "@util/stat"
-import { ElMessageBox } from "element-plus"
 import { defineComponent } from "vue"
 import { detectScope } from '../common'
 import { useRecord } from "../context"
@@ -64,23 +63,16 @@ type Props = {
     onDelete?: NoArgCallback
 }
 
-const BatchDelete = defineComponent<Props>(props => {
+const BatchDelete = defineComponent<Props>(async props => {
     const { filter } = useRecord()
-    const onClick = async () => {
-        ElMessageBox({
-            message: await computeBatchDeleteMsg(props.list, filter),
-            type: "warning",
-            confirmButtonText: t(msg => msg.button.okay),
-            showCancelButton: true,
-            cancelButtonText: t(msg => msg.button.dont),
-            closeOnPressEscape: false,
-            closeOnClickModal: false
-        }).then(async () => {
-            await deleteBatch(props.list, filter)
-            Message.success(t(msg => msg.operation.successMsg))
-            props.onDelete?.()
-        }).catch(() => { })
-    }
+    const onClick = async () => MessageBox.show({
+        message: await computeBatchDeleteMsg(props.list, filter),
+        type: "warning",
+    }).then(async () => {
+        await deleteBatch(props.list, filter)
+        Message.success(t(msg => msg.operation.successMsg))
+        props.onDelete?.()
+    }).catch(() => { })
 
     return () => (
         <Button type="danger" effect='link' size='small' icon={DeleteFilled} onClick={onClick}>

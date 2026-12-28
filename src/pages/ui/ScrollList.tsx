@@ -11,7 +11,7 @@ type Props = {
     loadMore?: NoArgCallback
 }
 
-const ScrollList: FunctionalComponent<Props> = (props, { slots }) => {
+export const ScrollList: FunctionalComponent<Props> = (props, { slots }) => {
     const handleScroll = ({ currentTarget: t }: Event) => {
         if (!(t instanceof HTMLElement)) return
         if (t.scrollTop + t.clientHeight >= t.scrollHeight) props.loadMore?.()
@@ -35,5 +35,3 @@ const ScrollList: FunctionalComponent<Props> = (props, { slots }) => {
         </div>
     )
 }
-
-export default ScrollList
