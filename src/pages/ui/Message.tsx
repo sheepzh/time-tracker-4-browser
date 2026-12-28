@@ -75,7 +75,7 @@ const MessageHost: FunctionalComponent<{}> = () => (
         enterFromClass='opacity-0 -translate-y-3'
         leaveActiveClass='transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.25,0.1,0.25,1)]'
         leaveToClass='opacity-0 -translate-y-3'
-        moveClass='transition-transform duration-200 ease-[cubic-bezier(0.25,0.1,0.25,1)]'
+        moveClass='transition-transform duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)]'
     >
         {INSTANCES.value.map(inst => (
             <MessageItem

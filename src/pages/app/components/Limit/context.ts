@@ -5,10 +5,10 @@ import { t } from '@app/locale'
 import type { LimitQuery } from '@app/router/constants'
 import { useDocumentVisibility, useOperation, useProvide, useProvider, useRequest } from '@hooks'
 import { Message } from '@pages/ui'
+import { MessageBox } from '@pages/ui/MessageBox'
 import { judgeVerificationRequired, processVerification } from '@pages/util/limit'
 import { queryInt, queryStr, type MakeRouteQuery } from '@pages/util/route'
 import { Day } from '@util/day'
-import { ElMessageBox } from "element-plus"
 import { createStringUnionGuard } from 'typescript-guard'
 import { computed, onMounted, reactive, ref, shallowRef, toRaw, watch, type ShallowRef } from "vue"
 import { useRoute, useRouter } from 'vue-router'
@@ -107,7 +107,7 @@ export const initLimitContext = () => {
     const remove = useOperation(async (row: tt4b.limit.Item) => {
         await verifyCanModify(row)
         const message = t(msg => msg.limit.message.deleteConfirm, { name: row.name })
-        await ElMessageBox.confirm(message)
+        await MessageBox.confirm(message)
         await deleteLimits([row.id])
     }, { onSuccess: refresh })
 
@@ -127,7 +127,7 @@ export const initLimitContext = () => {
     const handleBatchDelete = (list: tt4b.limit.Item[]) => {
         const names = list.map(item => item.name ?? item.id).join(', ')
         verifyCanModify(...list)
-            .then(() => ElMessageBox.confirm(t(msg => msg.limit.message.deleteConfirm, { name: names }), { type: "warning" }))
+            .then(() => MessageBox.confirm(t(msg => msg.limit.message.deleteConfirm, { name: names }), { type: "warning" }))
             .then(() => deleteLimits(list.map(item => item.id)))
             .then(onBatchSuccess)
             .catch(() => { })
@@ -171,7 +171,7 @@ export const initLimitContext = () => {
         try {
             if (newVal) {
                 const msg = t(msg => msg.limit.message.lockConfirm)
-                await ElMessageBox.confirm(msg, { type: 'warning' })
+                await MessageBox.confirm(msg, { type: 'warning' })
             } else {
                 await verifyCanModify(row)
             }

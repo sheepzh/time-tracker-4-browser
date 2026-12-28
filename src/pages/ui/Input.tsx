@@ -5,7 +5,7 @@ import { Icon } from './Icon'
 import type { AttrProps } from './utils/common'
 import { FORM_ITEM_ERROR } from './utils/form'
 
-type InputProps = AttrProps & {
+export type InputProps = AttrProps & {
     modelValue?: string
     password?: boolean
     size?: 'small' | 'default'

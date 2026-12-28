@@ -25,7 +25,7 @@ export const createLoading = (options: LoadingOptions = {}): NoArgCallback => {
             </div>,
             container,
         )
-    })
+    }, 100)
 
     return () => {
         clearTimeout(timer)
