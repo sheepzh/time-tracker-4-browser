@@ -63,7 +63,7 @@ type Props = {
     onDelete?: NoArgCallback
 }
 
-const BatchDelete = defineComponent<Props>(async props => {
+const BatchDelete = defineComponent<Props>(props => {
     const { filter } = useRecord()
     const onClick = async () => MessageBox.show({
         message: await computeBatchDeleteMsg(props.list, filter),

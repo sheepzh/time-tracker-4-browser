@@ -14,12 +14,11 @@ type Options = {
     visible: MaybeRefOrGetter<boolean>
     onClose: NoArgCallback
     placement: MaybeRefOrGetter<FloatingPlacement>
-    offset: MaybeRefOrGetter<number | undefined>
+    offset: MaybeRefOrGetter<number>
     closeOnOutsideClick?: MaybeRefOrGetter<boolean>
 }
 
 const VIEWPORT_GAP = 8
-const DEFAULT_OFFSET = 12
 const ARROW_GAP = 10
 
 type Instance = {
@@ -57,8 +56,8 @@ export const useFloatingPos = ({ visible, onClose, placement, offset, closeOnOut
             width: panel?.offsetWidth ?? 0,
             height: panel?.offsetHeight ?? 0
         }
-        const offsetVal = toValue(offset) ?? DEFAULT_OFFSET
-        const { side: prefSide, align = 'center' } = toValue(placement)
+        const offsetVal = toValue(offset)
+        const { side: prefSide, align } = toValue(placement)
         const vw = window.innerWidth
         const vh = window.innerHeight
 

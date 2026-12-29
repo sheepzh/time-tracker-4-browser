@@ -9,7 +9,7 @@ import { Icon } from './Icon'
 import { Input, type InputInstance, type InputProps } from './Input'
 import type { Variant } from './utils/common'
 
-type MessageBoxAction = 'confirm' | 'cancel' | 'close'
+type MessageBoxAction = 'confirm' | 'cancel'
 
 type MessageBoxData = MessageBoxAction | { value: string; action: MessageBoxAction }
 type ButtonOptions = ButtonProps & { text?: string | (() => string) }
@@ -52,12 +52,12 @@ const Panel = defineComponent<PanelProps>(props => {
         !stop && props.onDone(action, input.value)
     }
 
-    useHotKey('Escape', () => !props.escDisabled && trigger('close'))
+    useHotKey('Escape', () => !props.escDisabled && trigger('cancel'))
 
     onMounted(() => nextTick(() => inputRef.value?.focus()))
 
     const handleMaskClick = ({ target, currentTarget }: MouseEvent) =>
-        !props.modalDisabled && target === currentTarget && trigger('close')
+        !props.modalDisabled && target === currentTarget && trigger('cancel')
 
     return () => (
         <div
@@ -103,7 +103,7 @@ const Panel = defineComponent<PanelProps>(props => {
                             {props.cancel?.text ?? t_(buttonMessages, { key: msg => msg.cancel })}
                         </Button>
                     )}
-                    <Button {...props.confirm} onClick={() => trigger('confirm')}>
+                    <Button type='primary' {...props.confirm} onClick={() => trigger('confirm')}>
                         {typeof props.confirm?.text === 'function'
                             ? props.confirm.text()
                             : props.confirm?.text ?? t_(buttonMessages, { key: msg => msg.okay })}

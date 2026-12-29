@@ -3,7 +3,7 @@ import type { DayRange } from '@util/day'
 
 export type RecordSort = TableSort<tt4b.core.Dimension | 'host' | 'date'>
 
-export type SiteMerge = Exclude<tt4b.stat.MergeMethod, 'date'>
+type SiteMerge = Exclude<tt4b.stat.MergeMethod, 'date'>
 
 export type RecordFilter = {
     query?: string

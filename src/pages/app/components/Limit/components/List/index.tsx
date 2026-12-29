@@ -13,9 +13,10 @@ const _default = defineComponent<{}>(() => {
     const { list } = useLimitData()
 
     return () => (
-        <ScrollList>
-            {list.value.map(row => <Card key={row.id} value={row} />)}
-        </ScrollList>
+        <ScrollList
+            data={list.value}
+            v-slots={(row: tt4b.limit.Item) => <Card value={row} />}
+        />
     )
 })
 

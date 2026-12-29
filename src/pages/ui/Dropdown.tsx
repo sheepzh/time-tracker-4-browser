@@ -40,7 +40,7 @@ export const Dropdown = defineComponent<Props>((props, { attrs, slots }) => {
     const { triggerRef, panelRef, position, triggerWidth } = useFloatingPos({
         visible,
         placement: { side: 'bottom' },
-        offset: undefined,
+        offset: 10,
         onClose: close,
         closeOnOutsideClick: () => trigger.value === 'click',
     })

@@ -1,5 +1,6 @@
 export * from './Button'
 export * from './Card'
+export * from './Checkbox'
 export * from './DatePicker'
 export * from './DateRangePicker'
 export * from './Dialog'
@@ -25,4 +26,3 @@ export * from './Tag'
 export * from './Tooltip'
 export * from './Typo'
 export * from './utils/common'
-

@@ -2,14 +2,12 @@
 import HostAlert from '@app/components/common/HostAlert'
 import { useCategory } from '@app/context'
 import { Calendar, Delete, Mouse, QuartzWatch } from "@element-plus/icons-vue"
-import { css } from '@emotion/css'
 import { useRemoteValue } from '@hooks'
-import { ConfirmButton, Flex } from '@pages/components'
-import { Icon, Tooltip } from '@pages/ui'
+import { ConfirmButton } from '@pages/components'
+import { Card, Checkbox, Divider, Icon, Tag, Tooltip, Typo, useScrollList } from '@pages/ui'
 import { cvt2LocaleDate, fmtDur } from '@pages/util/time'
 import { getComposition, isCate, isSite } from "@util/stat"
-import { ElCard, ElCheckbox, ElDivider, ElTag, ElText, useNamespace } from "element-plus"
-import { computed, defineComponent, StyleValue, type FunctionalComponent } from "vue"
+import { computed, defineComponent, type FunctionalComponent } from "vue"
 import { computeDeleteConfirmMsg, handleDelete } from "../common"
 import CompositionTable from "../components/CompositionTable"
 import TooltipSiteList from "../components/TooltipSiteList"
@@ -17,22 +15,7 @@ import { useRecord } from "../context"
 
 type Props = {
     value: tt4b.stat.Row
-    onSelectedChange: ArgCallback<boolean>
     onDelete?: ArgCallback<tt4b.stat.Row>
-}
-
-const useContentStyle = () => {
-    const tagNs = useNamespace('tag')
-    return css`
-        & .${tagNs.b()} {
-            padding: 0 4px;
-        }
-        & .${tagNs.e('content')} {
-            display: flex;
-            align-items: center;
-            gap: 2px;
-        }
-    `
 }
 
 const SiteTitle: FunctionalComponent<{ value: tt4b.stat.SiteRow, cateNames: Record<number, string> }> = ({
@@ -40,21 +23,21 @@ const SiteTitle: FunctionalComponent<{ value: tt4b.stat.SiteRow, cateNames: Reco
 }) => <>
         <Tooltip
             placement="bottom"
-            offset={10}
             trigger="click"
-            disabled={siteKey.type === 'merged'}
+            disabled={siteKey.type !== 'merged'}
             v-slots={{
                 content: () => <TooltipSiteList value={mergedRows ?? []} />,
                 default: () => <HostAlert value={siteKey} iconUrl={iconUrl} clickable={false} />,
             }}
         />
-        {!!cateId && !!cateNames[cateId] && <ElTag size='small'>{cateNames[cateId]}</ElTag>}
+        {!!cateId && !!cateNames[cateId] && <Tag size='small'>{cateNames[cateId]}</Tag>}
     </>
 
-const Card = defineComponent<Props>(props => {
+export const Item = defineComponent<Props>(props => {
     const { nameMap } = useCategory()
     const { filter } = useRecord()
     const remote = useRemoteValue()
+    const scroll = useScrollList()
     const formatter = (focus: number): string => fmtDur(focus, { format: filter?.timeFormat })
     const { date, focus, time } = props.value
 
@@ -64,63 +47,56 @@ const Card = defineComponent<Props>(props => {
         props.onDelete?.(props.value)
     }
 
-    const contentCls = useContentStyle()
-
     return () => (
-        <ElCard shadow='never' bodyStyle={{ padding: '15px' }}>
-            <Flex justify='space-between'>
-                <Flex inline align='center' gap={2}>
-                    <ElCheckbox
-                        v-show={canDelete.value}
+        <Card shadow='never' bodyClass='p-4'>
+            <div class='flex justify-between'>
+                <div class='inline-flex items-center gap-0.5'>
+                    <Checkbox
+                        v-show={canDelete.value && !!scroll}
                         size="small"
-                        onChange={val => props.onSelectedChange?.(!!val)}
-                        style={{ height: '100%' } satisfies StyleValue}
+                        modelValue={scroll?.isSelected(props.value)}
+                        onChange={() => scroll?.toggle(props.value)}
+                        class='h-full'
                     />
-                    {isCate(props.value) && <ElText size='small'>{nameMap[props.value.cateKey]}</ElText>}
+                    {isCate(props.value) && <Typo class='text-xs'>{nameMap[props.value.cateKey]}</Typo>}
                     {isSite(props.value) && <SiteTitle value={props.value} cateNames={nameMap} />}
-                </Flex>
+                </div>
                 <ConfirmButton
                     visible={canDelete.value}
                     buttonProps={{ icon: Delete, type: 'danger', effect: 'text', size: 'small', class: 'p-0' }}
                     confirmText={computeDeleteConfirmMsg(props.value, filter, {})}
                     onConfirm={onDelete}
                 />
-            </Flex>
-            <ElDivider style={{ margin: "5px 0" }} />
-            <Flex wrap gap={5} class={contentCls}>
-                <ElTag v-show={!filter?.mergeDate} type="info" size="small">
-                    <Icon><Calendar /></Icon>
+            </div>
+            <Divider class='my-1.25!' />
+            <div class='flex flex-wrap gap-1.25'>
+                <Tag v-show={!filter?.mergeDate} type="info" size="small" class='px-1!'>
+                    <Icon class='text-xs'><Calendar /></Icon>
                     <span>{cvt2LocaleDate(date)}</span>
-                </ElTag>
+                </Tag>
                 <Tooltip
-                    placement="top"
-                    offset={10}
                     trigger="click"
                     v-slots={{
                         content: () => <CompositionTable formatter={formatter} data={getComposition(props.value, 'focus')} />,
                     }}
                 >
-                    <ElTag type="primary" size="small">
-                        <Icon><QuartzWatch /></Icon>
+                    <Tag type="primary" size="small" class='px-1!'>
+                        <Icon class='text-xs'><QuartzWatch /></Icon>
                         <span>{fmtDur(focus, { format: filter?.timeFormat })}</span>
-                    </ElTag>
+                    </Tag>
                 </Tooltip>
                 <Tooltip
-                    placement="top"
-                    offset={10}
                     trigger="click"
                     v-slots={{
                         content: () => <CompositionTable data={getComposition(props.value, 'time')} />,
                     }}
                 >
-                    <ElTag type="warning" size="small">
-                        <Icon><Mouse /></Icon>
+                    <Tag type="warning" size="small" class='px-1!'>
+                        <Icon class='text-xs'><Mouse /></Icon>
                         <span>{time}</span>
-                    </ElTag>
+                    </Tag>
                 </Tooltip>
-            </Flex >
-        </ElCard >
+            </div>
+        </Card>
     )
-}, { props: ['onDelete', 'onSelectedChange', 'value'] })
-
-export default Card
+}, { props: ['onDelete', 'value'] })

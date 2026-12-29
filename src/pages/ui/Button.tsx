@@ -104,11 +104,11 @@ const Solid: FunctionalComponent<SubProps> = ({ type, inactive, ...attrs }, { sl
                 type === 'danger' && 'bg-danger-border-strong border-danger-border-strong',
             ] : [
                 type === 'default' && 'text-fg bg-surface border-line hover:text-primary hover:bg-primary-bg hover:border-primary-border active:text-primary active:bg-primary-bg active:border-primary',
-                type === 'primary' && 'bg-primary hover:bg-primary-hover hover:border-primary-hover active:bg-primary-active active:border-primary-active',
-                type === 'success' && 'bg-success hover:bg-success-hover hover:border-success-hover active:bg-success-active active:border-success-active',
-                type === 'info' && 'bg-info hover:bg-info-hover hover:border-info-hover active:bg-info-active active:border-info-active',
-                type === 'warning' && 'bg-warning hover:bg-warning-hover hover:border-warning-hover active:bg-warning-active active:border-warning-active',
-                type === 'danger' && 'bg-danger hover:bg-danger-hover hover:border-danger-hover active:bg-danger-active active:border-danger-active',
+                type === 'primary' && 'bg-primary border-primary hover:bg-primary-hover hover:border-primary-hover active:bg-primary-active active:border-primary-active',
+                type === 'success' && 'bg-success border-success hover:bg-success-hover hover:border-success-hover active:bg-success-active active:border-success-active',
+                type === 'info' && 'bg-info border-info hover:bg-info-hover hover:border-info-hover active:bg-info-active active:border-info-active',
+                type === 'warning' && 'bg-warning border-warning hover:bg-warning-hover hover:border-warning-hover active:bg-warning-active active:border-warning-active',
+                type === 'danger' && 'bg-danger border-danger hover:bg-danger-hover hover:border-danger-hover active:bg-danger-active active:border-danger-active',
             ]
         ]}
         v-slots={slots}

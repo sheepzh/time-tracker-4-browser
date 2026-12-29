@@ -1,8 +1,7 @@
 import { hasPerm, requestPerm } from '@api/chrome/permission'
 import { t } from '@i18n'
 import sharedMessages, { type SharedMessage } from '@i18n/message/common/shared'
-import { Message } from '@pages/ui'
-import { ElMessageBox } from 'element-plus'
+import { Message, MessageBox } from '@pages/ui'
 import { useManualRequest, useRequest } from './useRequest'
 
 export const usePermissionCheck = (target: chrome.runtime.ManifestPermission) => {
@@ -21,7 +20,7 @@ export const usePermissionCheck = (target: chrome.runtime.ManifestPermission) =>
     const checkOrRequest = async () => {
         if (data.value) return true
         const msg = t<SharedMessage>(sharedMessages, { key: msg => msg.permGrantConfirm })
-        return ElMessageBox.confirm(msg, { type: 'primary' })
+        return MessageBox.confirm(msg, { type: 'primary' })
             .then(async () => {
                 await request()
                 return requestSuccess.value

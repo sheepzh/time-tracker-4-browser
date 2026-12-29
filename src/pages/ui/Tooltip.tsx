@@ -1,7 +1,8 @@
 import { useShadow } from '@hooks'
 import {
-    cloneVNode, Comment, defineComponent, Fragment, isRef, nextTick, Teleport, Text, toRef, watch,
-    type ClassValue, type ComponentPublicInstance, type Events, type VNode, type VNodeRef,
+    cloneVNode, Comment, defineComponent, Fragment, isRef, nextTick, Teleport, Text, toRef,
+    watch,
+    type ClassValue, type ComponentPublicInstance, type Events, type VNode, type VNodeRef
 } from 'vue'
 import type { AttrProps } from './utils/common'
 import { useFloatingPos } from './utils/floating'
@@ -29,6 +30,8 @@ type TriggerListeners = {
 export const Tooltip = defineComponent<TooltipProps>((props, { slots, attrs }) => {
     const trigger = toRef(props, 'trigger', 'hover')
     const effect = toRef(props, 'effect', 'light')
+    const offset = toRef(props, 'offset', 10)
+    const placement = toRef(props, 'placement', 'top')
     const [inner, setInner] = useShadow(() => props.visible ?? false)
     watch(inner, val => props.onChange?.(val))
     const setVisible = (next: boolean) => !props.disabled && setInner(next)
@@ -36,8 +39,8 @@ export const Tooltip = defineComponent<TooltipProps>((props, { slots, attrs }) =
     const { position, triggerRef, panelRef, calcPosition, side, arrowOffset } = useFloatingPos({
         visible: () => !props.disabled && inner.value,
         onClose: () => setVisible(false),
-        placement: () => ({ side: props.placement ?? 'top', align: 'center' }),
-        offset: () => props.offset,
+        placement: () => ({ side: placement.value, align: 'center' }),
+        offset: () => offset.value,
         closeOnOutsideClick: () => trigger.value === 'click',
     })
 

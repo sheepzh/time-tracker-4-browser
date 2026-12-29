@@ -22,14 +22,11 @@ const List = defineComponent<{}>((_, ctx) => {
 
     return () => (
         <ScrollList
-            loadMore={loadMore}
+            data={data.value}
+            loadMore={end.value ? undefined : loadMore}
             loading={loading.value}
-            end={end.value}
-        >
-            {data.value.map((row, idx) => (
-                <Card key={`row-${row.host}-${idx}`} value={row} onChanged={reset} onDeleted={reset} />
-            ))}
-        </ScrollList>
+            v-slots={(row: tt4b.site.SiteInfo) => <Card value={row} onChanged={reset} onDeleted={reset} />}
+        />
     )
 })
 

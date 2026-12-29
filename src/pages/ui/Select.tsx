@@ -1,6 +1,6 @@
 import { ArrowDown, CircleClose } from '@element-plus/icons-vue'
 import { stopPropagationAfter } from '@util/document'
-import { computed, defineComponent, inject, ref, toRef, type ClassValue } from 'vue'
+import { computed, defineComponent, inject, ref, toRef, watch, type ClassValue } from 'vue'
 import { Icon } from './Icon'
 import { Popover } from './Popover'
 import { FORM_ITEM_ERROR } from './utils/form'
@@ -32,6 +32,8 @@ export const Select = defineComponent<SelectProps>((props, { slots, attrs, expos
         options, disabled: toRef(props, 'disabled'), onPick,
         isSelected: val => selected.value?.value === val,
     })
+
+    watch(menuOpen, val => val && props.filterMethod && inputRef.value?.focus())
 
     const inputRef = ref<HTMLInputElement>()
     const renderInput = (cls: ClassValue, placeholder?: string) => <input

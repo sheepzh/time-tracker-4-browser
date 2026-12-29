@@ -30,7 +30,7 @@ export const Popover = defineComponent<PopoverProps>((props, { slots, attrs }) =
     const { position, triggerRef, panelRef, triggerWidth } = useFloatingPos({
         visible,
         placement: () => PLACEMENT_MAP[props.placement ?? 'bottom'],
-        offset: () => props.offset,
+        offset: () => props.offset ?? 10,
         onClose: () => setVisible(false),
         closeOnOutsideClick: true,
     })

@@ -7,8 +7,6 @@ import type { AttrProps } from './utils/common'
 type DialogProps = AttrProps & {
     onOpened?: NoArgCallback
     title?: string
-    width?: number | string
-    top?: number | string
     fullscreen?: boolean
     modalDisabled?: boolean
 }
@@ -16,11 +14,6 @@ type DialogProps = AttrProps & {
 export type DialogInstance = {
     open: NoArgCallback
     close: NoArgCallback
-}
-
-const toCssSize = (value?: number | string) => {
-    if (value === undefined) return undefined
-    return typeof value === 'number' ? `${value}px` : value
 }
 
 export const Dialog = defineComponent<DialogProps>((props, { attrs, slots, expose }) => {
@@ -69,12 +62,8 @@ export const Dialog = defineComponent<DialogProps>((props, { attrs, slots, expos
                             role='dialog'
                             class={[
                                 'ui-dialog-panel relative box-border p-4 bg-surface text-fg rounded shadow-card overflow-auto wrap-break-word',
-                                props.fullscreen ? 'w-full h-full m-0 rounded-none' : 'w-1/2 mx-auto mt-[15vh] mb-12.5',
+                                props.fullscreen ? 'size-full m-0 rounded-none' : 'w-1/2 mx-auto mt-[15vh] mb-12.5',
                             ]}
-                            style={{
-                                width: props.fullscreen ? undefined : toCssSize(props.width),
-                                marginTop: props.fullscreen ? undefined : toCssSize(props.top),
-                            }}
                         >
                             {(props.title) && (
                                 <div class='pe-6 pb-4'>
@@ -82,8 +71,8 @@ export const Dialog = defineComponent<DialogProps>((props, { attrs, slots, expos
                                         {props.title}
                                     </span>
                                     <Button
-                                        class='absolute top-0 inset-e-0'
-                                        icon={Close} size='small' effect='link'
+                                        class='absolute top-2 inset-e-2 text-xl!'
+                                        icon={Close} effect='link'
                                         onClick={close}
                                     />
                                 </div>
@@ -104,6 +93,5 @@ export const Dialog = defineComponent<DialogProps>((props, { attrs, slots, expos
     )
 }, {
     inheritAttrs: false,
-    props: ['onOpened', 'title', 'width', 'top', 'fullscreen', 'modalDisabled'],
+    props: ['onOpened', 'title', 'fullscreen', 'modalDisabled'],
 })
-

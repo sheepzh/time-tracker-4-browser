@@ -21,7 +21,7 @@ const _default = defineComponent<{}>(() => {
     return () => <ContentContainer v-slots={{
         filter: () => <Filter />,
         action: () => <DownloadFile />,
-        default: () => isXs.value ? <List /> : <Table />
+        default: () => isXs.value ? <List /> : <Table />,
     }} />
 })
 
