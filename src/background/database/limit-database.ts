@@ -43,6 +43,7 @@ const isValidRow = createObjectGuard<PartialRule>({
     weekdays: createOptionalGuard(createArrayGuard(createGuard(val => isInt(val) && val >= 0 && val <= 6))),
     allowDelay: isOptionalBoolean,
     periods: createOptionalGuard(createArrayGuard(isVector2)),
+    mediaOnly: isOptionalBoolean,
 })
 
 const isValidImportRows = createArrayGuard(isValidRow)
@@ -101,6 +102,10 @@ type ItemValue = {
      */
     wd?: number[]
     /**
+     * Media-only tracking flag
+     */
+    mo?: boolean
+    /**
      * Date records
      */
     r?: {
@@ -122,7 +127,7 @@ type ItemValue = {
 }
 
 const cvtItem2Rec = (item: ItemValue): LimitRecord => {
-    const { i, n, c, t, v, p, e, l, ad, wd, wt, r, ct, wct, } = item
+    const { i, n, c, t, v, p, e, l, ad, wd, wt, r, ct, wct, mo } = item
     const records: DateRecords = {}
     Object.entries(r || {}).forEach?.(([date, { m, d, c }]) => records[date] = { mill: m, delay: d, visit: c })
     return {
@@ -138,6 +143,7 @@ const cvtItem2Rec = (item: ItemValue): LimitRecord => {
         enabled: e,
         allowDelay: !!ad,
         weekdays: wd,
+        mediaOnly: mo || undefined,
         records: records,
         locked: l,
     }
@@ -161,12 +167,13 @@ function migrate(exist: Items, toMigrate: unknown) {
 }
 
 function cvtRule2Item(rule: tt4b.limit.Rule): ItemValue {
-    const { id, name, cond, time, count, weekly, weeklyCount, visitTime, periods, enabled, locked, allowDelay, weekdays } = rule
+    const { id, name, cond, time, count, weekly, weeklyCount, visitTime, periods, enabled, locked, allowDelay, weekdays, mediaOnly } = rule
     return {
         i: id, n: name, c: cond, t: time, ct: count, wt: weekly, wct: weeklyCount,
         v: visitTime, p: periods,
         e: !!enabled, l: !!locked, ad: !!allowDelay,
         wd: weekdays,
+        mo: mediaOnly || undefined,
     }
 }
 
@@ -177,6 +184,14 @@ function cvtRule2Item(rule: tt4b.limit.Rule): ItemValue {
  */
 class LimitDatabase extends BaseDatabase implements BrowserMigratable<'__limit__'> {
     namespace: '__limit__' = '__limit__'
+    // Serialize read-modify-write operations so concurrent focus/media ticks do not overwrite each other
+    private writeQueue: Promise<unknown> = Promise.resolve()
+
+    private enqueue<T>(fn: () => Promise<T>): Promise<T> {
+        const next = this.writeQueue.then(fn, fn)
+        this.writeQueue = next.catch(() => { })
+        return next
+    }
 
     private async getItems(): Promise<Items> {
         let items = await this.storage.getOne<Items>(KEY) || {}
@@ -200,73 +215,88 @@ class LimitDatabase extends BaseDatabase implements BrowserMigratable<'__limit__
         return Object.values(items).map(cvtItem2Rec)
     }
 
-    async batchUpdate(rules: tt4b.limit.Rule[]): Promise<void> {
-        if (!rules.length) return
-        const items = await this.getItems()
-        rules.forEach(rule => {
-            const id = rule.id
-            const exist = items[id]
-            if (!exist) return
-            items[id] = { ...exist, ...cvtRule2Item(rule) }
+    batchUpdate(rules: tt4b.limit.Rule[]): Promise<void> {
+        if (!rules.length) return Promise.resolve()
+        return this.enqueue(async () => {
+            const items = await this.getItems()
+            rules.forEach(rule => {
+                const id = rule.id
+                const exist = items[id]
+                if (!exist) return
+                items[id] = { ...exist, ...cvtRule2Item(rule) }
+            })
+            await this.update(items)
         })
-        await this.update(items)
     }
 
-    async add(data: Omit<tt4b.limit.Rule, 'id'>): Promise<number> {
-        const items = await this.getItems()
+    add(data: Omit<tt4b.limit.Rule, 'id'>): Promise<number> {
+        return this.enqueue(async () => {
+            const items = await this.getItems()
 
-        const lastId = Object.values(items)
-            .map(e => e.i)
-            .filter(i => !!i)
-            .sort((a, b) => b - a)?.[0] ?? 0
-        const id = lastId + 1
+            const lastId = Object.values(items)
+                .map(e => e.i)
+                .filter(i => !!i)
+                .sort((a, b) => b - a)?.[0] ?? 0
+            const id = lastId + 1
 
-        items[id] = cvtRule2Item({ id, ...data })
-        await this.update(items)
-        return id
-    }
-
-    async batchRemove(ids: number[]): Promise<void> {
-        const items = await this.getItems()
-        ids.forEach(id => delete items[id])
-        await this.update(items)
-    }
-
-    async updateWaste(date: string, toUpdate: { [id: number]: number }): Promise<void> {
-        const items = await this.getItems()
-        Object.entries(toUpdate).forEach(([k, waste]) => {
-            const id = parseInt(k)
-            const entry = items[id]
-            if (!entry) return
-            const records = entry.r = entry.r || {}
-            const record = records[date] = records[date] || { m: 0, c: 0 }
-            record.m = waste
+            items[id] = cvtRule2Item({ id, ...data })
+            await this.update(items)
+            return id
         })
-        await this.update(items)
     }
 
-    async increaseVisit(date: string, ids: number[]) {
-        const items = await this.getItems()
-        ids?.forEach(id => {
-            const entry = items[id]
-            if (!entry) return
-            const records = entry.r = entry.r || {}
-            const record = records[date] = records[date] || { m: 0, c: 0 }
-            record.c++
+    batchRemove(ids: number[]): Promise<void> {
+        return this.enqueue(async () => {
+            const items = await this.getItems()
+            ids.forEach(id => delete items[id])
+            await this.update(items)
         })
-        await this.update(items)
     }
 
-    async updateDelayCount(date: string, toUpdate: tt4b.limit.Item[]): Promise<void> {
-        const items = await this.getItems()
-        toUpdate?.forEach(({ id, delayCount }) => {
-            const entry = items[id]
-            if (!entry) return
-            const records = entry.r = entry.r || {}
-            const record = records[date] = records[date] || { m: 0, c: 0 }
-            record.d = delayCount
+    updateWaste(date: string, toUpdate: { [id: number]: number }): Promise<void> {
+        if (!Object.keys(toUpdate).length) return Promise.resolve()
+        return this.enqueue(async () => {
+            const items = await this.getItems()
+            Object.entries(toUpdate).forEach(([k, waste]) => {
+                const id = parseInt(k)
+                const entry = items[id]
+                if (!entry) return
+                const records = entry.r = entry.r || {}
+                const record = records[date] = records[date] || { m: 0, c: 0 }
+                record.m = waste
+            })
+            await this.update(items)
         })
-        await this.update(items)
+    }
+
+    increaseVisit(date: string, ids: number[]): Promise<void> {
+        if (!ids?.length) return Promise.resolve()
+        return this.enqueue(async () => {
+            const items = await this.getItems()
+            ids.forEach(id => {
+                const entry = items[id]
+                if (!entry) return
+                const records = entry.r = entry.r || {}
+                const record = records[date] = records[date] || { m: 0, c: 0 }
+                record.c++
+            })
+            await this.update(items)
+        })
+    }
+
+    updateDelayCount(date: string, toUpdate: tt4b.limit.Item[]): Promise<void> {
+        if (!toUpdate?.length) return Promise.resolve()
+        return this.enqueue(async () => {
+            const items = await this.getItems()
+            toUpdate.forEach(({ id, delayCount }) => {
+                const entry = items[id]
+                if (!entry) return
+                const records = entry.r = entry.r || {}
+                const record = records[date] = records[date] || { m: 0, c: 0 }
+                record.d = delayCount
+            })
+            await this.update(items)
+        })
     }
 
     async importData(data: unknown): Promise<void> {
@@ -290,6 +320,7 @@ class LimitDatabase extends BaseDatabase implements BrowserMigratable<'__limit__
                 locked: row.locked ?? false,
                 allowDelay: row.allowDelay ?? false,
                 weekdays: row.weekdays ?? [],
+                mediaOnly: row.mediaOnly || undefined,
             }
             await this.add(toImport)
         }

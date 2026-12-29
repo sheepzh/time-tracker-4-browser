@@ -1,7 +1,7 @@
 
 export type LimitReason =
     & RequiredPick<tt4b.limit.Rule, 'id' | 'cond' | 'allowDelay'>
-    & PartialPick<tt4b.limit.Item, 'delayCount'>
+    & PartialPick<tt4b.limit.Item, 'delayCount' | 'mediaOnly'>
     & { type: tt4b.limit.ReasonType }
 
 export type FocusReason =
@@ -30,9 +30,13 @@ export type SharedOption = {
 
 export type VisitData = {
     /**
-     * Tracked milliseconds of current visit
+     * Tracked focus milliseconds of current visit
      */
     readonly mills: number
+    /**
+     * Tracked media (audible) milliseconds of current visit
+     */
+    readonly mediaMills: number
     /**
      * Times of delaying current visit
      */

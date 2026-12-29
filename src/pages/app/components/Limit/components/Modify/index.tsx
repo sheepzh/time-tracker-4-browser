@@ -41,6 +41,7 @@ const createInitial = (url?: string): ModifyForm => {
         weeklyCount: 0,
         allowDelay: false,
         locked: false,
+        mediaOnly: false,
     }
 }
 
@@ -57,6 +58,7 @@ const createFormData = (data: tt4b.limit.Item): ModifyForm => ({
     visitTime: data.visitTime,
     weekdays: data.weekdays,
     periods: data.periods,
+    mediaOnly: data.mediaOnly,
 })
 
 const _default = defineComponent((_, ctx) => {
@@ -85,7 +87,7 @@ const _default = defineComponent((_, ctx) => {
             }
         },
         onFinish: async ({ form }) => {
-            const { cond, enabled, name, time, count, weekly, weeklyCount, visitTime, periods, weekdays } = toRaw(form)
+            const { cond, enabled, name, time, count, weekly, weeklyCount, visitTime, periods, weekdays, mediaOnly } = toRaw(form)
             if (true
                 && !time && !count
                 && !weekly && !weeklyCount
@@ -100,6 +102,7 @@ const _default = defineComponent((_, ctx) => {
                     cond, enabled, name, time, weekly, visitTime, weekdays, count, weeklyCount,
                     // Object to array
                     periods: periods?.map(i => [i[0], i[1]]),
+                    mediaOnly: mediaOnly || undefined,
                 }])
             } else {
                 await addLimit({
@@ -107,6 +110,7 @@ const _default = defineComponent((_, ctx) => {
                     // Object to array
                     periods: periods?.map(i => [i[0], i[1]]),
                     allowDelay: false, locked: false,
+                    mediaOnly: mediaOnly || undefined,
                 })
             }
             refresh?.()

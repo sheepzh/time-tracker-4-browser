@@ -9,25 +9,32 @@ export class CountdownState {
     #rules: tt4b.limit.Item[] = []
     #activeMills: number = 0
     #lastVisitMills: number = 0
+    #activeMediaMills: number = 0
+    #lastVisitMediaMills: number = 0
 
     constructor(private readonly option: Readonly<SharedOption>, private readonly visit: VisitData) { }
 
     readonly #dimStrategy: Record<Dimension, (item: tt4b.limit.Item) => [limitSec: number | undefined, usedMill: number, delayCount: number]> = {
-        daily: ({ time, waste, delayCount }) => [time, waste + this.#activeMills, delayCount],
-        weekly: ({ weekly, weeklyWaste, weeklyDelayCount }) => [weekly, weeklyWaste + this.#activeMills, weeklyDelayCount],
-        visit: ({ visitTime }) => [visitTime, this.visit.mills, this.visit.delayCount],
+        daily: ({ time, waste, delayCount, mediaOnly }) => [time, waste + (mediaOnly ? this.#activeMediaMills : this.#activeMills), delayCount],
+        weekly: ({ weekly, weeklyWaste, weeklyDelayCount, mediaOnly }) => [weekly, weeklyWaste + (mediaOnly ? this.#activeMediaMills : this.#activeMills), weeklyDelayCount],
+        visit: ({ visitTime, mediaOnly }) => [visitTime, mediaOnly ? this.visit.mediaMills : this.visit.mills, this.visit.delayCount],
     }
 
     set rules(rules: tt4b.limit.Item[]) {
         this.#rules = rules
         this.#activeMills = 0
+        this.#activeMediaMills = 0
     }
 
     syncActiveTime() {
-        const { mills } = this.visit
+        const { mills, mediaMills } = this.visit
         const delta = mills - this.#lastVisitMills
         delta > 0 && (this.#activeMills += delta)
         this.#lastVisitMills = mills
+
+        const mediaDelta = mediaMills - this.#lastVisitMediaMills
+        mediaDelta > 0 && (this.#activeMediaMills += mediaDelta)
+        this.#lastVisitMediaMills = mediaMills
     }
 
     get data(): CountdownData | undefined {

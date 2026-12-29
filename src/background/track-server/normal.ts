@@ -66,7 +66,7 @@ async function windowNotFocused(winId: number | undefined): Promise<boolean> {
     return !window?.focused
 }
 
-async function sendLimitedMessage(items: tt4b.limit.Item[]) {
+export async function sendLimitedMessage(items: tt4b.limit.Item[]) {
     const tabs = await listTabs()
     if (!tabs.length) return
     for (const tab of tabs) {

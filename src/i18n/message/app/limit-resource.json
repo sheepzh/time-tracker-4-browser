@@ -111,7 +111,9 @@
             "effectiveDay": "Effective On",
             "or": "or",
             "notEffective": "Not effective",
-            "unlimited": "Unlimited"
+            "unlimited": "Unlimited",
+            "mediaOnly": "Media time only",
+            "mediaOnlyInfo": "Count only time while this tab is playing audio (including background tabs) instead of page focus time."
         },
         "step": {
             "base": "Basic Information",
@@ -394,7 +396,9 @@
             "effectiveDay": "Effectif le",
             "or": "ou",
             "notEffective": "Non efficace",
-            "unlimited": "Illimité"
+            "unlimited": "Illimité",
+            "mediaOnly": "Temps média uniquement",
+            "mediaOnlyInfo": "Compte uniquement le temps pendant lequel cet onglet joue de l'audio (y compris en arrière-plan) au lieu du temps d'activité sur la page."
         },
         "step": {
             "base": "Informations de base",

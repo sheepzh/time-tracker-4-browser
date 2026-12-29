@@ -8,9 +8,10 @@
 import { useDialogSop } from '@app/components/common/DialogSop/context'
 import type { ModifyForm } from '@app/components/Limit/types'
 import { t } from '@app/locale'
+import { InfoFilled } from '@element-plus/icons-vue'
 import { useXsState } from '@hooks'
 import { Flex, TimeInput } from '@pages/components'
-import { ElForm, ElFormItem, ElInputNumber } from "element-plus"
+import { ElForm, ElFormItem, ElIcon, ElInputNumber, ElSwitch, ElTooltip } from "element-plus"
 import { defineComponent } from "vue"
 import PeriodInput from "./PeriodInput"
 
@@ -66,6 +67,20 @@ const _default = defineComponent(() => {
                 </ElFormItem>
                 <ElFormItem label={t(msg => msg.shared.limit.period)}>
                     <PeriodInput modelValue={data.periods ?? []} onChange={v => data.periods = v} />
+                </ElFormItem>
+                <ElFormItem
+                    v-slots={{
+                        label: () => (
+                            <Flex align="center" gap={4}>
+                                <span>{t(msg => msg.limit.item.mediaOnly)}</span>
+                                <ElTooltip content={t(msg => msg.limit.item.mediaOnlyInfo)} placement="top">
+                                    <ElIcon><InfoFilled /></ElIcon>
+                                </ElTooltip>
+                            </Flex>
+                        ),
+                    }}
+                >
+                    <ElSwitch modelValue={!!data.mediaOnly} onChange={v => data.mediaOnly = !!v} />
                 </ElFormItem>
             </ElForm>
         </Flex>
