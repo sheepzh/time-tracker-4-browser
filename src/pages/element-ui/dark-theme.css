@@ -66,6 +66,7 @@ html[data-theme='dark'] {
     --el-fill-color-lighter: #1D1D1D;
     --el-fill-color-extra-light: #191919;
     --el-fill-color-blank: var(--el-fill-color-light);
+    --el-dialog-bg-color: var(--el-fill-color-blank);
     --el-mask-color: rgba(0 0 0 .8);
     --el-mask-color-extra-light: rgba(0 0 0 .05);
     --el-menu-bg-color: var(--el-fill-color-extra-light);

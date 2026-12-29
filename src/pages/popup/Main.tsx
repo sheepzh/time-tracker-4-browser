@@ -1,4 +1,4 @@
-import { initDayOffset } from '@hooks'
+import { initDayOffset, initRemote } from '@hooks'
 import { DataLock, Flex } from '@pages/components'
 import { defineComponent } from "vue"
 import { RouterView } from "vue-router"
@@ -8,6 +8,7 @@ import { initPopupContext } from "./context"
 import { TOOLBAR_SLOT } from './slot'
 
 const Main = defineComponent(() => {
+    initRemote()
     initDayOffset()
     initPopupContext()
 

@@ -20,7 +20,6 @@ export type ButtonMessage = {
     previous: string
     next: string
     okay: string
-    dont: string
     operation: string
     configuration: string
     clear: string

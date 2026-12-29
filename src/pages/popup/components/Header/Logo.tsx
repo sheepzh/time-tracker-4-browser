@@ -1,6 +1,7 @@
 import packageInfo from "@/package"
 import { getIconUrl } from '@api/chrome/runtime'
-import { Flex, Img } from '@pages/components'
+import { Flex } from '@pages/components'
+import { Img } from '@pages/ui'
 import { t } from '@popup/locale'
 import { ElText } from "element-plus"
 import type { FunctionalComponent } from "vue"
@@ -8,7 +9,7 @@ import type { FunctionalComponent } from "vue"
 const Logo: FunctionalComponent = () => (
     <Flex height={30} gap={10}>
         <Flex gap={10} height="100%" align="center">
-            <Img src={getIconUrl()} style={{ height: '100%' }} />
+            <Img src={getIconUrl()} class='h-full' />
             <ElText size="large" tag="b" style={{ color: 'var(--el-text-color-primary)' }}>
                 {t(msg => msg.meta.name)}
             </ElText>

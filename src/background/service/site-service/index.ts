@@ -6,14 +6,14 @@
  */
 
 import { listTabs, sendMsg2Tab } from "@api/chrome/tab"
+import { getPslSuffix } from '@bg/psl'
+import mergeRuleDatabase from '@db/merge-rule-database'
 import siteDatabase from "@db/site-database"
+import statDatabase from '@db/stat-database'
 import { ALL_HOSTS as ALL_FILE_HOSTS, MERGED_HOST as MERGED_FILE_HOST } from '@util/constant/remain-host'
 import { extractHostname } from "@util/pattern"
 import { SiteMap, supportCategory } from "@util/site"
 import { toUnicode as punyCode2Unicode } from "punycode"
-import mergeRuleDatabase from '../../database/merge-rule-database'
-import statDatabase from '../../database/stat-database'
-import { getPslSuffix } from '../../psl'
 import CustomizedHostMergeRuler from '../components/host-merge-ruler'
 import { slicePageResult } from "../components/page-info"
 import siteHolder from './holder'

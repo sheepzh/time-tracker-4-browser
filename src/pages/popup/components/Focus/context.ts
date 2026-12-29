@@ -1,10 +1,11 @@
 import { focusAction, getCurrentSession, listFocusPresets } from '@api/sw/focus'
 import { localReactive, localRef, useManualRequest, usePermissionCheck, useProvide, useProvider, useRequest } from '@hooks'
+import { Message } from '@pages/ui'
 import { FOCUS_METHOD_DEFAULTS } from '@pages/util/focus'
 import { t } from '@popup/locale'
 import { MILL_PER_SECOND } from '@util/day'
 import { calcPhaseDuration, isMethod, isPolicy } from '@util/focus'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 import { createArrayGuard, createObjectGuard, isOptionalBoolean, isOptionalInt, isString } from 'typescript-guard'
 import { computed, onScopeDispose, ref, toRaw, type Ref, type ShallowRef } from 'vue'
 
@@ -102,12 +103,12 @@ export const initFocusContext = () => {
         if (!m) return
 
         if (m === 'pomodoro' && (!form.duration || !form.break)) {
-            ElMessage.error(t(msg => msg.focus.noTime))
+            Message.error(t(msg => msg.focus.noTime))
             return
         }
         if (m === 'focus' && !form.cond.length) {
             if (form.policy === 'allow') {
-                ElMessage.error(t(msg => msg.focus.noAllowUrl))
+                Message.error(t(msg => msg.focus.noAllowUrl))
                 return
             } else if (form.policy === 'block') {
                 const data = await ElMessageBox.confirm(

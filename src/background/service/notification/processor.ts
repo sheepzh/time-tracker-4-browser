@@ -2,13 +2,13 @@ import { getVersion } from "@api/chrome/runtime"
 import db from "@db/stat-database"
 import { cvtOption2Locale } from "@i18n"
 import { getToday } from '@service/components/calendar'
-import type { StatDay, StatRange } from '@util/day'
+import type { Day, DayRange } from '@util/day'
 import optionHolder from "../components/option-holder"
 import BrowserNotifier from "./browser/notifier"
 import CallbackNotifier from "./callback/notifier"
 import type { NotificationData, NotificationRequest, Notifier } from "./types"
 
-const DATE_RANGE_CALCULATORS: Record<NotificationRequest['cycle'], Converter<StatDay, StatRange>> = {
+const DATE_RANGE_CALCULATORS: Record<NotificationRequest['cycle'], Converter<Day, DayRange>> = {
     daily: today => today.prev().rangeTo(0),
     weekly: today => today.prev().rangeTo(-6),
 }

@@ -5,24 +5,26 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { useXsState } from '@hooks'
-import { defineComponent } from "vue"
-import ContentContainer from '../common/ContentContainer'
+import { ContentContainer } from '@app/Layout/Content'
+import { useShadow, useXsState } from '@hooks'
+import { defineComponent, Fragment, ref } from 'vue'
 import { initSiteManage } from './context'
 import Filter from "./Filter"
 import List from './List'
-import Modify from './Modify'
+import { Modify, type ModifyInstance } from './Modify'
 import Table from "./Table"
 
-export default defineComponent(() => {
-    const { modifyInst, comp } = initSiteManage()
+export default defineComponent<{}>(() => {
+    initSiteManage()
     const isXs = useXsState()
+    const [key, _, refresh] = useShadow(() => Date.now())
+    const modify = ref<ModifyInstance>()
 
     return () => <ContentContainer v-slots={{
         filter: () => <Filter />,
-        default: () => <>
-            {isXs.value ? <List ref={comp} /> : <Table ref={comp} />}
-            <Modify ref={modifyInst} onSave={() => comp.value?.refresh()} />
-        </>,
+        default: () => <Fragment key={key.value}>
+            {isXs.value ? <List /> : <Table />}
+            <Modify ref={modify} onSave={refresh} />
+        </Fragment>,
     }} />
 })

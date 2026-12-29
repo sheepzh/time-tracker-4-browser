@@ -8,7 +8,7 @@
 import { broadcast2Tabs } from "@api/chrome/tab"
 import db, { type LimitRecord } from "@db/limit-database"
 import { sum } from "@util/array"
-import type { StatDay } from '@util/day'
+import type { Day } from '@util/day'
 import { MILL_PER_MINUTE, MILL_PER_SECOND } from "@util/day"
 import { hasLimited, isEffective, matches, meetTimeLimit } from "@util/limit"
 import { getToday, getWeekStartDay } from './components/calendar'
@@ -41,7 +41,7 @@ export async function selectLimit(param?: tt4b.limit.Query): Promise<tt4b.limit.
     return items
 }
 
-function cvtRecord2Item({ records, ...others }: LimitRecord, today: StatDay, weekStart: StatDay) {
+function cvtRecord2Item({ records, ...others }: LimitRecord, today: Day, weekStart: Day) {
     const todayStr = today.toString()
     const weekStartStr = weekStart.toString()
     const todayRec = records[todayStr]

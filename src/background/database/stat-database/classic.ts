@@ -1,4 +1,4 @@
-import type { StatDay } from '@util/day'
+import type { Day } from '@util/day'
 import { escapeRegExp } from '@util/pattern'
 import { isNotZeroResult } from '@util/stat'
 import { createObjectGuard, isOptionalInt } from 'typescript-guard'
@@ -14,10 +14,10 @@ import type { StatCondition, StatDatabase } from './types'
  * @param host host
  * @param date date
  */
-const generateKey = (host: string, date: StatDay | string) => String(date) + host
+const generateKey = (host: string, date: Day | string) => String(date) + host
 const generateHostReg = (host: string): RegExp => RegExp(`^\\d{8}${escapeRegExp(host)}$`)
 
-const generateGroupKey = (groupId: number, date: StatDay | string) => String(date) + cvtGroupId2Host(groupId)
+const generateGroupKey = (groupId: number, date: Day | string) => String(date) + cvtGroupId2Host(groupId)
 const generateGroupReg = (groupId: number): RegExp => RegExp(`^\\d{8}${escapeRegExp(cvtGroupId2Host(groupId))}$`)
 
 const isPartialResult = createObjectGuard<Partial<Record<tt4b.core.Dimension, number>>>({
@@ -48,7 +48,7 @@ export class ClassicStatDatabase extends BaseDatabase implements StatDatabase {
      * @param host host
      * @since 0.1.3
      */
-    accumulate(host: string, date: StatDay, item: tt4b.core.Result): Promise<tt4b.core.Result> {
+    accumulate(host: string, date: Day, item: tt4b.core.Result): Promise<tt4b.core.Result> {
         const key = generateKey(host, date)
         return this.accumulateInner(key, item)
     }
@@ -57,7 +57,7 @@ export class ClassicStatDatabase extends BaseDatabase implements StatDatabase {
      * @param host host
      * @since 0.1.3
      */
-    accumulateGroup(groupId: number, date: StatDay, item: tt4b.core.Result): Promise<tt4b.core.Result> {
+    accumulateGroup(groupId: number, date: Day, item: tt4b.core.Result): Promise<tt4b.core.Result> {
         const key = generateGroupKey(groupId, date)
         return this.accumulateInner(key, item)
     }
@@ -76,7 +76,7 @@ export class ClassicStatDatabase extends BaseDatabase implements StatDatabase {
      * @param date date
      * @since 0.1.8
      */
-    async batchAccumulate(data: Record<string, tt4b.core.Result>, date: StatDay): Promise<Record<string, tt4b.core.Result>> {
+    async batchAccumulate(data: Record<string, tt4b.core.Result>, date: Day): Promise<Record<string, tt4b.core.Result>> {
         const hosts = Object.keys(data)
         if (!hosts.length) return {}
         const dateStr = date.toString()
@@ -140,7 +140,7 @@ export class ClassicStatDatabase extends BaseDatabase implements StatDatabase {
      *
      * @since 0.0.5
      */
-    async get(host: string, date: StatDay): Promise<tt4b.core.Row> {
+    async get(host: string, date: Day): Promise<tt4b.core.Row> {
         const key = generateKey(host, date)
         const exist = await this.storage.getOne<tt4b.core.Result>(key)
         const result = exist ?? zeroResult()

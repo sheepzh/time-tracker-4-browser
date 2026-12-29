@@ -6,14 +6,15 @@
  */
 import { OBSIDIAN_DEFAULTS } from '@api/obsidian'
 import { OptionItem, OptionLines, OptionTooltip } from '@app/components/Option/components'
+import type { CategoryInstance } from '@app/components/Option/types'
 import { t } from '@app/locale'
 import { Remove } from '@element-plus/icons-vue'
 import { useDebounceFn, useRemote } from '@hooks'
 import { Flex } from '@pages/components'
 import { GitHub } from '@pages/icons'
-import { ElIcon, ElInput, ElOption, ElSelect } from "element-plus"
+import { Icon } from '@pages/ui'
+import { ElInput, ElOption, ElSelect } from "element-plus"
 import { Component, computed, defineComponent, type FunctionalComponent, h, watch } from "vue"
-import type { CategoryInstance } from '../../types'
 import AutoInput from "./AutoInput"
 import Footer from "./Footer"
 import { useBackup } from "./useBackup"
@@ -52,7 +53,7 @@ const CONFIGS: Record<tt4b.backup.Type, { name: string, icon: Component }> = {
 
 const Item: FunctionalComponent<{ value: tt4b.backup.Type }> = ({ value }) => (
     <Flex align='center' gap={4}>
-        <ElIcon>{h(CONFIGS[value].icon)}</ElIcon>
+        <Icon>{h(CONFIGS[value].icon)}</Icon>
         {CONFIGS[value].name}
     </Flex>
 )

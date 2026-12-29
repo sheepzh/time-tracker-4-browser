@@ -1,6 +1,7 @@
 import { ArrowDown } from "@element-plus/icons-vue"
 import { Flex } from '@pages/components'
-import { ElButton, ElDropdown, ElDropdownItem, ElDropdownMenu, ElLink } from "element-plus"
+import { Link } from '@pages/ui'
+import { ElButton, ElDropdown, ElDropdownItem, ElDropdownMenu } from "element-plus"
 import { type Component, computed, defineComponent, type VNode } from "vue"
 
 export type DropdownButtonItem<T> = {
@@ -30,7 +31,7 @@ const DropdownButton = defineComponent<{ items: DropdownButtonItem<unknown>[] }>
                 <ElDropdown
                     placement="bottom-end"
                     v-slots={{
-                        default: () => <ElLink type="primary" underline="never" icon={ArrowDown} />,
+                        default: () => <Link type="primary" underline="never" icon={ArrowDown} />,
                         dropdown: () => (
                             <ElDropdownMenu>
                                 {list.value?.map(({ icon, label, key }) => (

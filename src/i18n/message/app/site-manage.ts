@@ -8,6 +8,7 @@
 import resource from './site-manage-resource.json'
 
 export type SiteManageMessage = {
+    autoFillAlias: string
     genAliasConfirmMsg: string
     column: {
         type: string
@@ -23,8 +24,7 @@ export type SiteManageMessage = {
     cate: {
         name: string
         relatedMsg: string
-        batchChange: string
-        batchDisassociate: string
+        change: string
         removeConfirm: string
     }
     form: {

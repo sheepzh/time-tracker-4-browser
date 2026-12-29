@@ -11,7 +11,8 @@
             }
         },
         "cate": {
-            "notSet": "Not Set"
+            "notSet": "Not Set",
+            "filterOrCreate": "Filter or create"
         },
         "limit": {
             "daily": "Daily limit",
@@ -35,7 +36,8 @@
             "durationLabel": "Unlock for {slot}"
         },
         "allowUnblocking": "Allow unblocking",
-        "unlimited": "Unlimited"
+        "unlimited": "Unlimited",
+        "nSelected": "{n} items selected"
     },
     "zh_CN": {
         "merge": {

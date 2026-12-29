@@ -1,26 +1,17 @@
 import { t } from '@app/locale'
-import { Calendar, Collection, Link, Menu } from "@element-plus/icons-vue"
 import { useSiteMerge } from '@hooks'
-import { Flex } from '@pages/components'
+import { MultiSelect } from '@pages/ui'
 import { truthy } from '@util/lang'
-import { ElCheckboxButton, ElCheckboxGroup, ElIcon, ElText, ElTooltip } from "element-plus"
 import { createArrayGuard, createStringUnionGuard } from 'typescript-guard'
-import { type Component, computed, defineComponent, h } from "vue"
-import { useRecordFilter } from "../context"
-
-const METHOD_ICONS: Record<tt4b.stat.MergeMethod, Component> = {
-    cate: Collection,
-    date: Calendar,
-    domain: Link,
-    group: Menu,
-}
+import { computed, defineComponent } from "vue"
+import { useRecord } from "../context"
 
 const isMergeMethod = createArrayGuard(
     createStringUnionGuard<tt4b.stat.MergeMethod>('cate', 'date', 'domain', 'group')
 )
 
 const MergeFilterItem = defineComponent<{}>(() => {
-    const filter = useRecordFilter()
+    const { filter } = useRecord()
     const siteMergeMethods = useSiteMerge()
     const items = computed<tt4b.stat.MergeMethod[]>(() => ['date', ...siteMergeMethods.value])
     const selected = computed<tt4b.stat.MergeMethod[]>({
@@ -37,22 +28,14 @@ const MergeFilterItem = defineComponent<{}>(() => {
     })
 
     return () => (
-        <Flex gap={9}>
-            <ElText tag="b" type="info">
-                {t(msg => msg.shared.merge.mergeBy)}
-            </ElText>
-            <ElCheckboxGroup modelValue={selected.value} onChange={v => isMergeMethod(v) && (selected.value = v)}>
-                {items.value.map(method => (
-                    <ElCheckboxButton value={method}>
-                        <ElTooltip content={t(msg => msg.shared.merge.mergeMethod[method])} offset={20} placement="top">
-                            <span style={{ margin: '-6px' }}>
-                                <ElIcon>{h(METHOD_ICONS[method])}</ElIcon>
-                            </span>
-                        </ElTooltip>
-                    </ElCheckboxButton>
-                ))}
-            </ElCheckboxGroup>
-        </Flex>
+        <MultiSelect
+            class='w-50'
+            modelValue={selected.value}
+            clearable
+            onChange={val => isMergeMethod(val) && (selected.value = val)}
+            options={items.value.map(value => ({ value, label: t(msg => msg.shared.merge.mergeMethod[value]) }))}
+            v-slots={{ prefix: () => t(msg => msg.shared.merge.mergeBy) }}
+        />
     )
 })
 

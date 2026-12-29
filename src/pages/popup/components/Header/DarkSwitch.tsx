@@ -1,6 +1,5 @@
-import { Flex } from '@pages/components'
+import { Icon } from '@pages/ui'
 import { useDarkMode } from "@popup/context"
-import { ElIcon } from "element-plus"
 import { defineComponent } from "vue"
 
 const Sun = (
@@ -19,14 +18,11 @@ const DarkSwitch = defineComponent(() => {
     const { darkMode, setDarkMode } = useDarkMode()
 
     return () => (
-        <Flex onClick={() => setDarkMode(!darkMode.value)}>
-            <ElIcon
-                size="large"
-                style={{ cursor: 'pointer' }}
-            >
+        <div class='flex' onClick={() => setDarkMode(!darkMode.value)}>
+            <Icon class='text-base cursor-pointer'>
                 {darkMode.value ? Moon : Sun}
-            </ElIcon>
-        </Flex>
+            </Icon>
+        </div>
     )
 })
 

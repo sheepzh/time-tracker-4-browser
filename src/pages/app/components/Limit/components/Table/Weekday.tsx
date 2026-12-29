@@ -1,7 +1,7 @@
 import { t, tWeekDays } from "@app/locale"
 import { Flex } from '@pages/components'
 import { ElTag } from "element-plus"
-import { type FunctionalComponent } from "vue"
+import type { FunctionalComponent } from 'vue'
 
 const ALL_WEEKDAYS = tWeekDays()
 

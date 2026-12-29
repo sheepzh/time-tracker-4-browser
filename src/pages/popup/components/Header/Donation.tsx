@@ -1,9 +1,8 @@
 import { createTab } from '@api/chrome/tab'
-import { locale } from '@popup/locale'
-import { Flex } from '@pages/components'
 import { Coffee } from '@pages/icons'
+import { Icon, Tooltip } from '@pages/ui'
+import { locale } from '@popup/locale'
 import { BUY_ME_A_COFFEE_PAGE, DONATION_PAGE } from '@util/constant/url'
-import { ElIcon, ElTooltip } from 'element-plus'
 import { FunctionalComponent } from 'vue'
 
 const Donation: FunctionalComponent<{}> = () => {
@@ -12,13 +11,13 @@ const Donation: FunctionalComponent<{}> = () => {
         : ['Support the developer', BUY_ME_A_COFFEE_PAGE]
 
     return (
-        <ElTooltip content={content} placement="bottom">
-            <Flex onClick={() => createTab(url)} cursor='pointer'>
-                <ElIcon size="large" color="var(--el-text-color-primary)">
+        <Tooltip content={content} placement="bottom" >
+            <div class='flex cursor-pointer' onClick={() => createTab(url)}>
+                <Icon class='text-base text-fg-strong'>
                     <Coffee />
-                </ElIcon>
-            </Flex>
-        </ElTooltip>
+                </Icon>
+            </div>
+        </Tooltip >
     )
 }
 

@@ -11,7 +11,7 @@ import { exportCsv as exportCsv_, exportJson as exportJson_ } from "@util/file"
 import { truthy } from '@util/lang'
 import { CATE_NOT_SET_ID } from "@util/site"
 import { getAlias, getGroupName, getHost, getRelatedCateId, isGroup } from "@util/stat"
-import type { RecordFilterOption } from "./types"
+import type { RecordFilter } from "./types"
 
 type ExportInfo = {
     host?: string
@@ -26,7 +26,7 @@ type ExportInfo = {
 /**
  * Compute the name of downloaded file
  */
-function computeFileName(filterParam: RecordFilterOption): string {
+function computeFileName(filterParam: RecordFilter): string {
     const { dateRange, siteMerge, mergeDate, timeFormat } = filterParam
     return truthy(
         t(msg => msg.record.exportFileName),
@@ -59,7 +59,7 @@ const getCateName = (row: tt4b.stat.Row, categories: tt4b.site.Cate[]): string |
 
 export type ExportParam = {
     rows: tt4b.stat.Row[]
-    filter: RecordFilterOption
+    filter: RecordFilter
     categories: tt4b.site.Cate[]
     groupMap: Record<number, chrome.tabGroups.TabGroup>
 }
@@ -79,7 +79,7 @@ export function exportJson(param: ExportParam): void {
 type CsvColumn = keyof ExportInfo
 
 type CsvColumnConfig = {
-    visible: (mergeDate: boolean, siteMerge: RecordFilterOption['siteMerge']) => boolean
+    visible: (mergeDate: boolean, siteMerge: RecordFilter['siteMerge']) => boolean
     i18n: I18nKey
     formatter: (row: tt4b.stat.Row, categories: tt4b.site.Cate[], groupMap: Record<number, chrome.tabGroups.TabGroup>) => string
 }

@@ -4,16 +4,16 @@ import {
 } from "@api/sw/stat"
 import { t } from '@app/locale'
 import { cvt2LocaleDate } from '@pages/util/time'
-import type { StatRange } from '@util/day'
+import type { DayRange } from '@util/day'
 import { getGroupName, isGroup, isSite } from "@util/stat"
-import type { RecordFilterOption, RecordSort } from "./types"
+import type { RecordFilter, RecordSort } from "./types"
 
-type DeleteScope = StatRange | 'all' | 'row'
+type DeleteScope = DayRange | 'all' | 'row'
 
-export const detectScope = ({ mergeDate, dateRange }: RecordFilterOption): DeleteScope =>
+export const detectScope = ({ mergeDate, dateRange }: RecordFilter): DeleteScope =>
     mergeDate ? (dateRange ?? 'all') : 'row'
 
-export function computeDeleteConfirmMsg(row: tt4b.stat.Row, filterOption: RecordFilterOption, groupMap: Record<number, chrome.tabGroups.TabGroup>): string {
+export function computeDeleteConfirmMsg(row: tt4b.stat.Row, filterOption: RecordFilter, groupMap: Record<number, chrome.tabGroups.TabGroup>): string {
     let url: string
     if (isGroup(row)) {
         url = getGroupName(groupMap, row)
@@ -28,7 +28,7 @@ export function computeDeleteConfirmMsg(row: tt4b.stat.Row, filterOption: Record
     return t(msg => msg.item.operation.deleteConfirmMsg, { url, date })
 }
 
-export async function handleDelete(row: tt4b.stat.Row, filterOption: RecordFilterOption) {
+export async function handleDelete(row: tt4b.stat.Row, filterOption: RecordFilter) {
     const scope = detectScope(filterOption)
     if (scope === 'row') {
         // Delete one day
@@ -43,47 +43,41 @@ export async function handleDelete(row: tt4b.stat.Row, filterOption: RecordFilte
     isGroup(row) && await deleteSiteStatByGroup(row.groupKey, range)
 }
 
-const cvtOrderDir = (order: RecordSort['order']): tt4b.common.SortDirection | undefined => {
-    if (order === 'ascending') return 'ASC'
-    else if (order === 'descending') return 'DESC'
-    else return undefined
-}
-
 const cvt2GroupQuery = (
-    { query, mergeDate, dateRange: date, focusRange, timeRange }: RecordFilterOption,
-    { prop, order }: RecordSort,
+    { query, mergeDate, dateRange: date, focusRange, timeRange }: RecordFilter,
+    sort?: RecordSort,
 ): tt4b.stat.GroupQuery => ({
     date: date?.toRangeStr(), mergeDate, query,
-    sortKey: prop !== 'host' ? prop : undefined,
-    sortDirection: cvtOrderDir(order),
+    sortKey: sort?.prop !== 'host' ? sort?.prop : undefined,
+    sortDirection: sort?.order,
     focusRange, timeRange,
 })
 
 const cvt2SiteQuery = (
-    { dateRange: date, mergeDate, siteMerge, query, cateIds, focusRange, timeRange }: RecordFilterOption,
-    { prop, order }: RecordSort,
+    { dateRange: date, mergeDate, siteMerge, query, cateIds, focusRange, timeRange }: RecordFilter,
+    sort?: RecordSort,
 ): Omit<tt4b.stat.SiteQuery, 'remote'> => ({
     date: date?.toRangeStr(), mergeDate,
     mergeHost: siteMerge === 'domain',
     query, cateIds,
     virtual: true,
-    sortKey: prop,
-    sortDirection: cvtOrderDir(order),
+    sortKey: sort?.prop,
+    sortDirection: sort?.order,
     focusRange, timeRange,
 })
 
 const cvt2CateQuery = (
-    { dateRange: date, mergeDate, query, cateIds, focusRange, timeRange }: RecordFilterOption,
-    { prop, order }: RecordSort,
+    { dateRange: date, mergeDate, query, cateIds, focusRange, timeRange }: RecordFilter,
+    sort?: RecordSort,
 ): Omit<tt4b.stat.CateQuery, 'remote'> => ({
     date: date?.toRangeStr(), mergeDate, query, cateIds,
-    sortKey: prop !== 'host' ? prop : undefined,
-    sortDirection: cvtOrderDir(order),
+    sortKey: sort?.prop !== 'host' ? sort?.prop : undefined,
+    sortDirection: sort?.order,
     focusRange, timeRange,
 })
 
 export const queryPage = async (
-    filter: RecordFilterOption,
+    filter: RecordFilter,
     sort: RecordSort,
     page: tt4b.common.PageQuery,
     remote: boolean,
@@ -99,7 +93,7 @@ export const queryPage = async (
 }
 
 export const queryAll = async (
-    filter: RecordFilterOption, sort: RecordSort, remote: boolean,
+    filter: RecordFilter, remote: boolean, sort?: RecordSort
 ): Promise<tt4b.stat.Row[]> => {
     const { siteMerge } = filter
     if (siteMerge === 'group') {

@@ -4,7 +4,7 @@ import { useDayOffset, useRequest, useShadow } from '@hooks'
 import { Flex } from '@pages/components'
 import { cvt2LocaleDate, fmtDur } from '@pages/util/time'
 import { toMap } from '@util/array'
-import { StatDay, type StatRange } from '@util/day'
+import { Day, type DayRange } from '@util/day'
 import { CalendarDateType, ElCalendar, ElText, useNamespace } from 'element-plus'
 import { computed, defineComponent, FunctionalComponent, Teleport } from 'vue'
 import { SITE_SUMMARY_DROPDOWN_SLOT } from '../common'
@@ -20,7 +20,7 @@ type CalendarCellParam = {
     }
 }
 
-const Cell: FunctionalComponent<{ date: StatDay, rows: Record<string, tt4b.stat.Row> }> = ({ date, rows }) => {
+const Cell: FunctionalComponent<{ date: Day, rows: Record<string, tt4b.stat.Row> }> = ({ date, rows }) => {
     const { focus } = rows[date.toString()] ?? {}
     return (
         <Flex justify='space-between' align='center' height='100%'>
@@ -57,10 +57,10 @@ const Calendar = defineComponent<{}>(() => {
     const { site } = useSite()
     const { today } = useDayOffset()
     const [current, setCurrent] = useShadow(today)
-    const dateRange = computed<StatRange>(() => {
+    const dateRange = computed<DayRange>(() => {
         const v = current.value
-        const start = v.monthStart().addDays(-7)
-        const end = v.monthEnd().addDays(6)
+        const start = v.toMonth().firstDay().addDays(-7)
+        const end = v.toMonth().lastDay().addDays(6)
         return start.rangeTo(end)
     })
     const { data: rows } = useRequest(async () => {
@@ -83,11 +83,11 @@ const Calendar = defineComponent<{}>(() => {
             <Flex flex={1}>
                 <ElCalendar
                     modelValue={current.value.toLabel()}
-                    onUpdate:modelValue={v => setCurrent(StatDay.ofLabel(v))}
+                    onUpdate:modelValue={v => setCurrent(Day.ofLabel(v))}
                     controllerType='button'
                     class={calendarCls}
                     v-slots={{
-                        'date-cell': ({ data: { date } }: CalendarCellParam) => <Cell date={StatDay.ofLabel(date)} rows={rows.value} />
+                        'date-cell': ({ data: { date } }: CalendarCellParam) => <Cell date={Day.ofLabel(date)} rows={rows.value} />
                     }}
                 />
             </Flex>

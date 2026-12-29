@@ -8,7 +8,8 @@
 import { t } from "@app/locale"
 import { InfoFilled } from "@element-plus/icons-vue"
 import { Flex } from '@pages/components'
-import { ElForm, ElFormItem, ElIcon, ElRadio, ElRadioGroup, ElTooltip } from "element-plus"
+import { Icon, Tooltip } from '@pages/ui'
+import { ElForm, ElFormItem, ElRadio, ElRadioGroup } from "element-plus"
 import { defineComponent } from "vue"
 
 const ALL_RESOLUTIONS: tt4b.imported.ConflictResolution[] = ['overwrite', 'accumulate']
@@ -30,11 +31,11 @@ const ResolutionRadio = defineComponent<Props>(props => {
                     label: () => (
                         <Flex align="center" gap={2}>
                             {t(msg => msg.dataManage.importOther.conflictType)}
-                            <ElTooltip content={t(msg => msg.dataManage.importOther.conflictTip)}>
-                                <ElIcon>
+                            <Tooltip content={t(msg => msg.dataManage.importOther.conflictTip)}>
+                                <Icon>
                                     <InfoFilled />
-                                </ElIcon>
-                            </ElTooltip>
+                                </Icon>
+                            </Tooltip>
                         </Flex>
                     ),
                     default: () => (
@@ -51,7 +52,7 @@ const ResolutionRadio = defineComponent<Props>(props => {
                     ),
                 }}
             />
-        </ElForm>
+        </ElForm >
     )
 }, { props: ['modelValue', 'onChange'] })
 

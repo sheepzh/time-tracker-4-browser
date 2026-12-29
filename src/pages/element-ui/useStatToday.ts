@@ -1,6 +1,6 @@
 import { css } from '@emotion/css'
 import { useDayOffset } from '@hooks'
-import { StatDay } from '@util/day'
+import { Day } from '@util/day'
 import { useNamespace } from 'element-plus'
 
 const TODAY_CLS = 'stat-today'
@@ -21,6 +21,6 @@ const statTodayPopoverCls = css`
 
 export const useStatToday = () => {
     const { today } = useDayOffset()
-    const cellClassName = (date: Date) => StatDay.ofLabel(date).equals(today.value) ? TODAY_CLS : ''
+    const cellClassName = (date: Date) => Day.ofLabel(date).equals(today.value) ? TODAY_CLS : ''
     return { today, cellClassName, statTodayPopoverCls }
 }

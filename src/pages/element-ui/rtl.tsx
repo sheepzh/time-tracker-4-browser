@@ -1,20 +1,21 @@
 import { ArrowLeft, ArrowRight, DArrowLeft, DArrowRight } from "@element-plus/icons-vue"
+import { Icon } from '@pages/ui'
 import { isRtl } from "@util/document"
-import { ElIcon, type PaginationProps } from "element-plus"
+import { type PaginationProps } from "element-plus"
 
 export const getDatePickerIconSlots = () => {
     const rtl = isRtl()
     if (!rtl) return {}
     return {
-        "prev-month": () => <ElIcon><ArrowRight /></ElIcon>,
-        "prev-year": () => <ElIcon><DArrowRight /></ElIcon>,
-        "next-month": () => <ElIcon><ArrowLeft /></ElIcon>,
-        "next-year": () => <ElIcon><DArrowLeft /></ElIcon>,
+        "prev-month": () => <Icon><ArrowRight /></Icon>,
+        "prev-year": () => <Icon><DArrowRight /></Icon>,
+        "next-month": () => <Icon><ArrowLeft /></Icon>,
+        "next-year": () => <Icon><DArrowLeft /></Icon>,
     }
 }
 
 type PaginationIcons = Partial<Pick<PaginationProps, 'prevIcon' | 'nextIcon'>>
 export const getPaginationIconProps = (): PaginationIcons => isRtl() ? {
-    prevIcon: <ElIcon><ArrowRight /></ElIcon>,
-    nextIcon: <ElIcon><ArrowLeft /></ElIcon>,
+    prevIcon: <Icon><ArrowRight /></Icon>,
+    nextIcon: <Icon><ArrowLeft /></Icon>,
 } : {}

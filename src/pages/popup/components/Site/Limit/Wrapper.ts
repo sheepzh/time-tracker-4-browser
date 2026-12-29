@@ -1,5 +1,5 @@
 import { EchartsWrapper } from '@hooks'
-import { getColor, getInfoColor, getRegularTextColor, getSecondaryTextColor } from '@pages/util/style'
+import { getColor, getInfoColor, getRegularTextColor, getSecondaryTextColor } from '@pages/styles/variable'
 import { fmtDur } from '@pages/util/time'
 import { dateFmt, t } from '@popup/locale'
 import { MILL_PER_SECOND } from '@util/day'

@@ -1,16 +1,17 @@
 import { useSwitch } from '@hooks'
 import { Flex } from '@pages/components'
-import { ElCheckbox, ElIcon, ElLink, ElPopover, ElText } from 'element-plus'
-import { type Component, defineComponent, type FunctionalComponent, h, type StyleValue } from 'vue'
+import { Icon, Link } from '@pages/ui'
+import { ElCheckbox, ElPopover, ElText } from 'element-plus'
+import { type Component, defineComponent, type FunctionalComponent } from 'vue'
 
 export type PopoverInstance = { close: NoArgCallback }
 
 const OptionIcon: FunctionalComponent<{}> = () => (
-    <ElIcon size="large" style={{ cursor: 'pointer' } satisfies StyleValue}>
+    <Icon class='text-base cursor-progress'>
         <svg viewBox="0 0 1024 1024">
             <path d="M800 32H224a192 192 0 0 0-192 192v576a192 192 0 0 0 192 192h576a192 192 0 0 0 192-192V224a192 192 0 0 0-192-192zM189.76 367.04A128 128 0 0 1 436.8 320h315.2a48 48 0 0 1 0 96h-315.84a128 128 0 0 1-246.08-48.96z m516.16 417.92A128 128 0 0 1 587.2 704H272a48 48 0 0 1 0-96h315.84a128 128 0 1 1 118.08 176.96z" />
         </svg>
-    </ElIcon>
+    </Icon>
 )
 
 export const OptionPopover = defineComponent<{}>((_, { slots, expose }) => {
@@ -48,12 +49,5 @@ export const OptionCheckbox: FunctionalComponent<CheckboxProps> = ({ modelValue,
     </Flex>
 )
 
-export const OptionLink: FunctionalComponent<{ href: string, icon?: Component }> = ({ href, icon }) => (
-    <ElLink
-        href={href}
-        target='_blank'
-        style={{ '--el-link-text-color': 'unset', '--el-link-hover-text-color': 'unset' }}
-    >
-        {icon ? h(icon) : <OptionIcon />}
-    </ElLink>
-)
+export const OptionLink: FunctionalComponent<{ href: string, icon?: Component }> = ({ href, icon }) =>
+    <Link href={href} target='_blank' class='text-inherit! hover:text-inherit!' icon={icon ?? OptionIcon} />

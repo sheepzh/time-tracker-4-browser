@@ -4,13 +4,15 @@ import { addSite, listSites } from '@api/sw/site'
 import { ArrowDown, Check, CirclePlus, EditPen } from '@element-plus/icons-vue'
 import { useOperation, useRequest, useSwitch } from '@hooks'
 import { Asterisk, Merge, Website } from '@pages/icons'
+import { Icon } from '@pages/ui'
 import { t } from '@popup/locale'
 import { getAppPageUrl } from '@util/constant/url'
 import { extractHostname, extractSubpages } from '@util/pattern'
 import { isSameSite } from '@util/site'
 import {
-    ElButton, ElDialog, ElDropdown, ElDropdownItem, ElDropdownMenu, ElIcon, ElOption, ElSelect, type SelectInstance,
-    useLocale,
+    ElButton, ElDialog, ElDropdown, ElDropdownItem, ElDropdownMenu,
+    ElOption, ElSelect, type SelectInstance,
+    useLocale
 } from 'element-plus'
 import { type Component, computed, defineComponent, ref, type Ref } from 'vue'
 import { useSite } from '../context'
@@ -83,7 +85,7 @@ const Dropdown = defineComponent<{}>(() => {
         <ElDropdown
             v-show={trackable.value}
             v-slots={{
-                default: () => <ElIcon><ArrowDown /></ElIcon>,
+                default: () => <Icon><ArrowDown /></Icon>,
                 dropdown: () => (
                     <ElDropdownMenu>
                         {sites.value.map(s => (

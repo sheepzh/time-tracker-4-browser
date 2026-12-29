@@ -9,7 +9,8 @@ import { useAnalysisTarget } from "@app/components/Analysis/context"
 import { labelOfHostInfo } from "@app/components/Analysis/util"
 import { useCategory } from '@app/context'
 import { t } from '@app/locale'
-import { Flex, Img } from '@pages/components'
+import { Flex } from '@pages/components'
+import { Img } from '@pages/ui'
 import { CATE_NOT_SET_ID } from '@util/site'
 import { ElTag } from "element-plus"
 import { computed, defineComponent, FunctionalComponent, type StyleValue } from "vue"

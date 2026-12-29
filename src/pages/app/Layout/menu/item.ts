@@ -18,7 +18,7 @@ import { type Component } from 'vue'
 
 export type MenuItem = {
     title: I18nKey
-    icon: Component | string
+    icon: Component
     /**
      * Whether to support mobile
      *

@@ -1,19 +1,12 @@
 import { t } from '@app/locale'
-import { ArrowDown, Filter } from '@element-plus/icons-vue'
-import { useShadow, useSwitch } from '@hooks'
-import { Flex } from '@pages/components'
+import { useShadow } from '@hooks'
+import { Button, Form, FormItem, Input, Select } from '@pages/ui'
 import { MILL_PER_HOUR, MILL_PER_MINUTE } from '@util/day'
 import { DURATION_CONFIG, type DurationUnit } from '@util/duration'
-import { ElBadge, ElButton, ElForm, ElFormItem, ElInput, ElPopover, ElSelect } from 'element-plus'
-import { computed, type CSSProperties, defineComponent, type FunctionalComponent, ref, watch } from 'vue'
+import { defineComponent, type FunctionalComponent, ref, watch } from 'vue'
+import { useRecord } from '../context'
 
 type Value = Tuple<number | undefined, 2>
-
-type Props = {
-    time?: Value
-    focus?: Value
-    onChange?: (time?: Value, focus?: Value) => void
-}
 
 const PRECISIONS: Record<DurationUnit, number> = {
     h: 2,
@@ -63,7 +56,6 @@ const parseInitial = (defaultValue?: Value): Initial => {
     return { start: mill2Str(unit, start), end: mill2Str(unit, end), unit }
 }
 
-const INPUT_STYLE: CSSProperties = { width: '70px' }
 type FocusRangeInputInstance = { clear: NoArgCallback }
 
 const FocusRangeInput = defineComponent<ModelValue<Value | undefined>>((props, { expose }) => {
@@ -92,123 +84,83 @@ const FocusRangeInput = defineComponent<ModelValue<Value | undefined>>((props, {
     })
 
     return () => <>
-        <ElInput
+        <Input
             size='small'
             modelValue={start.value}
-            onInput={v => start.value = cleanInput(v, PRECISIONS[unit.value])}
-            style={INPUT_STYLE}
+            onChange={v => start.value = cleanInput(v, PRECISIONS[unit.value])}
+            class='w-18'
             placeholder='0'
         />
         &ensp;-&ensp;
-        <ElInput
+        <Input
             size='small'
             modelValue={end.value}
-            onInput={v => end.value = cleanInput(v, PRECISIONS[unit.value])}
-            style={INPUT_STYLE}
+            onChange={v => end.value = cleanInput(v, PRECISIONS[unit.value])}
+            class='w-18'
             placeholder='∞'
         />
         &ensp;
-        <ElSelect
+        <Select
             size='small'
             options={Object.entries(DURATION_CONFIG).map(([value, { unit: label }]) => ({ label, value }))}
             modelValue={unit.value}
-            onChange={v => unit.value = v}
-            style={{ width: '60px' }}
+            onChange={v => unit.value = v as DurationUnit}
+            class='w-15'
         />
     </>
 }, { props: ['modelValue', 'onChange'] })
 
 const TimeRangeInput: FunctionalComponent<ModelValue<Value | undefined>> = ({ modelValue, onChange }) => <>
-    <ElInput
+    <Input
         size='small'
-        modelValue={modelValue?.[0]}
-        onInput={v => onChange?.([str2Int(cleanInput(v)), modelValue?.[1]])}
-        style={INPUT_STYLE}
+        modelValue={modelValue?.[0]?.toString() ?? ''}
+        onChange={v => onChange?.([str2Int(cleanInput(v)), modelValue?.[1]])}
+        class='w-18'
         placeholder='0'
     />
     &ensp;-&ensp;
-    <ElInput
+    <Input
         size='small'
-        modelValue={modelValue?.[1]}
-        onInput={v => onChange?.([modelValue?.[0], str2Int(cleanInput(v))])}
-        style={INPUT_STYLE}
+        modelValue={modelValue?.[1]?.toString() ?? ''}
+        onChange={v => onChange?.([modelValue?.[0], str2Int(cleanInput(v))])}
+        class='w-18'
         placeholder='∞'
     />
 </>
 
-const BTN_STYLE: CSSProperties = { padding: '8px' }
-const Button: FunctionalComponent<{ handleClick?: NoArgCallback, popup: boolean, filtered: boolean }> = props => {
-    const { handleClick, popup, filtered } = props
-    const button = <ElButton plain icon={popup ? ArrowDown : Filter} style={BTN_STYLE} onClick={handleClick} />
-    return filtered ? <ElBadge isDot>{button}</ElBadge> : button
-}
-
-const RangeFilter = defineComponent<Props>(props => {
-    const [time, setTime, resetTime] = useShadow(() => props.time)
-    const [focus, setFocus, resetFocus] = useShadow(() => props.focus)
-    const filtered = computed(() => {
-        const { focus, time } = props
-        return (focus?.[0] ?? focus?.[1] ?? time?.[0] ?? time?.[1]) !== undefined
-    })
-    const [visible, , close, toggle] = useSwitch(false)
+const RangeFilter = defineComponent<{ onClose?: NoArgCallback }>(props => {
+    const { filter } = useRecord()
+    const [time, setTime] = useShadow(() => filter.timeRange)
+    const [focus, setFocus] = useShadow(() => filter.focusRange)
 
     const focusInput = ref<FocusRangeInputInstance>()
 
-    const onClear = () => {
-        setFocus([undefined, undefined])
-        setTime([undefined, undefined])
-        focusInput.value?.clear()
-    }
-
-    const onConfirm = () => {
-        props.onChange?.(time.value, focus.value)
-        close()
-    }
-
-    const onCancel = () => {
-        resetFocus()
-        resetTime()
-        close()
+    const emit = (time?: Tuple<number | undefined, 2>, focus?: Tuple<number | undefined, 2>) => {
+        filter.timeRange = time
+        filter.focusRange = focus
+        props.onClose?.()
     }
 
     return () => (
-        <ElPopover
-            visible={visible.value}
-            trigger='click'
-            width={320}
-            persistent={false}
-            v-slots={{
-                default: () => (
-                    <Flex column gap={10}>
-                        <ElForm labelWidth={80} labelPosition='left' size='small'>
-                            <ElFormItem label={t(msg => msg.item.focus)}>
-                                <FocusRangeInput ref={focusInput} modelValue={focus.value} onChange={setFocus} />
-                            </ElFormItem>
-                            <ElFormItem label={t(msg => msg.item.time)}>
-                                <TimeRangeInput modelValue={time.value} onChange={setTime} />
-                            </ElFormItem>
-                        </ElForm>
-                        <Flex justify='end'>
-                            <ElButton text size='small' onClick={onCancel}>
-                                {t(msg => msg.button.cancel)}
-                            </ElButton>
-                            <ElButton size='small' type='info' onClick={onClear}>
-                                {t(msg => msg.button.clear)}
-                            </ElButton>
-                            <ElButton size='small' type='primary' onClick={onConfirm}>
-                                {t(msg => msg.button.confirm)}
-                            </ElButton>
-                        </Flex>
-                    </Flex>
-                ),
-                reference: () => (
-                    <Flex align='center' justify='center'>
-                        <Button popup={visible.value} filtered={filtered.value} handleClick={toggle} />
-                    </Flex>
-                )
-            }}
-        />
+        <div class='flex flex-col gap-2.5'>
+            <Form labelClass='w-20' labelPosition='left' size='small'>
+                <FormItem label={t(msg => msg.item.focus)}>
+                    <FocusRangeInput ref={focusInput} modelValue={focus.value} onChange={setFocus} />
+                </FormItem>
+                <FormItem label={t(msg => msg.item.time)}>
+                    <TimeRangeInput modelValue={time.value} onChange={setTime} />
+                </FormItem>
+            </Form>
+            <div class='flex justify-end'>
+                <Button size='small' onClick={() => emit(undefined, undefined)}>
+                    {t(msg => msg.button.clear)}
+                </Button>
+                <Button size='small' type='primary' onClick={() => emit(time.value, focus.value)}>
+                    {t(msg => msg.button.confirm)}
+                </Button>
+            </div>
+        </div>
     )
-}, { props: ['time', 'focus', 'onChange'] })
+}, { props: ['onClose'] })
 
 export default RangeFilter

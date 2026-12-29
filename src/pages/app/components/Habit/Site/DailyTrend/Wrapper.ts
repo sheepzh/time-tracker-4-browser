@@ -5,7 +5,7 @@ import { EchartsWrapper } from '@hooks'
 import { cvt2LocaleDate, fmtDur } from '@pages/util/time'
 import { groupBy, sum } from "@util/array"
 import DateIterator from '@util/date-iterator'
-import type { StatRange } from '@util/day'
+import type { DayRange } from '@util/day'
 import { getHost } from "@util/stat"
 import type {
     ComposeOption, GridComponentOption, LegendComponentOption, LineSeriesOption, LinearGradientObject,
@@ -37,7 +37,7 @@ const TITLE = t(msg => msg.habit.site.trend.title)
 
 export type BizOption = {
     rows: tt4b.stat.Row[]
-    dateRange: StatRange
+    dateRange: DayRange
     timeFormat: tt4b.ui.TimeFormat
 }
 

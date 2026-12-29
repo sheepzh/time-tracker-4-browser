@@ -1,4 +1,4 @@
-import { type ShallowRef, shallowRef } from 'vue'
+import { type ShallowRef, shallowRef, watch } from 'vue'
 import { useMounted } from './useMounted'
 
 export function useDocumentVisibility(): Readonly<ShallowRef<DocumentVisibilityState>> {
@@ -14,3 +14,6 @@ export function useDocumentVisibility(): Readonly<ShallowRef<DocumentVisibilityS
 
     return visibility
 }
+
+export const onDocVisible = (callback: NoArgCallback) =>
+    watch(useDocumentVisibility(), val => val === 'visible' && callback())

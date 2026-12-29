@@ -6,17 +6,18 @@
  */
 import { isAllowedFileSchemeAccess } from "@api/chrome/runtime"
 import { sendMsg2Runtime } from '@api/sw/common'
+import { OptionItem, OptionLines, OptionTag, OptionTooltip } from '@app/components/Option/components'
+import type { CategoryInstance } from '@app/components/Option/types'
+import { useOption } from "@app/components/Option/useOption"
 import { locale, t, tWeekDays } from '@app/locale'
 import { useDayOffset, useManualRequest, usePermissionCheck, useRequest } from '@hooks'
+import { Message, Tooltip } from '@pages/ui'
 import { rotate } from "@util/array"
 import { IS_FIREFOX, IS_MOBILE } from "@util/constant/environment"
 import { DEFAULT_TRACKING } from "@util/constant/option"
 import { MILL_PER_SECOND } from '@util/day'
-import { ElMessage, ElMessageBox, ElSelect, ElSwitch, ElTimePicker, ElTooltip } from "element-plus"
+import { ElMessageBox, ElSelect, ElSwitch, ElTimePicker } from "element-plus"
 import { computed, defineComponent } from "vue"
-import { OptionItem, OptionLines, OptionTag, OptionTooltip } from '../../components'
-import type { CategoryInstance } from '../../types'
-import { useOption } from "../../useOption"
 import DataPassword from "./DataPassword"
 
 const ALL_STORAGES: Record<tt4b.option.StorageType, string> = {
@@ -67,7 +68,7 @@ const _default = defineComponent((_props, ctx) => {
         const msg = t(msg => msg.option.tracking.storageConfirm, { type: ALL_STORAGES[type] })
         ElMessageBox.confirm(msg, { type: 'warning' })
             .then(() => changeStorageType(type))
-            .catch(() => ElMessage.info('Cancelled by user'))
+            .catch(() => Message.info('Cancelled by user'))
     }
 
     const interval = computed<number>({
@@ -136,7 +137,7 @@ const _default = defineComponent((_props, ctx) => {
                     localFileTime: () => <OptionTag>{t(msg => msg.option.tracking.localFileTime)}</OptionTag>,
                     default: () => fileAccess.value || IS_FIREFOX
                         ? <ElSwitch modelValue={option.countLocalFiles} onChange={val => option.countLocalFiles = !!val} />
-                        : <ElTooltip
+                        : <Tooltip
                             placement="top"
                             v-slots={{
                                 content: () => t(msg => msg.option.tracking.fileAccessDisabled),

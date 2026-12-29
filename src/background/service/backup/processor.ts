@@ -7,7 +7,7 @@
 
 import syncDb from "@db/backup-database"
 import statDb from "@db/stat-database"
-import { StatRange } from '@util/day'
+import { DayRange } from '@util/day'
 import optionHolder from "../components/option-holder"
 import { getCid, updateBackUpTime } from "../meta-service"
 import GistCoordinator from "./gist/coordinator"
@@ -142,7 +142,7 @@ class Processor {
         const { auth, ext, type, coordinator } = authRes
 
         const { start, end, specCid, excludeLocal } = param
-        const range = StatRange.parse(start, end)
+        const range = DayRange.parse(start, end)
         if (!range) return []
         let localCid = await getCid()
         // 1. init context

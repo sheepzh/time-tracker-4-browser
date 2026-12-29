@@ -1,3 +1,4 @@
+import { useApp } from '@cs/limit/modal/context'
 import type { FocusReason } from '@cs/limit/types'
 import { fmtDuration, t } from '@cs/locale'
 import { Flex } from '@pages/components'
@@ -5,7 +6,6 @@ import { MILL_PER_SECOND } from '@util/day'
 import { matchUrl } from '@util/limit'
 import { ElDescriptions, ElDescriptionsItem, ElTag } from 'element-plus'
 import { defineComponent } from 'vue'
-import { useApp } from '../../context'
 import { useDescriptions } from '../common'
 
 const Reason = defineComponent<{ value: FocusReason }>(props => {

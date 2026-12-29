@@ -8,22 +8,11 @@
 import { checkAuth, getLastBackUp, syncData } from "@api/sw/backup"
 import { dateTimeFmt, t } from '@app/locale'
 import { Operation, UploadFilled } from "@element-plus/icons-vue"
-import { css } from '@emotion/css'
 import { useManualRequest, useRequest } from "@hooks"
-import { Flex } from '@pages/components'
-import { ElButton, ElDivider, ElMessage, ElText, useNamespace } from "element-plus"
-import { defineComponent, type StyleValue } from "vue"
+import { Button, Divider, Message, Typo } from '@pages/ui'
+import { defineComponent } from "vue"
 import Clear from "./Clear"
 import Download from "./Download"
-
-const useStyle = () => {
-    const buttonNs = useNamespace('button')
-    return css`
-        .${buttonNs.b()}+.${buttonNs.b()} {
-            margin-inline-start: 0px;
-        }
-    `
-}
 
 const TIME_FMT = dateTimeFmt()
 
@@ -34,37 +23,35 @@ const _default = defineComponent<{ type: tt4b.backup.Type }>(props => {
     const { refresh: handleBackup } = useManualRequest(syncData, {
         loadingText: "Doing backup....",
         onSuccess: errorMsg => {
-            if (errorMsg) return ElMessage.error(errorMsg)
-            ElMessage.success('Successfully!')
+            if (errorMsg) return Message.error(errorMsg)
+            Message.success('Successfully!')
             refreshLastTime()
         },
     })
 
     const { refresh: handleTest } = useManualRequest(checkAuth, {
         loadingText: "Please wait....",
-        onSuccess: err => err ? ElMessage.error(err) : ElMessage.success("Valid!"),
+        onSuccess: err => err ? Message.error(err) : Message.success("Valid!"),
     })
 
-    const footerCls = useStyle()
-
     return () => <>
-        <ElDivider />
-        <Flex gap={12} wrap class={footerCls}>
-            <ElButton type="primary" icon={Operation} onClick={handleTest}>
+        <Divider />
+        <div class='flex gap-3 flex-wrap'>
+            <Button type="primary" icon={Operation} onClick={handleTest}>
                 {t(msg => msg.button.test)}
-            </ElButton>
+            </Button>
             <Clear />
             <Download />
-            <ElButton type="primary" icon={UploadFilled} onClick={handleBackup}>
+            <Button type="primary" icon={UploadFilled} onClick={handleBackup}>
                 {t(msg => msg.option.backup.operation)}
-            </ElButton>
-            <ElText v-show={!!lastTime.value} style={{ marginInlineStart: "8px" } satisfies StyleValue}>
+            </Button>
+            <Typo v-show={!!lastTime.value} class='ms-2'>
                 {t(
                     msg => msg.option.backup.lastTimeTip,
                     { lastTime: (lastTime.value && TIME_FMT.format(lastTime.value)) ?? '' }
                 )}
-            </ElText>
-        </Flex>
+            </Typo>
+        </div>
     </>
 }, { props: ['type'] })
 

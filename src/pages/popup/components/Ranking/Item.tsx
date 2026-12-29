@@ -1,16 +1,17 @@
 import { createTab } from "@api/chrome/tab"
 import { Mouse, Timer } from "@element-plus/icons-vue"
 import { useTabGroups } from "@hooks"
-import { Flex, TooltipWrapper } from '@pages/components'
-import { cvtGroupColor } from '@pages/util/style'
+import { Flex } from '@pages/components'
+import { cvtGroupColor } from '@pages/styles/variable'
+import { Icon, Tooltip } from '@pages/ui'
 import { fmtDur } from '@pages/util/time'
 import { calJumpUrl } from "@popup/components/stat/common"
 import { useCateNameMap } from "@popup/context"
 import { ptFmt, t } from '@popup/locale'
 import { isRemainHost } from "@util/constant/remain-host"
-import { type StatRange } from '@util/day'
+import { type DayRange } from '@util/day'
 import { getGroupName, getIconUrl, isCate, isGroup, isNormalSite, isSite } from "@util/stat"
-import { ElAvatar, ElCard, ElIcon, ElLink, ElProgress, ElTag, ElText } from "element-plus"
+import { ElAvatar, ElCard, ElLink, ElProgress, ElTag, ElText } from "element-plus"
 import { computed, defineComponent, type StyleValue } from "vue"
 import { useStatQuery } from '../stat/context'
 
@@ -53,8 +54,8 @@ const Title = defineComponent<TitleProps>(props => {
     const url = computed(() => calJumpUrl(props.value, props.date, query.dimension))
 
     return () => (
-        <TooltipWrapper
-            usePopover={!!nameAndTooltip.value[1]}
+        <Tooltip
+            disabled={!nameAndTooltip.value[1]}
             offset={4}
             placement="top"
             v-slots={{ content: () => nameAndTooltip.value[1] }}
@@ -62,7 +63,7 @@ const Title = defineComponent<TitleProps>(props => {
             <ElLink style={TITLE_STYLE} onClick={() => url.value && createTab(url.value)}>
                 {nameAndTooltip.value[0]}
             </ElLink>
-        </TooltipWrapper>
+        </Tooltip>
     )
 }, { props: ['value', 'date', 'displaySiteName'] })
 
@@ -83,7 +84,7 @@ type ItemProps = {
     value: tt4b.stat.Row
     max?: number
     total?: number
-    date?: StatRange
+    date?: DayRange
     displaySiteName?: boolean
     onJump?: NoArgCallback
 }
@@ -156,15 +157,15 @@ const Item = defineComponent<ItemProps>(props => {
                     <Flex column justify="space-around" flex={1}>
                         <Flex justify="space-between" width="100%" cursor="unset">
                             <ElText type={query.dimension === 'time' ? 'primary' : 'info'} size="small">
-                                <ElIcon>
+                                <Icon>
                                     <Mouse />
-                                </ElIcon>
+                                </Icon>
                                 {props.value?.time ?? 0}
                             </ElText>
                             <ElText type={query.dimension === 'focus' ? 'primary' : 'info'} size="small">
-                                <ElIcon>
+                                <Icon>
                                     <Timer />
-                                </ElIcon>
+                                </Icon>
                                 {fmtDur(props.value?.focus ?? 0, { format: "auto" })}
                             </ElText>
                         </Flex>

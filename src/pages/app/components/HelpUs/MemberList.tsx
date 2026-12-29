@@ -8,8 +8,8 @@
 import { getMembers } from "@api/crowdin"
 import { t } from '@app/locale'
 import { useRequest } from '@hooks'
-import { Box, Flex, Img } from '@pages/components'
-import { ElDivider } from "element-plus"
+import { Box, Flex } from '@pages/components'
+import { Divider, Img } from '@pages/ui'
 import { defineComponent } from "vue"
 
 const _default = defineComponent(() => {
@@ -19,7 +19,7 @@ const _default = defineComponent(() => {
     })
     return () => (
         <Box marginTop={10}>
-            <ElDivider>{t(msg => msg.helpUs.contributors)} ({list.value?.length ?? '-'})</ElDivider>
+            <Divider label={`${t(msg => msg.helpUs.contributors)} (${list.value?.length ?? '-'})`} />
             <Flex wrap gap={15} justify="space-around" marginInline="auto" paddingBlock={5}>
                 {list.value?.map(({ avatarUrl, username }, idx, arr) => (
                     <a
@@ -29,7 +29,7 @@ const _default = defineComponent(() => {
                     >
                         <Img
                             src={avatarUrl} alt={username} title={username}
-                            style={{ width: '60px', height: '60px', borderRadius: '30px' }}
+                            class='size-15 rounded-[30px]'
                         />
                     </a>
                 ))}

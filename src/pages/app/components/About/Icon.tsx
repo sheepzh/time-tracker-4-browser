@@ -1,4 +1,4 @@
-import { type FunctionalComponent } from 'vue'
+import type { FunctionalComponent } from 'vue'
 
 export const Chrome: FunctionalComponent<{}> = () => (
     <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 63 63'>

@@ -5,13 +5,13 @@
  * https://opensource.org/licenses/MIT
  */
 import { dateFmt, t } from '@app/locale'
-import { isCalendarValue, parseValueOfFormatter, type CalendarValue } from "@app/util/echarts"
+import { getTooltipValue, isCalendarValue, type CalendarValue } from "@app/util/echarts"
 import { EchartsWrapper } from '@hooks'
-import { getCssVariable, getRegularTextColor, getSecondaryTextColor } from '@pages/util/style'
+import { getCssVariable, getRegularTextColor, getSecondaryTextColor } from '@pages/styles/variable'
 import { cvt2LocaleDate, fmtDur, getWeekDays } from '@pages/util/time'
 import { groupBy, toMap } from "@util/array"
 import DateIterator from '@util/date-iterator'
-import { type StatDay } from '@util/day'
+import { type Day } from '@util/day'
 import type {
     ComposeOption, EffectScatterSeriesOption, GridComponentOption, TitleComponentOption, TooltipComponentOption,
     VisualMapComponentOption,
@@ -82,7 +82,7 @@ function optionOf(
         tooltip: {
             borderWidth: 0,
             formatter: params => {
-                const value = parseValueOfFormatter(params)
+                const value = getTooltipValue(params)
                 if (!isCalendarValue(value) || !value[2]) return ''
                 const date = cvt2LocaleDate(value[3])
                 const time = fmtDur(value[2], { format })
@@ -124,7 +124,7 @@ function optionOf(
 }
 
 export type BizOption = {
-    today: StatDay
+    today: Day
     weekStart: tt4b.WeekStart
     rows: tt4b.stat.Row[]
     timeFormat: tt4b.ui.TimeFormat

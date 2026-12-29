@@ -5,7 +5,7 @@ import { useDayOffset, useXsState } from '@hooks'
 import { Flex } from '@pages/components'
 import { fmtDur } from '@pages/util/time'
 import { sum } from "@util/array"
-import type { StatDay, StatRange } from '@util/day'
+import type { Day, DayRange } from '@util/day'
 import { getHost } from "@util/stat"
 import { computed, defineComponent } from "vue"
 import { useHabitFilter } from "../context"
@@ -24,7 +24,7 @@ type Result = {
     exclusiveToday4Average: boolean
 }
 
-const computeSummary = (rows: tt4b.stat.Row[], dateRange: StatRange, today: StatDay): Result => {
+const computeSummary = (rows: tt4b.stat.Row[], dateRange: DayRange, today: Day): Result => {
     const [averageLen, exclusiveToday4Average, exclusiveDate] = computeAverageLen(dateRange, today)
     const totalFocus = sum(rows.map(r => r.focus))
     const totalFocus4Average = exclusiveDate ? sum(rows.filter(r => r.date !== exclusiveDate).map(r => r.focus)) : totalFocus

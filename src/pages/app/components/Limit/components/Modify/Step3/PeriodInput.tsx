@@ -11,10 +11,11 @@ import { css } from '@emotion/css'
 import { useState, useSwitch, useXsState } from '@hooks'
 import { Flex } from '@pages/components'
 import { Forbidden } from '@pages/icons'
+import { Tooltip } from '@pages/ui'
 import { period2Str } from '@pages/util/limit'
 import { MILL_PER_HOUR } from '@util/day'
 import { dateMinute2Idx, FULL_PERIOD, isInPeriod } from "@util/limit"
-import { ElButton, ElTag, ElTimePicker, ElTooltip, useNamespace } from "element-plus"
+import { ElButton, ElTag, ElTimePicker, useNamespace } from "element-plus"
 import { type StyleValue, computed, defineComponent } from "vue"
 
 const BUTTON_STYLE: StyleValue = {
@@ -224,7 +225,7 @@ const PeriodInput = defineComponent<ModelValue<tt4b.limit.Period[]>>(props => {
                     onClick={handleSave}
                     style={{ ...BUTTON_STYLE, borderRadius: 0 } satisfies StyleValue}
                 />
-                <ElTooltip
+                <Tooltip
                     placement="top"
                     content={t(msg => msg.calendar.range.allTime)}
                 >
@@ -235,7 +236,7 @@ const PeriodInput = defineComponent<ModelValue<tt4b.limit.Period[]>>(props => {
                         style={BUTTON_STYLE}
                         aria-label={t(msg => msg.calendar.range.allTime)}
                     />
-                </ElTooltip>
+                </Tooltip>
             </Flex>
             <Flex>
                 <ElButton
@@ -249,7 +250,7 @@ const PeriodInput = defineComponent<ModelValue<tt4b.limit.Period[]>>(props => {
                     {t(msg => msg.button.create)}
                 </ElButton>
             </Flex>
-        </Flex>
+        </Flex >
     )
 }, { props: ['modelValue', 'onChange'] })
 

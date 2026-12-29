@@ -5,52 +5,41 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { Flex, Img } from '@pages/components'
+import { Monitor } from '@element-plus/icons-vue'
+import { Icon, Img, Link } from '@pages/ui'
 import { IS_SAFARI } from "@util/constant/environment"
-import { isRemainHost } from "@util/constant/remain-host"
-import { ElLink } from "element-plus"
-import { computed, defineComponent, type StyleValue } from "vue"
+import { isRemainHost } from '@util/constant/remain-host'
+import type { FunctionalComponent } from 'vue'
 
 type Props = {
     value: tt4b.site.SiteKey
     iconUrl?: string
+    hideIcon?: boolean
     clickable?: boolean
 }
 
-const HostAlert = defineComponent<Props>(props => {
-    const clickable = computed(() => {
-        const { clickable = true, value: { host, type } = {} } = props
-        return !!clickable && type === 'normal' && !!host && !isRemainHost(host)
-    })
-    const href = computed(() => clickable.value ? `http://${props.value.host}` : '')
-    const target = computed(() => clickable.value ? '_blank' : '')
-    const style = computed<StyleValue>(() => ({ cursor: clickable.value ? "cursor" : "default" }))
-    return () => <div style={{ wordBreak: "break-all" }}>
-        {IS_SAFARI ? (
-            <ElLink
-                href={href.value}
-                target={target.value}
-                underline={clickable.value ? "hover" : "never"}
-                style={style.value}
+const HostAlert: FunctionalComponent<Props> = ({ clickable = true, value: { host, type }, hideIcon, iconUrl }) => {
+    const canClick = clickable && type === 'normal' && host && !isRemainHost(host)
+    return (
+        <div class='inline-flex break-all min-w-0 gap-1 align-baseline'>
+            <div
+                v-show={!hideIcon && !IS_SAFARI}
+                class='inline-flex justify-center flex-wrap align-baseline shrink-0 size-3 relative top-0.75'
             >
-                {props.value?.host}
-            </ElLink>
-        ) : (
-            <Flex justify="center" align="center" gap={3}>
-                <ElLink
-                    href={href.value}
-                    target={target.value}
-                    underline={clickable.value ? "hover" : "never"}
-                    style={style.value}
-                >
-                    {props.value?.host}
-                </ElLink>
-                <Flex align="center">
-                    <Img src={props.iconUrl} size={12} />
-                </Flex>
-            </Flex>
-        )}
-    </div>
-}, { props: ['clickable', 'iconUrl', 'value'] })
+                <Img src={iconUrl} class='size-full object-contain inline'>
+                    <Icon><Monitor /></Icon>
+                </Img>
+            </div>
+            <Link
+                href={canClick ? `http://${host}` : undefined}
+                target={canClick ? '_blank' : undefined}
+                underline={canClick ? 'hover' : 'never'}
+                class={canClick ? 'cursor-pointer' : 'cursor-default!'}
+            >
+                {host}
+            </Link>
+        </div>
+    )
+}
 
 export default HostAlert

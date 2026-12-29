@@ -1,9 +1,10 @@
 import { listSites } from '@api/sw/site'
 import { useRequest } from '@hooks'
-import { Flex } from '@pages/components'
+import { Box, Flex } from '@pages/components'
+import { Message } from '@pages/ui'
 import { EXCLUDING_PREFIX } from '@util/constant/remain-host'
 import { judgeVirtualFast } from '@util/pattern'
-import { ElAutocomplete, ElMessage, ElScrollbar, ElTag, ElText, type AutocompleteInstance, type TagProps } from 'element-plus'
+import { ElAutocomplete, ElScrollbar, ElTag, ElText, type AutocompleteInstance, type TagProps } from 'element-plus'
 import { computed, defineComponent, nextTick, ref, type FunctionalComponent, type StyleValue } from 'vue'
 import { cvtPxScale } from './common'
 
@@ -76,7 +77,7 @@ const AUTOCOMPLETE_STYLE: StyleValue = {
 }
 
 const TagList: FunctionalComponent<{ list: string[], onRemove: ArgCallback<string> }> = ({ list, onRemove }) => (
-    <div v-show={list.length} style={{ minHeight: 0, overflow: 'hidden' }}>
+    <Box v-show={list.length} minHeight style={{ overflow: 'hidden' }}>
         <ElScrollbar height="100%">
             <Flex width="100%" wrap gap={4}>
                 {list.map(url => (
@@ -91,7 +92,7 @@ const TagList: FunctionalComponent<{ list: string[], onRemove: ArgCallback<strin
                 ))}
             </Flex>
         </ElScrollbar>
-    </div>
+    </Box>
 )
 
 type CondEditorProps = ModelValue<string[]> & {
@@ -127,7 +128,7 @@ export default defineComponent<CondEditorProps>((props, ctx) => {
         const cleaned = cleanCond(url) ?? url.trim()
         if (!cleaned) return
         if (list.value.includes(cleaned)) {
-            ElMessage.warning('URL added already')
+            Message.warning('URL added already')
             return
         }
         props.onChange?.([...list.value, cleaned])

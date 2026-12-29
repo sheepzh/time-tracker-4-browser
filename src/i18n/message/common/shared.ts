@@ -7,6 +7,7 @@ export type SharedMessage = {
     }
     cate: {
         notSet: string
+        filterOrCreate: string
     }
     limit: {
         daily: string
@@ -27,6 +28,7 @@ export type SharedMessage = {
         tip: string
         durationLabel: string
     }
+    nSelected: string
 }
 
 const sharedMessages = resource satisfies Messages<SharedMessage>

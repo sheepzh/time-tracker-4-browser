@@ -2,6 +2,7 @@ import {
     APP_LIMIT_ROUTE, APP_SITE_ANALYSIS_ROUTE, type AppLimitQuery, type AppSiteAnalysisQuery,
 } from '@/shared/route'
 import { trySendMsg2Runtime } from '@api/sw/common'
+import { useApp, useRule } from '@cs/limit/modal/context'
 import { t } from "@cs/locale"
 import { Plus, Timer } from "@element-plus/icons-vue"
 import { Flex } from '@pages/components'
@@ -12,7 +13,6 @@ import { MILL_PER_SECOND } from '@util/day'
 import { meetTimeLimit } from '@util/limit'
 import { ElButton } from "element-plus"
 import { computed, defineComponent, toRaw } from "vue"
-import { useApp, useRule } from '../../context'
 import { useLimitReason } from './context'
 
 const _default = defineComponent(() => {

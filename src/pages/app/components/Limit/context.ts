@@ -4,10 +4,10 @@ import { deleteLimits, listLimits, updateLimits } from "@api/sw/limit"
 import { t } from '@app/locale'
 import type { LimitQuery } from '@app/router/constants'
 import { useDocumentVisibility, useOperation, useProvide, useProvider, useRequest } from '@hooks'
+import { Message, MessageBox } from '@pages/ui'
 import { judgeVerificationRequired, processVerification } from '@pages/util/limit'
 import { queryInt, queryStr, type MakeRouteQuery } from '@pages/util/route'
-import { StatDay } from '@util/day'
-import { ElMessage, ElMessageBox } from "element-plus"
+import { Day } from '@util/day'
 import { createStringUnionGuard } from 'typescript-guard'
 import { computed, onMounted, reactive, ref, shallowRef, toRaw, watch, type ShallowRef } from "vue"
 import { useRoute, useRouter } from 'vue-router'
@@ -49,7 +49,7 @@ const initialQuery = () => {
 const batchJudge = async (items: tt4b.limit.Item[]): Promise<boolean> => {
     if (!items?.length) return false
     const { limitDelayDuration, limitLevel, dayStart } = await getOption()
-    const today = StatDay.today(dayStart)
+    const today = Day.today(dayStart)
     for (const item of items) {
         if (!item) continue
         let needVerify = await judgeVerificationRequired(item, limitDelayDuration, today)
@@ -106,7 +106,7 @@ export const initLimitContext = () => {
     const remove = useOperation(async (row: tt4b.limit.Item) => {
         await verifyCanModify(row)
         const message = t(msg => msg.limit.message.deleteConfirm, { name: row.name })
-        await ElMessageBox.confirm(message)
+        await MessageBox.confirm(message)
         await deleteLimits([row.id])
     }, { onSuccess: refresh })
 
@@ -114,19 +114,19 @@ export const initLimitContext = () => {
 
     const selectedAndThen = (then: ArgCallback<tt4b.limit.Item[]>): void => {
         const list = selected.value
-        if (!list.length) return void ElMessage.info('No limit rule selected')
+        if (!list.length) return void Message.info('No limit rule selected')
         then(list)
     }
 
     const onBatchSuccess = () => {
-        ElMessage.success(t(msg => msg.operation.successMsg))
+        Message.success(t(msg => msg.operation.successMsg))
         refresh()
     }
 
     const handleBatchDelete = (list: tt4b.limit.Item[]) => {
         const names = list.map(item => item.name ?? item.id).join(', ')
         verifyCanModify(...list)
-            .then(() => ElMessageBox.confirm(t(msg => msg.limit.message.deleteConfirm, { name: names }), { type: "warning" }))
+            .then(() => MessageBox.confirm(t(msg => msg.limit.message.deleteConfirm, { name: names }), { type: "warning" }))
             .then(() => deleteLimits(list.map(item => item.id)))
             .then(onBatchSuccess)
             .catch(() => { })
@@ -170,7 +170,7 @@ export const initLimitContext = () => {
         try {
             if (newVal) {
                 const msg = t(msg => msg.limit.message.lockConfirm)
-                await ElMessageBox.confirm(msg, { type: 'warning' })
+                await MessageBox.confirm(msg, { type: 'warning' })
             } else {
                 await verifyCanModify(row)
             }

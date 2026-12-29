@@ -1,7 +1,7 @@
+import { ContentContainer } from '@app/Layout/Content'
 import { t } from '@app/locale'
 import { ElCard, ElOption, ElSelect } from "element-plus"
 import { defineComponent, h } from "vue"
-import ContentContainer from '../common/ContentContainer'
 import { CATE_CONFIG } from './categories'
 import { useCategory } from "./useCategory"
 

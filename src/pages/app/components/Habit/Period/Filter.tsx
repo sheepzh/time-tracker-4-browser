@@ -5,20 +5,18 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { SelectFilter } from '@app/components/common/filter'
 import { t } from '@app/locale'
-import { Flex } from '@pages/components'
-import { ElRadioButton, ElRadioGroup } from 'element-plus'
+import { RadioButton, RadioGroup, Select, type SelectOption } from '@pages/ui'
 import { defineComponent } from 'vue'
 import { usePeriod } from './context'
-import { type ChartType, isChartType, isPeriodSize, type PeriodSize } from './types'
+import { type ChartType, isChartType, isPeriodSize } from './types'
 
-const PERIODS: Record<PeriodSize, string> = {
-    1: t(msg => msg.habit.period.sizes.fifteen),
-    2: t(msg => msg.habit.period.sizes.halfHour),
-    4: t(msg => msg.habit.period.sizes.hour),
-    8: t(msg => msg.habit.period.sizes.twoHour),
-}
+const PERIODS: SelectOption[] = [
+    { value: 1, label: t(msg => msg.habit.period.sizes.fifteen) },
+    { value: 2, label: t(msg => msg.habit.period.sizes.halfHour) },
+    { value: 4, label: t(msg => msg.habit.period.sizes.hour) },
+    { value: 8, label: t(msg => msg.habit.period.sizes.twoHour) },
+]
 
 const CHARTS: Record<ChartType, string> = {
     average: t(msg => msg.habit.period.chartType.average),
@@ -30,22 +28,19 @@ const _default = defineComponent(() => {
     const { filter } = usePeriod()
 
     return () => (
-        <Flex justify="space-between">
-            <SelectFilter
-                modelValue={String(filter.periodSize)}
+        <div class='flex justify-between'>
+            <Select
+                modelValue={filter.periodSize}
                 options={PERIODS}
-                onChange={val => {
-                    const intVal = val && parseInt(val)
-                    isPeriodSize(intVal) && (filter.periodSize = intVal)
-                }}
+                onChange={val => isPeriodSize(val) && (filter.periodSize = val)}
             />
-            <ElRadioGroup
+            <RadioGroup
                 modelValue={filter.chartType}
                 onChange={val => isChartType(val) && (filter.chartType = val)}
             >
-                {Object.entries(CHARTS).map(([value, label]) => <ElRadioButton {...{ value, label }} />)}
-            </ElRadioGroup>
-        </Flex>
+                {Object.entries(CHARTS).map(([value, label]) => <RadioButton value={value}>{label}</RadioButton>)}
+            </RadioGroup>
+        </div>
     )
 })
 

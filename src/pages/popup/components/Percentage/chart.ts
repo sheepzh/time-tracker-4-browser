@@ -1,7 +1,8 @@
 import { getIconUrl } from "@api/chrome/runtime"
 import { createTab } from "@api/chrome/tab"
+import { getCssVariable, getInfoColor, getPrimaryTextColor, getSecondaryTextColor } from "@pages/styles/variable"
+import { Message } from '@pages/ui'
 import { generateQrCanvas } from "@pages/util/qrcode"
-import { getCssVariable, getInfoColor, getPrimaryTextColor, getSecondaryTextColor } from "@pages/util/style"
 import { fmtDur } from '@pages/util/time'
 import { calJumpUrl } from "@popup/components/stat/common"
 import { dateFmt, ptFmt, t } from '@popup/locale'
@@ -15,7 +16,6 @@ import { getGroupName, isGroup, isSite } from "@util/stat"
 import type { PieSeriesOption, TitleComponentOption, ToolboxComponentOption } from "echarts"
 import type { ECharts } from "echarts/core"
 import type { CallbackDataParams, TopLevelFormatterParams } from "echarts/types/dist/shared"
-import { ElMessage } from "element-plus"
 import type { StatQuery } from '../stat/context'
 import type { PercentageResult } from './types'
 
@@ -200,7 +200,7 @@ export function generateToolbox(getInstance: () => ECharts | undefined): Toolbox
                     if (!inst) return
                     saveWithWatermark(inst).catch(err => {
                         console.info("Save image error:", err)
-                        ElMessage.error('Could not save the image.')
+                        Message.error('Could not save the image.')
                     })
                 },
             },

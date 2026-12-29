@@ -6,8 +6,8 @@
  */
 
 import { getOption } from "@api/sw/option"
-import { createElApp } from '@pages/element-ui/app'
 import { processDarkMode } from '@pages/util/dark-mode'
+import { initApp } from '@pages/util/vue'
 import { initLocale } from "@popup/locale"
 import { FRAME_READY, isResponse, type FrameRequest } from "@popup/types"
 import Main from "./Main"
@@ -39,7 +39,7 @@ async function main() {
         el.id = 'app'
         document.body.append(el)
 
-        const app = await createElApp(Main)
+        const app = initApp(Main)
         initRouter(app)
         app.mount(el)
     } finally {

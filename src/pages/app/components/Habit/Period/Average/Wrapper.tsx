@@ -7,7 +7,7 @@
 import { dateFmt, t } from "@app/locale"
 import { getCompareColor, tooltipDot, tooltipFlexLine, tooltipSpaceLine } from "@app/util/echarts"
 import { EchartsWrapper } from "@hooks"
-import { getPrimaryTextColor, getSecondaryTextColor } from '@pages/util/style'
+import { getPrimaryTextColor, getSecondaryTextColor } from '@pages/styles/variable'
 import { fmtDur } from '@pages/util/time'
 import { MILL_PER_MINUTE } from '@util/day'
 import { MINUTE_PER_PERIOD } from "@util/period"

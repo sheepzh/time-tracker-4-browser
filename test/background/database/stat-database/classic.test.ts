@@ -1,11 +1,11 @@
 import { ClassicStatDatabase, parseImportData } from "@db/stat-database/classic"
 import type { StatCondition } from '@db/stat-database/types'
-import { StatDay } from '@util/day'
+import { Day } from '@util/day'
 import { resultOf } from "@util/stat"
 import { mockStorage } from '../../../__mock__/storage'
 
 let db: ClassicStatDatabase
-const now = StatDay.ofLabel(new Date())
+const now = Day.ofLabel(new Date())
 const nowStr = now.toString()
 const yesterday = now.prev()
 const yesterdayStr = yesterday.toString()

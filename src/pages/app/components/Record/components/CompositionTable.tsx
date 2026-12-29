@@ -6,9 +6,9 @@
  */
 
 import { ptFmt, t } from '@app/locale'
+import { Table, type ColumnOption } from '@pages/ui'
 import { sum } from "@util/array"
-import { ElTable, ElTableColumn } from "element-plus"
-import { type FunctionalComponent } from "vue"
+import type { FunctionalComponent } from "vue"
 
 type Row = {
     name: string
@@ -34,27 +34,24 @@ type Props = {
 }
 
 const CompositionTable: FunctionalComponent<Props> = ({ data, formatter }) => (
-    <div style={{ width: "400px" }}>
-        <ElTable data={computeRows(data)} size="small" border>
-            <ElTableColumn
-                label={t(msg => msg.record.remoteReading.table.client)}
-                formatter={({ name }: Row) => name}
-                align="center"
-                width={150}
-            />
-            <ElTableColumn
-                label={t(msg => msg.record.remoteReading.table.value)}
-                formatter={({ value }: Row) => formatter?.(value) ?? String(value)}
-                align="center"
-                width={150}
-            />
-            <ElTableColumn
-                label={t(msg => msg.record.remoteReading.table.percentage)}
-                align="center"
-                formatter={({ percent }: Row) => percent ?? ''}
-                width={100}
-            />
-        </ElTable>
+    <div class='w-100'>
+        <Table
+            data={computeRows(data)}
+            size='small'
+            columns={[{
+                label: t(msg => msg.record.remoteReading.table.client),
+                render: r => r.name,
+                width: 150,
+            }, {
+                label: t(msg => msg.record.remoteReading.table.value),
+                render: ({ value }) => formatter?.(value) ?? value,
+                width: 150,
+            }, {
+                label: t(msg => msg.record.remoteReading.table.percentage),
+                render: r => r.percent,
+                width: 100,
+            }] satisfies ColumnOption<Row>}
+        />
     </div>
 )
 

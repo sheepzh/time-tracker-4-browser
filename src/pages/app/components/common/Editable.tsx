@@ -7,14 +7,13 @@
 
 import { Check, Close, Edit } from "@element-plus/icons-vue"
 import { useShadow, useSwitch } from "@hooks"
-import { Flex } from '@pages/components'
-import { ElButton, ElIcon, ElInput, InputInstance } from "element-plus"
-import { defineComponent, nextTick, ref, type StyleValue, toRef, useSlots } from "vue"
+import { Button, Input } from '@pages/ui'
+import { stopPropagationAfter } from '@util/document'
+import { InputInstance } from "element-plus"
+import { defineComponent, nextTick, ref, toRef } from "vue"
 
-type Props = {
-    modelValue: string | undefined
+type Props = ModelValue<string | undefined> & {
     initialValue?: string | (() => (Awaitable<string | undefined>))
-    onChange?: (newVal: string | undefined) => void
 }
 
 /**
@@ -53,39 +52,32 @@ const Editable = defineComponent<Props>(props => {
         resetWithInitial()
         nextTick(() => input.value?.focus?.())
     }
-    const { label: labelSlot } = useSlots()
+
     return () => editing.value
-        ? <ElInput
+        ? <Input
             size="small"
+            class='w-full min-w-0'
             ref={input}
-            modelValue={inputVal.value}
-            onInput={val => inputVal.value = val?.trimStart()}
-            onKeydown={ev => handleKeydown(ev as KeyboardEvent)}
+            modelValue={inputVal.value ?? ''}
+            onChange={val => inputVal.value = val.trimStart()}
+            onKeydown={handleKeydown}
             v-slots={{
-                append: () => <>
-                    <ElButton
-                        icon={Close}
-                        onClick={handleCancel}
-                        style={{ marginInline: 0, paddingInline: '2px 4px' } satisfies StyleValue}
-                    />
-                    <ElButton
-                        icon={Check}
-                        onClick={handleSave}
-                        style={{ marginInline: 0, paddingInline: '4px 2px' } satisfies StyleValue}
-                    />
+                suffix: () => <>
+                    <Button icon={Close} size='small' effect='link' onClick={handleCancel} />
+                    <Button icon={Check} size='small' effect='link' onClick={handleSave} />
                 </>
             }}
         />
-        : <Flex justify="center" gap={4}>
-            {labelSlot
-                ? labelSlot(inputVal.value)
-                : inputVal.value && <span style={{ minWidth: 0, wordBreak: 'break-all' }}>{inputVal.value}</span>}
-            <Flex align="center" wrap="wrap" shrink={0} paddingTop={2} onClick={handleEdit}>
-                <ElIcon style={{ cursor: 'pointer', lineHeight: '17px' }}>
-                    <Edit />
-                </ElIcon>
-            </Flex>
-        </Flex>
+        : <span class='min-w-0 wrap-break-word text-center'>
+            {inputVal.value}
+            <Button
+                icon={Edit}
+                size='small'
+                effect='link'
+                class='ms-px translate-y-[-0.1em]'
+                onClick={ev => stopPropagationAfter(ev, handleEdit)}
+            />
+        </span>
 }, { props: ['initialValue', 'modelValue', 'onChange'] })
 
 export default Editable

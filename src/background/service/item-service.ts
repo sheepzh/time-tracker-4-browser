@@ -1,6 +1,6 @@
 import { isValidGroup } from "@api/chrome/tabGroups"
 import db from "@db/stat-database"
-import type { StatMap } from '@util/day'
+import type { DayMap } from '@util/day'
 import { resultOf } from "@util/stat"
 import { getToday } from './components/calendar'
 import optionHolder from "./components/option-holder"
@@ -27,13 +27,13 @@ export async function addFocusTime(context: ItemIncContext, focusTime: number): 
     countTabGroup && isValidGroup(groupId) && db.accumulateGroup(groupId, now, resultOf(focusTime, 0))
 }
 
-export async function addRunTime(host: string, dateTime: StatMap<number>) {
+export async function addRunTime(host: string, dateTime: DayMap<number>) {
     for (const [date, run] of dateTime) {
         await db.accumulate(host, date, { focus: 0, time: 0, run })
     }
 }
 
-export async function addMediaTime(host: string, dateTime: StatMap<number>) {
+export async function addMediaTime(host: string, dateTime: DayMap<number>) {
     for (const [date, media] of dateTime) {
         await db.accumulate(host, date, { focus: 0, time: 0, media })
     }

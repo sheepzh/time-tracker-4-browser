@@ -7,10 +7,9 @@
 
 import type { AppSiteAnalysisQuery } from '@/shared/route'
 import { listCateStats, listSiteStats } from "@api/sw/stat"
-import { isTimeFormat } from '@app/util/types'
 import { localRef, useProvide, useProvider, useRemoteValue, useRequest } from "@hooks"
 import { queryInt, queryStr, type MakeRouteQuery } from '@pages/util/route'
-import { isSiteType } from '@util/guard'
+import { isSiteType, isTimeFormat } from '@util/guard'
 import { extractHostname } from '@util/pattern'
 import { ref, type Ref } from "vue"
 import { useRoute, useRouter } from "vue-router"

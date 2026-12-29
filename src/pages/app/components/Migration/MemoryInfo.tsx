@@ -10,9 +10,10 @@ import { t } from '@app/locale'
 import { OPTION_ROUTE } from '@app/router/constants'
 import { useRequest } from '@hooks'
 import { Flex } from '@pages/components'
-import { getColor } from '@pages/util/style'
+import { getColor } from '@pages/styles/variable'
+import { Link } from '@pages/ui'
 import { getAppPageUrl } from '@util/constant/url'
-import { ElCard, ElLink, ElProgress, ElText } from "element-plus"
+import { ElCard, ElProgress, ElText } from "element-plus"
 import { computed, defineComponent, type StyleValue } from "vue"
 import { useDataMemory } from "./context"
 import DataManageAlert from './DataManageAlert'
@@ -70,12 +71,12 @@ const _default = defineComponent(() => {
                         {t(msg => msg.dataManage.usedMemoryAlert, { size: usedMb.value })}
                     </ElText>
                     {idbTipVisible.value && (
-                        <ElLink
+                        <Link
                             type='primary' underline
                             href={getAppPageUrl(OPTION_ROUTE, { i: 'tracking' })}
                         >
                             {t(msg => msg.dataManage.idbAlert)}
-                        </ElLink>
+                        </Link>
                     )}
                 </Flex>
             </Flex>

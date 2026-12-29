@@ -19,9 +19,7 @@
         "cate": {
             "name": "类目名称",
             "relatedMsg": "该类目已有 {siteCount} 个站点，无法删除",
-            "removeConfirm": "确认删除类目：{category}？",
-            "batchChange": "批量修改类目",
-            "batchDisassociate": "批量清除类目"
+            "removeConfirm": "确认删除类目：{category}？"
         },
         "form": {
             "emptyAlias": "请输入网站名称",
@@ -70,9 +68,7 @@
         "cate": {
             "name": "分類名稱",
             "relatedMsg": "此分類已與 {siteCount} 個網站建立關聯，無法刪除",
-            "removeConfirm": "確定要刪除「{category}」分類嗎？",
-            "batchChange": "變更分類",
-            "batchDisassociate": "解除分類關聯"
+            "removeConfirm": "確定要刪除「{category}」分類嗎？"
         },
         "form": {
             "emptyAlias": "請輸入網站名稱",
@@ -105,6 +101,7 @@
         }
     },
     "en": {
+        "autoFillAlias": "Auto-fill names",
         "genAliasConfirmMsg": "Whether to automatically complete site names in batches?",
         "column": {
             "type": "Site Type",
@@ -123,10 +120,9 @@
         },
         "cate": {
             "name": "Name",
+            "change": "Change category",
             "relatedMsg": "This category has been associated with {siteCount} sites and cannot be deleted",
-            "removeConfirm": "Confirm to delete category: {category}?",
-            "batchChange": "Change categories",
-            "batchDisassociate": "Disassociate categories"
+            "removeConfirm": "Confirm to delete category: {category}?"
         },
         "form": {
             "emptyAlias": "Please enter site name",
@@ -175,9 +171,7 @@
         "cate": {
             "name": "カテゴリ名",
             "relatedMsg": "このカテゴリは {siteCount} 個のサイトに関連付けられているため、削除できません",
-            "removeConfirm": "カテゴリ「{category}」を削除しますか?",
-            "batchChange": "カテゴリを変更する",
-            "batchDisassociate": "カテゴリの関連付けを解除する"
+            "removeConfirm": "カテゴリ「{category}」を削除しますか?"
         },
         "form": {
             "emptyAlias": "サイト名を入力してください",
@@ -225,9 +219,7 @@
         "cate": {
             "name": "Nome",
             "relatedMsg": "Esta categoria está associada a {siteCount} sites e não pode ser eliminada",
-            "removeConfirm": "Eliminar categoria: {category}?",
-            "batchChange": "Alterar categorias",
-            "batchDisassociate": "Desassociar categorias"
+            "removeConfirm": "Eliminar categoria: {category}?"
         },
         "form": {
             "emptyAlias": "Insira o nome do site",
@@ -279,9 +271,7 @@
         "cate": {
             "name": "Назва",
             "relatedMsg": "Цю категорію пов'язано з {siteCount} сайтами, тому її не можна видалити",
-            "removeConfirm": "Підтвердити видалення категорії: {category}?",
-            "batchChange": "Змінити категорії",
-            "batchDisassociate": "Роз'єднати категорії"
+            "removeConfirm": "Підтвердити видалення категорії: {category}?"
         },
         "form": {
             "emptyAlias": "Введіть назву сайту",
@@ -330,9 +320,7 @@
         "cate": {
             "name": "Nombre",
             "relatedMsg": "Esta categoría se ha asociado con {siteCount} sitios y no se puede eliminar",
-            "removeConfirm": "¿Confirmar para eliminar la categoría: {category}?",
-            "batchChange": "Cambiar categorías",
-            "batchDisassociate": "Disociar categorías"
+            "removeConfirm": "¿Confirmar para eliminar la categoría: {category}?"
         },
         "form": {
             "emptyAlias": "Por favor, ingresa el nombre de sitio",
@@ -384,9 +372,7 @@
         "cate": {
             "name": "Namen",
             "relatedMsg": "Diese Kategorie wurde mit {siteCount} Seiten verknüpft und kann nicht gelöscht werden",
-            "removeConfirm": "Löschen der Kategorie: {category}?",
-            "batchChange": "Kategorien ändern",
-            "batchDisassociate": "Kategorien trennen"
+            "removeConfirm": "Löschen der Kategorie: {category}?"
         },
         "form": {
             "emptyAlias": "Bitte gib einen Website-Namen ein",
@@ -439,9 +425,7 @@
         "cate": {
             "name": "Nom",
             "relatedMsg": "Cette catégorie a été associée à {siteCount} sites et ne peut pas être supprimée",
-            "removeConfirm": "Confirmer la suppression de la catégorie : {category}?",
-            "batchChange": "Changer de catégorie",
-            "batchDisassociate": "Dissocier les catégories"
+            "removeConfirm": "Confirmer la suppression de la catégorie : {category}?"
         },
         "form": {
             "emptyAlias": "Veuillez entrer le nom du site",
@@ -490,9 +474,7 @@
         "cate": {
             "name": "Наименование",
             "relatedMsg": "Эта категория была связана с {siteCount} сайтами и не может быть удалена",
-            "removeConfirm": "Вы уверены, что хотите удалить категорию: {category}?",
-            "batchChange": "Изменить категории",
-            "batchDisassociate": "Отделить категории"
+            "removeConfirm": "Вы уверены, что хотите удалить категорию: {category}?"
         },
         "form": {
             "emptyAlias": "Введите название сайта",
@@ -540,9 +522,7 @@
         "cate": {
             "name": "الاسم",
             "relatedMsg": "تم ربط هذه الفئة بمواقع {siteCount} ولا يمكن حذفها",
-            "removeConfirm": "تأكيد حذف الفئة: {category}؟",
-            "batchChange": "تغيير الفئات",
-            "batchDisassociate": "فصل الفئات"
+            "removeConfirm": "تأكيد حذف الفئة: {category}؟"
         },
         "form": {
             "emptyAlias": "الرجاء إدخال اسم الموقع",
@@ -590,9 +570,7 @@
         "cate": {
             "name": "Adı",
             "relatedMsg": "Bu kategori {siteCount} siteyle ilişkilendirilmiştir ve silinemez",
-            "removeConfirm": "Kategoriyi silmek için onaylayın: {category}?",
-            "batchChange": "Kategorileri değiştir",
-            "batchDisassociate": "Kategorileri ayır"
+            "removeConfirm": "Kategoriyi silmek için onaylayın: {category}?"
         },
         "form": {
             "emptyAlias": "Lütfen site adını girin",
@@ -644,9 +622,7 @@
         "cate": {
             "name": "Nazwa",
             "relatedMsg": "Ta kategoria została przypisana do witryn {siteCount} i nie może zostać usunięta",
-            "removeConfirm": "Potwierdzasz usunięcie kategorii: {category}?",
-            "batchChange": "Zmień kategorie",
-            "batchDisassociate": "Odłącz kategorie"
+            "removeConfirm": "Potwierdzasz usunięcie kategorii: {category}?"
         },
         "form": {
             "emptyAlias": "Wprowadź nazwę witryny",
@@ -695,9 +671,7 @@
         "cate": {
             "name": "Nome",
             "relatedMsg": "Questa categoria è stata associata ai siti {siteCount} e non può essere eliminata",
-            "removeConfirm": "Confermi di voler eliminare la categoria: {category}?",
-            "batchChange": "Cambia categorie",
-            "batchDisassociate": "Dissocia categorie"
+            "removeConfirm": "Confermi di voler eliminare la categoria: {category}?"
         },
         "form": {
             "emptyAlias": "Inserisci il nome del sito",

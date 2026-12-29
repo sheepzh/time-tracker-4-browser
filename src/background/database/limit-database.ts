@@ -5,7 +5,7 @@
  * https://opensource.org/licenses/MIT
  */
 
-import { StatDay } from '@util/day'
+import { Day } from '@util/day'
 import { isRecord, isVector2 } from '@util/guard'
 import { createArrayGuard, createGuard, createObjectGuard, createOptionalGuard, isInt, isOptionalBoolean, isOptionalInt, isString } from 'typescript-guard'
 import BaseDatabase from "./common/base-database"
@@ -184,7 +184,7 @@ class LimitDatabase extends BaseDatabase implements BrowserMigratable<'__limit__
     }
 
     private update(items: Items): Promise<void> {
-        const boundaryApprox = StatDay.ofLabel(new Date()).addDays(-10).toString()
+        const boundaryApprox = Day.ofLabel(new Date()).addDays(-10).toString()
         // Clear early date
         Object.values(items).forEach(item => {
             const records = item.r

@@ -7,6 +7,7 @@
 
 import { isSidePanelEnabled, setSidePanelEnabled, SIDE_PANEL_STATE_SUPPORTED_CONTROL } from '@api/chrome/sidePanel'
 import { OptionItem, OptionLines, OptionTag } from '@app/components/Option/components'
+import type { CategoryInstance } from '@app/components/Option/types'
 import { useOption } from '@app/components/Option/useOption'
 import { ALL_LOCALES, type I18nKey, localeSameAsBrowser, t } from '@app/locale'
 import { useRequest } from '@hooks'
@@ -16,7 +17,6 @@ import { IS_MOBILE } from "@util/constant/environment"
 import { DEFAULT_APPEARANCE } from "@util/constant/option"
 import { ElColorPicker, ElSelect, ElSlider, ElSwitch, ElTag, type TagProps } from "element-plus"
 import { computed, defineComponent, type StyleValue } from "vue"
-import type { CategoryInstance } from '../../types'
 import { confirmReload } from '../common'
 import DarkModeInput from "./DarkModeInput"
 

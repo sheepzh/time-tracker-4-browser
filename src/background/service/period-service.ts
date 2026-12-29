@@ -7,11 +7,11 @@
 
 import db from "@db/period-database"
 import DateIterator from '@util/date-iterator'
-import { StatDay, StatRange } from '@util/day'
+import { Day, DayRange } from '@util/day'
 import { merge } from "./components/period-calculator"
 
 function dateStrBetween([start, end]: tt4b.period.KeyRange): string[] {
-    const dayRange = StatRange.of(StatDay.ofPeriod(start), StatDay.ofPeriod(end))
+    const dayRange = DayRange.of(Day.ofPeriod(start), Day.ofPeriod(end))
     return [...DateIterator.of(dayRange)]
 }
 

@@ -1,4 +1,5 @@
 import { sendMsg2Runtime } from '@api/sw/common'
+import { ContentContainer } from '@app/Layout/Content'
 import { t } from '@app/locale'
 import { Refresh } from "@element-plus/icons-vue"
 import { css } from '@emotion/css'
@@ -8,7 +9,6 @@ import { CloudSync, Json } from '@pages/icons'
 import { IS_EDGE, IS_FIREFOX } from '@util/constant/environment'
 import { type ButtonProps, ElButton, ElDropdown, ElDropdownItem, ElDropdownMenu, ElTabPane, ElTabs, useNamespace } from "element-plus"
 import { defineComponent, type FunctionalComponent, h, ref, type Ref } from "vue"
-import ContentContainer from '../common/ContentContainer'
 import { CATE_CONFIG } from './categories'
 import { confirmReload } from './categories/common'
 import { createFileInput, exportSettings, importSettings } from "./export-import"

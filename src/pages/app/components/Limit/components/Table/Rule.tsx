@@ -5,7 +5,7 @@ import { fmtDur } from '@pages/util/time'
 import { MILL_PER_SECOND } from '@util/day'
 import { truthy } from '@util/lang'
 import { ElTag, TagProps } from 'element-plus'
-import { type FunctionalComponent } from "vue"
+import type { FunctionalComponent } from 'vue'
 import { DAILY_WEEKLY_TAG_TYPE, VISIT_TAG_TYPE } from '../style'
 
 type TimeCountPairProps = {

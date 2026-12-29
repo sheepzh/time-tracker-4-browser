@@ -1,17 +1,18 @@
 import { listSiteStats } from '@api/sw/stat'
 import { useDayOffset, useRequest, useShadow } from '@hooks'
-import { StatDay } from '@util/day'
+import { Day } from '@util/day'
 import { computed } from 'vue'
 
 export const useDatePicker = () => {
     const { today } = useDayOffset()
     const [date, setDate] = useShadow(() => today.value.toLabel())
-    const day = computed(() => StatDay.ofLabel(date.value))
+    const day = computed(() => Day.ofLabel(date.value))
 
     const { data: dataDates, refresh: refreshDates } = useRequest(async (dateInMonth: Date) => {
-        const day = StatDay.ofLabel(dateInMonth)
-        const start = day.monthStart().addDays(-14).toString()
-        const end = day.monthEnd().addDays(14).toString()
+        const day = Day.ofLabel(dateInMonth)
+        const month = day.toMonth()
+        const start = month.firstDay().addDays(-14).toString()
+        const end = month.lastDay().addDays(14).toString()
 
         const stats = await listSiteStats({ date: [start, end], remote: false })
         const dateSet = new Set<string>()

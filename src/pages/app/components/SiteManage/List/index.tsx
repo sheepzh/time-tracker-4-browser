@@ -1,12 +1,12 @@
 import { getSitePage } from '@api/sw/site'
-import ScrollList from '@app/components/common/ScrollList'
 import { useScrollRequest } from '@hooks'
+import { ScrollList } from '@pages/ui'
 import { defineComponent } from 'vue'
+import { Batch } from '../Batch'
 import { useSiteManage } from '../context'
-import { DisplayComponent } from '../types'
-import Card from './Card'
+import { Item } from './Item'
 
-const List = defineComponent<{}>((_, ctx) => {
+const List = defineComponent<{}>(() => {
     const { filter } = useSiteManage()
 
     const { data, loadMore, reset, loading, end } = useScrollRequest(async (num, size) => {
@@ -15,21 +15,16 @@ const List = defineComponent<{}>((_, ctx) => {
         return pagination.list
     }, { resetDeps: () => ({ ...filter }) })
 
-    ctx.expose({
-        refresh: reset,
-        getSelected: () => [],
-    } satisfies DisplayComponent)
-
     return () => (
         <ScrollList
-            loadMore={loadMore}
+            data={data.value}
+            loadMore={end.value ? undefined : loadMore}
             loading={loading.value}
-            end={end.value}
-        >
-            {data.value.map((row, idx) => (
-                <Card key={`row-${row.host}-${idx}`} value={row} onChanged={reset} onDeleted={reset} />
-            ))}
-        </ScrollList>
+            v-slots={{
+                default: (row: tt4b.site.SiteInfo) => <Item value={row} onChanged={reset} onDeleted={reset} />,
+                batch: (list: tt4b.site.SiteInfo[]) => <Batch list={list} onDone={reset} />,
+            }}
+        />
     )
 })
 

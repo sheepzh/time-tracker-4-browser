@@ -1,8 +1,7 @@
 import { t } from '@app/locale'
 import { UploadFilled } from '@element-plus/icons-vue'
 import { useRemote } from '@hooks'
-import { Flex } from '@pages/components'
-import { ElButton, ElIcon, ElTooltip } from 'element-plus'
+import { Button, Icon, Tooltip } from '@pages/ui'
 import { defineComponent } from 'vue'
 
 const RemoteFloat = defineComponent<{}>(() => {
@@ -10,23 +9,23 @@ const RemoteFloat = defineComponent<{}>(() => {
     const onToggle = () => available.value && (remote.value = !remote.value)
 
     return () => available.value && (
-        <ElTooltip
+        <Tooltip
             placement='left'
             content={t(msg => msg.record.remoteReading[remote.value ? 'on' : 'off'])}
         >
-            <Flex style={{ position: 'fixed', right: '10px', bottom: '10px', zIndex: Number.MAX_SAFE_INTEGER }}>
-                <ElButton
+            <div class='flex fixed right-2.5 bottom-2.5 z-999999'>
+                <Button
                     size='small'
-                    style={{ width: '24px', height: '24px' }}
+                    class='w-6 h-6'
                     type={remote.value ? 'primary' : undefined}
                     onClick={onToggle}
                 >
-                    <ElIcon size={17} style={{ padding: '0 1px' }}>
+                    <Icon class='text-base px-px'>
                         <UploadFilled />
-                    </ElIcon>
-                </ElButton>
-            </Flex>
-        </ElTooltip>
+                    </Icon>
+                </Button>
+            </div>
+        </Tooltip>
     )
 })
 
