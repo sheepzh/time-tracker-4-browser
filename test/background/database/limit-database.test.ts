@@ -108,4 +108,63 @@ describe('limit-database', () => {
         await db.importData(mockLegacyData(importData))
         expect(await db.all()).toEqual([])
     })
+
+    test('mediaOnly persistence and export/import', async () => {
+        const id = await db.add({
+            name: 'media rule',
+            cond: ['video.example.com'],
+            time: 60,
+            enabled: true,
+            allowDelay: false,
+            locked: false,
+            mediaOnly: true,
+        })
+        let all = await db.all()
+        expect(all[0]?.mediaOnly).toBe(true)
+
+        const exported = await db.exportData()
+        await chrome.storage.local.clear()
+        await db.importData({
+            __meta__: { version: '4.8.2', ts: Date.now() },
+            __limit__: exported,
+        })
+        all = await db.all()
+        expect(all.length).toBe(1)
+        expect(all[0]?.mediaOnly).toBe(true)
+
+        await db.batchUpdate([{ ...all[0]!, mediaOnly: undefined }])
+        all = await db.all()
+        expect(all[0]?.id).toBe(id)
+        expect(all[0]?.mediaOnly).toBeUndefined()
+    })
+
+    test('concurrent updateWaste calls do not overwrite each other', async () => {
+        const date = StatDay.ofLabel(new Date()).toString()
+        const id1 = await db.add({
+            name: 'normal',
+            cond: ['a.example.com'],
+            time: 60,
+            enabled: true,
+            allowDelay: false,
+            locked: false,
+        })
+        const id2 = await db.add({
+            name: 'media',
+            cond: ['b.example.com'],
+            time: 60,
+            enabled: true,
+            allowDelay: false,
+            locked: false,
+            mediaOnly: true,
+        })
+
+        await Promise.all([
+            db.updateWaste(date, { [id1]: 1500 }),
+            db.updateWaste(date, { [id2]: 2500 }),
+        ])
+
+        const all = await db.all()
+        expect(all.find(r => r.id === id1)?.records[date]?.mill).toBe(1500)
+        expect(all.find(r => r.id === id2)?.records[date]?.mill).toBe(2500)
+    })
 })
