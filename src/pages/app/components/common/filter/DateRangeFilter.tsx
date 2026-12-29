@@ -54,10 +54,10 @@ const DefaultRange = defineComponent<Props>(props => {
                 disabled={backwardDisabled.value}
                 icon={<ArrowLeft class='rtl:-scale-x-100' />}
                 onClick={() => shift(-1)}
-                class='rounded-e-none! py-2! px-1.25! @max-md:hidden!'
+                class='rounded-e-none! py-2! px-1.25! max-md:hidden!'
             />
             <DateRangePicker
-                class='w-60 rounded-none @max-md:rounded'
+                class='w-60 rounded-none max-md:rounded'
                 modelValue={props.modelValue}
                 weekStart={weekStart.value}
                 today={today.value}
@@ -71,7 +71,7 @@ const DefaultRange = defineComponent<Props>(props => {
                 disabled={forwardDisabled.value}
                 icon={<ArrowRight class='rtl:-scale-x-100' />}
                 onClick={() => shift(1)}
-                class='rounded-s-none! py-2! px-1.25! @max-md:hidden!'
+                class='rounded-s-none! py-2! px-1.25! max-md:hidden!'
             />
         </div>
     )

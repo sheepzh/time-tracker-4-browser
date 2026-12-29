@@ -1,8 +1,9 @@
 import { sendMsg2Runtime } from '@api/sw/common'
 import { useCategory } from '@app/context'
 import { t } from '@app/locale'
+import { ArrowDown } from '@element-plus/icons-vue'
 import { useManualRequest, useState } from '@hooks'
-import { Divider, Input, Popover, Scrollbar, Tag, Typo } from '@pages/ui'
+import { Divider, Icon, Input, Popover, Scrollbar, Tag, Typo } from '@pages/ui'
 import { CATE_NOT_SET_ID } from '@util/site'
 import { type InputInstance } from 'element-plus'
 import { computed, defineComponent, nextTick, ref, toRef, watch, type FunctionalComponent } from 'vue'
@@ -15,7 +16,7 @@ type OptionProps = {
 const Option: FunctionalComponent<OptionProps> = ({ onClick, label, type }) => (
     <div
         class={[
-            'w-40 flex-none box-border rounded text-xs leading-2 cursor-pointer truncate hover:bg-fill-light text-wrap',
+            'w-full flex-none box-border leading-normal p-1.5 rounded text-xs cursor-pointer hover:bg-fill-light',
             type === 'active' && 'text-primary font-semibold',
             type === 'creating' && 'text-primary',
         ]}
@@ -25,7 +26,7 @@ const Option: FunctionalComponent<OptionProps> = ({ onClick, label, type }) => (
     </div>
 )
 
-const CateEdit = defineComponent<ModelValue<number | undefined>>(props => {
+const CateEdit = defineComponent<ModelValue<number | undefined> & { select?: boolean }>(props => {
     const curr = toRef(props, 'modelValue', CATE_NOT_SET_ID)
     const cate = useCategory()
     const visible = ref(false)
@@ -71,16 +72,31 @@ const CateEdit = defineComponent<ModelValue<number | undefined>>(props => {
         <Popover
             visible={visible.value}
             onChange={val => visible.value = val}
-            placement='bottom'
             class='min-w-0 max-w-full'
             v-slots={{
-                reference: () => notSet.value
-                    ? <Typo class='text-xs cursor-pointer text-fg-placeholder truncate'>{name.value}</Typo>
-                    : <Tag size='small' class='cursor-pointer min-w-0 max-w-full'>
-                        <span class='truncate'>{name.value}</span>
-                    </Tag>,
+                reference: () => props.select
+                    ? <div class={[
+                        'flex items-center box-border gap-1 w-full min-w-0 px-2.5 text-sm h-8 cursor-pointer border',
+                        'border-solid rounded bg-surface transition-colors duration-100 border-line hover:border-primary',
+                        visible.value && 'border-primary',
+                    ]}>
+                        <span class={['flex-1 min-w-0 truncate', notSet.value && 'text-fg-placeholder']}>
+                            {name.value}
+                        </span>
+                        <Icon class={[
+                            'flex-none text-fg-placeholder text-xs transition-transform duration-200',
+                            visible.value && 'rotate-180'
+                        ]}>
+                            <ArrowDown />
+                        </Icon>
+                    </div>
+                    : notSet.value
+                        ? <Typo class='text-xs cursor-pointer text-fg-placeholder truncate'>{name.value}</Typo>
+                        : <Tag size='small' class='cursor-pointer min-w-0 max-w-full'>
+                            <span class='truncate'>{name.value}</span>
+                        </Tag>,
                 default: () => (
-                    <div class='flex flex-col gap-1 w-45'>
+                    <div class={['flex flex-col gap-1 w-45', props.select ? 'w-full' : 'w45']}>
                         <Input
                             ref={filterInput}
                             modelValue={query.value}
@@ -89,13 +105,13 @@ const CateEdit = defineComponent<ModelValue<number | undefined>>(props => {
                             onChange={setInput}
                             onKeydown={onKeydown}
                         />
-                        <Scrollbar direction='vert' class='flex flex-col max-h-55 overflow-hidden mt-1.5'>
+                        <Scrollbar direction='vert' class='flex flex-col max-h-55 overflow-hidden mt-1.5 scrollbar-none [&::-webkit-scrollbar]:hidden'>
                             <Option
                                 label={cate.nameMap[CATE_NOT_SET_ID]}
                                 type={curr.value === CATE_NOT_SET_ID ? 'active' : undefined}
                                 onClick={() => select()}
                             />
-                            <Divider class='px-2 box-border flex-none' />
+                            <Divider class='box-border flex-none' />
                             {options.value.map(({ id, name }) => (
                                 <Option
                                     key={id}
@@ -116,6 +132,6 @@ const CateEdit = defineComponent<ModelValue<number | undefined>>(props => {
             }}
         />
     )
-}, { props: ['modelValue', 'onChange'] })
+}, { props: ['modelValue', 'onChange', 'select'] })
 
 export default CateEdit

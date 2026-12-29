@@ -27,7 +27,7 @@ const Divider: FunctionalComponent<{}> = () => {
     return <ElDivider style={{ marginBlock: '6px', marginInline, width } satisfies StyleValue} />
 }
 
-const Card = defineComponent<Props>(props => {
+export const Item = defineComponent<Props>(props => {
     const doDelete = useOperation(() => deleteSites(props.value), { onSuccess: props.onDeleted })
     const toggleWhite = useOperation(() => modifySite({
         ...props.value,
@@ -72,5 +72,3 @@ const Card = defineComponent<Props>(props => {
         </ElCard>
     )
 }, { props: ['value', 'onChanged', 'onDeleted'] })
-
-export default Card

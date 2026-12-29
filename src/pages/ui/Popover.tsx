@@ -24,13 +24,15 @@ const PLACEMENT_MAP: Record<PopoverPlacement, FloatingPlacement> = {
 
 export const Popover = defineComponent<PopoverProps>((props, { slots, attrs }) => {
     const trigger = toRef(props, 'trigger', 'click')
+    const bottom = toRef(props, 'placement', 'bottom')
+    const offset = toRef(props, 'offset', 10)
     const [visible, setVisible] = useShadow(() => props.visible ?? false)
     watch(visible, val => props.onChange?.(val))
 
     const { position, triggerRef, panelRef, triggerWidth } = useFloatingPos({
         visible,
-        placement: () => PLACEMENT_MAP[props.placement ?? 'bottom'],
-        offset: () => props.offset ?? 10,
+        placement: () => PLACEMENT_MAP[bottom.value],
+        offset: () => offset.value,
         onClose: () => setVisible(false),
         closeOnOutsideClick: true,
     })

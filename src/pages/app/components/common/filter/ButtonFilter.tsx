@@ -13,5 +13,11 @@ type Props = Pick<ButtonProps, 'icon' | 'type' | 'onClick' | 'effect'> & {
 }
 
 export const ButtonFilter: FunctionalComponent<Props> = ({ text, ...props }) =>
-    <Button {...props} labelClass='@max-md:hidden!'>{t(text)}</Button>
+    <Button
+        {...props}
+        labelClass='max-md:hidden!'
+        class='max-md:rounded-[100vh]! max-md:p-2!'
+    >
+        {t(text)}
+    </Button>
 ButtonFilter.props = ['effect', 'icon', 'onClick', 'text', 'type']

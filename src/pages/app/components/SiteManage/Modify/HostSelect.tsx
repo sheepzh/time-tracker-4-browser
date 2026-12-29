@@ -7,10 +7,10 @@
 import { detectSites } from '@api/sw/site'
 import { t } from '@app/locale'
 import { useDebounceState, useRequest } from '@hooks'
+import { Select } from '@pages/ui'
 import { truthy } from '@util/lang'
 import { extractHostname, extractSubpages } from '@util/pattern'
 import { identifySiteKey, parseSiteIdentity, SiteMap } from '@util/site'
-import { ElSelectV2 } from "element-plus"
 import { computed, defineComponent } from "vue"
 
 type Props = ModelValue<tt4b.site.SiteKey | undefined>
@@ -66,12 +66,11 @@ const _default = defineComponent<Props>(props => {
     })
 
     return () => (
-        <ElSelectV2
-            style={{ width: '100%' }}
+        <Select
+            class='w-full'
             modelValue={value.value}
-            filterable
             filterMethod={setQuery}
-            onChange={val => props.onChange?.(parseSiteIdentity(val) ?? { host: '', type: 'normal' })}
+            onChange={val => props.onChange?.(parseSiteIdentity(val?.toString()) ?? { host: '', type: 'normal' })}
             options={options.value}
         />
     )

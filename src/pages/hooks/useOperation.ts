@@ -18,7 +18,7 @@ export const useOperation = <P extends any[]>(action: Action<P>, options?: Optio
             Message.success(t(messages, { key: msg => msg.successMsg }))
         },
         onError: e => {
-            // Canceled by ElMessageBox, not to be treated as error
+            // Canceled by MessageBox, not to be treated as error
             if (e === 'cancel') return
             const msg = typeof e === 'string' ? e : `ERROR: ${e instanceof Error ? e.message : String(e)}`
             Message.error(msg)

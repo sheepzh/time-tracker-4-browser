@@ -34,7 +34,7 @@ const HostAlert: FunctionalComponent<Props> = ({ clickable = true, value: { host
                 href={canClick ? `http://${host}` : undefined}
                 target={canClick ? '_blank' : undefined}
                 underline={canClick ? 'hover' : 'never'}
-                class={canClick ? 'cursor-pointer' : undefined}
+                class={canClick ? 'cursor-pointer' : 'cursor-default!'}
             >
                 {host}
             </Link>

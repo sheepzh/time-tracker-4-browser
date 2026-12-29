@@ -56,7 +56,6 @@ export const DatePicker = defineComponent<DatePickerProps>((props, { slots }) =>
                     visible.value && 'border-primary',
                 ]
             ]}
-            placement='bottom'
             offset={8}
             bare
             panelClass='ui-date-panel w-81 p-4 border border-solid border-line-lighter rounded bg-surface-overlay shadow-card text-fg leading-7.5'

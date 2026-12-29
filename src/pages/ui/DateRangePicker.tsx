@@ -90,7 +90,6 @@ export const DateRangePicker = defineComponent<DateRangePickerProps>(props => {
             ]}
             visible={open.value}
             onChange={val => open.value = val}
-            placement='bottom'
             offset={8}
             bare
             panelClass='ui-date-range-panel flex items-stretch border border-solid border-line-lighter rounded bg-surface-overlay shadow-card text-fg leading-7.5'

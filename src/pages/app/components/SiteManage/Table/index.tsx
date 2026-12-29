@@ -19,7 +19,6 @@ import { ElTable, ElTableColumn, ElTag, TagProps, type RenderRowData } from "ele
 import { defineComponent, ref } from "vue"
 import { ALL_TYPES } from '../common'
 import { useSiteManage } from '../context'
-import { DisplayComponent } from '../types'
 import AliasColumn from "./column/AliasColumn"
 import OptionsColumn from './column/OptionsColumn'
 import { RenderParam } from './types'
@@ -30,7 +29,7 @@ const TYPE_TAG: Record<tt4b.site.Type, TagProps['type']> = {
     virtual: 'success'
 }
 
-const _default = defineComponent<{}>((_, ctx) => {
+const _default = defineComponent<{}>(() => {
     const selected = ref<tt4b.site.SiteInfo[]>([])
     const { filter } = useSiteManage()
     const page = localRef('site_table_page', isPageQuery, { num: 1, size: 20 })
@@ -42,9 +41,6 @@ const _default = defineComponent<{}>((_, ctx) => {
     const changeIcon = useOperation(({ type, host, alias }: tt4b.site.SiteInfo, iconUrl: string | undefined) => {
         return modifySite({ type, host, alias, iconUrl })
     }, { onSuccess: refresh })
-
-    const getSelected = () => selected.value ?? []
-    ctx.expose({ refresh, getSelected } satisfies DisplayComponent)
 
     const doDelete = useOperation(deleteSites, { onSuccess: refresh })
     const doFillAlias = useOperation(() => fillInitialAlias(pagination.value.list), { onSuccess: refresh })

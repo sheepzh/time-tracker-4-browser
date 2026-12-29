@@ -19,7 +19,6 @@ type MessageBoxOptions = {
     message: VNodeChild | (() => VNodeChild)
     type?: Variant
     icon?: Component
-    hideCancel?: boolean
     inputProps?: InputProps
     confirm?: ButtonOptions
     cancel?: ButtonOptions | false

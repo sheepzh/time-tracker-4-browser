@@ -8,14 +8,13 @@ import { addSite } from '@api/sw/site'
 import CateEdit from '@app/components/common/CateEdit'
 import { t } from '@app/locale'
 import { Check } from "@element-plus/icons-vue"
-import { useOperation, useSwitch } from '@hooks'
+import { useOperation } from '@hooks'
+import { Button, Dialog, Form, FormItem, Input, type DialogInstance, type FormInstance } from '@pages/ui'
 import { supportCategory } from "@util/site"
-import { ElButton, ElDialog, ElForm, ElFormItem, ElInput, type FormInstance, type FormItemRule } from "element-plus"
 import { computed, defineComponent, reactive, ref } from "vue"
-import type { ModifyInstance } from '../types'
 import HostSelect from "./HostSelect"
 
-type _FormData = {
+type FormData = {
     /**
      * Value of alias key
      */
@@ -24,49 +23,28 @@ type _FormData = {
     category: number | undefined
 }
 
-const formRule: Record<string, FormItemRule | FormItemRule[]> = {
-    alias: {
-        required: true,
-        message: t(msg => msg.siteManage.form.emptyAlias),
-        trigger: 'blur',
-    },
-    key: {
-        required: true,
-        message: t(msg => msg.siteManage.form.emptyHost),
-        trigger: 'blur',
-    },
+export type ModifyInstance = {
+    add: NoArgCallback
 }
 
-function validateForm(form: FormInstance | undefined): Promise<boolean> {
-    return new Promise<boolean>((resolve, reject) => {
-        const validate = form?.validate
-        validate
-            ? validate((valid: boolean) => valid ? resolve(true) : resolve(false))
-            : reject(false)
+export const Modify = defineComponent<{ onSave: NoArgCallback }>((props, { expose }) => {
+    const dialog = ref<DialogInstance>()
+    const formData = reactive<FormData>({
+        key: undefined,
+        alias: undefined,
+        category: undefined,
     })
-}
-
-const initData = (): _FormData => ({
-    key: undefined,
-    alias: undefined,
-    category: undefined,
-})
-
-const _default = defineComponent<{ onSave: NoArgCallback }>((props, ctx) => {
-    const [visible, open, close] = useSwitch()
-    const formData = reactive(initData())
     const showCate = computed(() => supportCategory(formData.key))
     const form = ref<FormInstance>()
 
     const add = () => {
         formData.key = formData.alias = undefined
-        open()
+        dialog.value?.open()
     }
-    ctx.expose({ add } satisfies ModifyInstance)
+    expose({ add } satisfies ModifyInstance)
 
     const handleAdd = useOperation(async () => {
-        const valid = await validateForm(form.value)
-        if (!valid) return false
+        if (!form.value?.validate()) return false
 
         let { key: siteKey, alias } = formData
         if (!siteKey) return false
@@ -74,46 +52,44 @@ const _default = defineComponent<{ onSave: NoArgCallback }>((props, ctx) => {
         alias = alias?.trim()
         const errMsg = await addSite({ ...siteKey, alias, cate: formData.category })
         if (errMsg) throw errMsg
-        close()
+        dialog.value?.close()
     }, { onSuccess: () => props.onSave?.() })
 
     return () => (
-        <ElDialog
-            width={600}
+        <Dialog
+            ref={dialog}
+            class='w-150'
             title={t(msg => msg.button.create)}
-            modelValue={visible.value}
-            closeOnClickModal={false}
-            onClose={close}
+            modalDisabled
             v-slots={{
                 footer: () => (
-                    <ElButton type="primary" icon={Check} onClick={handleAdd}>
+                    <Button type="primary" icon={Check} onClick={handleAdd}>
                         {t(msg => msg.button.save)}
-                    </ElButton>
+                    </Button>
                 )
             }}
         >
-            <ElForm model={formData} rules={formRule} ref={form} labelWidth={130}>
-                <ElFormItem prop="key" label={t(msg => msg.item.host)}>
+            <Form model={formData} ref={form} labelClass='w-32'>
+                <FormItem prop="key" label={t(msg => msg.item.host)}>
                     <HostSelect modelValue={formData.key} onChange={val => formData.key = val} />
-                </ElFormItem>
-                <ElFormItem prop="alias" label={t(msg => msg.siteManage.column.alias)}>
-                    <ElInput
+                </FormItem>
+                <FormItem prop="alias" label={t(msg => msg.siteManage.column.alias)}>
+                    <Input
                         modelValue={formData.alias}
-                        onInput={val => formData.alias = val}
-                        onKeydown={ev => ev instanceof KeyboardEvent && ev.key === "Enter" && handleAdd()}
+                        onChange={val => formData.alias = val}
+                        onKeydown={ev => ev.key === "Enter" && handleAdd()}
                     />
-                </ElFormItem>
+                </FormItem>
                 {showCate.value && (
-                    <ElFormItem prop="category" label={t(msg => msg.siteManage.column.cate)}>
+                    <FormItem prop="category" label={t(msg => msg.siteManage.column.cate)}>
                         <CateEdit
+                            select
                             modelValue={formData.category}
                             onChange={val => formData.category = val}
                         />
-                    </ElFormItem>
+                    </FormItem>
                 )}
-            </ElForm>
-        </ElDialog>
+            </Form>
+        </Dialog>
     )
 }, { props: ['onSave'] })
-
-export default _default
