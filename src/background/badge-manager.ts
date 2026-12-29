@@ -10,6 +10,7 @@ import { listTabs, onTabUpdated } from "@api/chrome/tab"
 import { getLastFocusedId, isNoneWindowId, onWindowFocusChanged } from "@api/chrome/window"
 import { getToday } from '@service/components/calendar'
 import focusHolder from '@service/focus/holder'
+import { selectLimit } from '@service/limit-service'
 import siteHolder from '@service/site-service/holder'
 import { IS_MOBILE, isNotTrackable } from "@util/constant/environment"
 import { MILL_PER_HOUR, MILL_PER_MINUTE, MILL_PER_SECOND } from "@util/day"
@@ -65,6 +66,7 @@ class BadgeManager {
     #current: BadgeLocation | undefined
     #visible = false
     #countLocalFiles = false
+    #showMediaLimit = false
 
     async init(messageDispatcher: MessageDispatcher) {
         if (IS_MOBILE) return // do nothing on Android/iOS, since badge text is not supported
@@ -106,12 +108,20 @@ class BadgeManager {
         await this.render()
     }
 
-    private async processOption(option: tt4b.option.DefaultOption) {
-        const { displayBadgeText, badgeBgColor, countLocalFiles } = option
+    async refreshTab(tabId?: number) {
+        if (tabId === undefined || this.#current?.tabId !== tabId) return
+        await this.render()
+    }
 
-        const changed = this.#visible !== displayBadgeText || this.#countLocalFiles !== countLocalFiles
+    private async processOption(option: tt4b.option.DefaultOption) {
+        const { displayBadgeText, badgeBgColor, countLocalFiles, limitMediaBadge } = option
+
+        const changed = this.#visible !== displayBadgeText
+            || this.#countLocalFiles !== countLocalFiles
+            || this.#showMediaLimit !== limitMediaBadge
         this.#countLocalFiles = countLocalFiles
         this.#visible = displayBadgeText
+        this.#showMediaLimit = limitMediaBadge
 
         if (!this.#visible) {
             await clearAllBadge()
@@ -139,6 +149,12 @@ class BadgeManager {
         if (protocol === 'file' && !this.#countLocalFiles) return '∅'
         if (await siteHolder.isWhitelist(host, url)) return 'W'
         if (this.#pausedTabId === tabId) return 'P'
+        if (this.#showMediaLimit) {
+            const mediaRules = (await selectLimit({ url, effective: true })).filter(item => item.mediaOnly)
+            if (mediaRules.length) {
+                return mill2Str(Math.max(...mediaRules.map(item => item.waste)))
+            }
+        }
         const today = await getToday()
         const { focus } = await statDatabase.get(host, today)
         return mill2Str(focus)

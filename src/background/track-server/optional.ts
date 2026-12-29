@@ -4,6 +4,7 @@ import { addLimitMediaTime } from '@service/limit-service'
 import { splitStatDays } from '@util/day'
 import FIFOCache from '@util/fifo-cache'
 import { extractHostname } from '@util/pattern'
+import badgeManager from '../badge-manager'
 import { addMediaTime, addRunTime } from '../service/item-service'
 import { sendLimitedMessage } from './normal'
 
@@ -45,4 +46,6 @@ export async function handleLimitMediaTime(event: tt4b.core.Event, tab: ChromeTa
     const { limited, reminder } = await addLimitMediaTime(host, url, start, end)
     limited.length && void sendLimitedMessage(limited)
     reminder?.items?.length && tab.id && void sendMsg2Tab(tab.id, 'limitReminder', reminder)
+    // Refresh only if this tab currently owns the toolbar badge
+    void badgeManager.refreshTab(tab.id)
 }

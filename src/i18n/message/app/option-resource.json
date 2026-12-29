@@ -332,7 +332,8 @@
                 "twoFaVerifyLabel": "Enter the 6-digit code to verify"
             },
             "unblockDuration": "Snooze for {input} minutes each time",
-            "countdown": "{input} Show countdown on sites with active limit rules"
+            "countdown": "{input} Show countdown on sites with active limit rules",
+            "mediaBadge": "{input} Show media time in toolbar badge on sites with active media-only limit rules"
         },
         "backup": {
             "title": "Data Backup",
@@ -1129,7 +1130,8 @@
                 "twoFaVerifyLabel": "Entrez le code à 6 chiffres pour verifier"
             },
             "unblockDuration": "Délai additionnel de {input} minutes à chaque fois",
-            "countdown": "{input} Afficher le compte à rebours sur les sites avec des règles de limite active"
+            "countdown": "{input} Afficher le compte à rebours sur les sites avec des règles de limite active",
+            "mediaBadge": "{input} Afficher le temps média sur l'icône sur les sites avec une règle média uniquement active"
         },
         "backup": {
             "title": "Sauvegarde des données",

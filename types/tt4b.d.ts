@@ -935,6 +935,10 @@ declare namespace tt4b {
              * Whether to display the countdown
              */
             limitCountdown: boolean
+            /**
+             * Show today's media limit time in the toolbar badge when a media-only rule is active
+             */
+            limitMediaBadge: boolean
         }
 
         type LimitOptionChange = Pick<LimitOption, 'limitCountdown' | 'limitDelayDuration'>
