@@ -42,6 +42,12 @@ const calcNextTs = async (config: _AlarmConfig): Promise<number | null> => {
  */
 class AlarmManager {
     private alarms: Record<string, _AlarmConfig> = {}
+    /**
+     * Alarms which fired before their handlers were registered.
+     *
+     * The browser alarms outlive the background page, and can be the reason why it starts.
+     */
+    private missed: Record<string, ChromeAlarm> = {}
 
     constructor() {
         this.init()
@@ -54,28 +60,47 @@ class AlarmManager {
                 // Unknown alarm
                 return
             }
-            const innerName = getOuterName(name)
-            const config = this.alarms[innerName]
+            const outerName = getOuterName(name)
+            const config = this.alarms[outerName]
             if (!config) {
-                await clearAlarm(name)
+                this.missed[outerName] = alarm
                 return
             }
-            // Handle alarm event
-            try {
-                await config.handler(alarm)
-            } catch (e) {
-                console.info("Failed to handle alarm event", e)
-            } finally {
-                // Clear this one
-                await clearAlarm(name)
-                const nextTs = await calcNextTs(config)
-                nextTs && await createAlarm(name, nextTs)
-            }
+            await this.handle(alarm, config)
         })
+    }
+
+    private async handle(alarm: ChromeAlarm, config: _AlarmConfig): Promise<void> {
+        const { name } = alarm
+        try {
+            await config.handler(alarm)
+        } catch (e) {
+            console.info("Failed to handle alarm event", e)
+        } finally {
+            // Clear this one
+            await clearAlarm(name)
+            const nextTs = await calcNextTs(config)
+            nextTs && await createAlarm(name, nextTs)
+        }
+    }
+
+    /**
+     * Handle the alarm which fired before the config was registered
+     *
+     * @returns true if there is such an alarm
+     */
+    private handleMissed(outerName: string, config: _AlarmConfig): boolean {
+        const alarm = this.missed[outerName]
+        if (!alarm) return false
+        delete this.missed[outerName]
+        void this.handle(alarm, config)
+        return true
     }
 
     /**
      * Set a alarm to do sth with interval
+     *
+     * If the browser alarm is left by the previous background page, keep its time
      *
      * @param interval mills
      */
@@ -91,8 +116,11 @@ class AlarmManager {
         }
         // Initialize config
         this.alarms[outerName] = config
+        if (this.handleMissed(outerName, config)) return
+        const innerName = getInnerName(outerName)
+        if (await getAlarm(innerName)) return
         // Create new one alarm
-        await createAlarm(getInnerName(outerName), Date.now() + interval)
+        await createAlarm(innerName, Date.now() + interval)
     }
 
     /**
@@ -110,6 +138,7 @@ class AlarmManager {
         }
         // Initialize config
         this.alarms[outerName] = config
+        if (this.handleMissed(outerName, config)) return
         // Create new one alarm
         const next = await calcNextTs(config)
         next && await createAlarm(getInnerName(outerName), next)
@@ -120,19 +149,8 @@ class AlarmManager {
      */
     async remove(outerName: string): Promise<void> {
         delete this.alarms[outerName]
+        delete this.missed[outerName]
         await clearAlarm(getInnerName(outerName))
-    }
-
-    /**
-     * Judge if exist
-     */
-    async getAlarm(outerName: string): Promise<chrome.alarms.Alarm | undefined> {
-        const innerName = getInnerName(outerName)
-        const existed = await getAlarm(innerName)
-        if (!existed && this.alarms[outerName]) {
-            delete this.alarms[outerName]
-        }
-        return existed
     }
 }
 
