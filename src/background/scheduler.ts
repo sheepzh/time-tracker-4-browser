@@ -14,18 +14,19 @@ export async function initScheduler(): Promise<void> {
         if (anyChanged(newVal, oldVal, 'notificationCycle', 'notificationOffset')) resetNotification()
     })
 
-    const existBackup = await alarmManager.getAlarm(BACKUP_ALARM_NAME)
-    !existBackup && await resetBackup()
-
-    const existNotification = await alarmManager.getAlarm(NOTIFICATION_ALARM_NAME)
-    !existNotification && await resetNotification()
+    // The handlers are lost when the background page stops, so always register them again
+    await startBackup()
+    await startNotification()
 }
 
 async function resetBackup(): Promise<void> {
+    await alarmManager.remove(BACKUP_ALARM_NAME)
+    await startBackup()
+}
+
+async function startBackup(): Promise<void> {
     // MUST read latest option from database
     const option = await optionHolder.get()
-
-    await alarmManager.remove(BACKUP_ALARM_NAME)
 
     const { autoBackUp, backupType, autoBackUpInterval = 0 } = option
     if (backupType === 'none' || !autoBackUp || !autoBackUpInterval) {
@@ -67,7 +68,10 @@ const OFFSET_HANDLERS: Record<Exclude<tt4b.notification.Cycle, 'none'>, OffsetHa
 
 async function resetNotification(): Promise<void> {
     await alarmManager.remove(NOTIFICATION_ALARM_NAME)
+    await startNotification()
+}
 
+async function startNotification(): Promise<void> {
     const option = await optionHolder.get()
     const { notificationCycle: cycle, notificationOffset: offset } = option
 
