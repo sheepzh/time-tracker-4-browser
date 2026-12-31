@@ -29,6 +29,8 @@ export type LimitMessage = {
         or: string
         notEffective: string
         unlimited: string
+        mediaOnly: string
+        mediaOnlyInfo: string
     }
     button: {
         test: string

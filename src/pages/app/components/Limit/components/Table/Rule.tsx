@@ -6,7 +6,7 @@ import { MILL_PER_SECOND } from '@util/day'
 import { truthy } from '@util/lang'
 import { ElTag, TagProps } from 'element-plus'
 import { type FunctionalComponent } from "vue"
-import { DAILY_WEEKLY_TAG_TYPE, VISIT_TAG_TYPE } from '../style'
+import { DAILY_WEEKLY_TAG_TYPE, MEDIA_TAG_TYPE, VISIT_TAG_TYPE } from '../style'
 
 type TimeCountPairProps = {
     time?: number
@@ -38,13 +38,14 @@ const PeriodTag: FunctionalComponent<{ periods?: tt4b.limit.Period[] }> = ({ per
 }
 
 const Rule: FunctionalComponent<{ value: tt4b.limit.Item }> = ({
-    value: { time, count, weekly, weeklyCount, visitTime, periods }
+    value: { time, count, weekly, weeklyCount, visitTime, periods, mediaOnly }
 }) => (
     <Flex column gap={4}>
         <TimeCountPair label={t(msg => msg.shared.limit.daily)} time={time} count={count} />
         <TimeCountPair label={t(msg => msg.shared.limit.weekly)} time={weekly} count={weeklyCount} />
         <TimeCountPair label={t(msg => msg.limit.item.visitTime)} type={VISIT_TAG_TYPE} time={visitTime} />
         <PeriodTag periods={periods} />
+        {mediaOnly && <div><ElTag size="small" type={MEDIA_TAG_TYPE}>{t(msg => msg.limit.item.mediaOnly)}</ElTag></div>}
     </Flex>
 )
 

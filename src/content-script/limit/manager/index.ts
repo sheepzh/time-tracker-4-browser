@@ -52,8 +52,20 @@ class ModalManager {
         this.#notify('url', locationWatcher.url)
         this.#startObserve()
 
-        visit.onChange(time => this.#notify('visitTime', time))
-        state.onChange(current => current ? this.#show(current) : this.#hide())
+        visit.onChange(() => {
+            const active = this.#content?.[0]
+            const useMedia = active?.type === 'VISIT' && active.mediaOnly
+            this.#notify('visitTime', useMedia ? visit.mediaMills : visit.mills)
+        })
+        state.onChange(current => {
+            if (current) {
+                const useMedia = current.type === 'VISIT' && current.mediaOnly
+                this.#notify('visitTime', useMedia ? visit.mediaMills : visit.mills)
+                this.#show(current)
+            } else {
+                this.#hide()
+            }
+        })
     }
 
     #notify(...params: Parameters<ModalBridge['request']>) {

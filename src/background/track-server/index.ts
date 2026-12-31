@@ -4,7 +4,7 @@ import type MessageDispatcher from "../message-dispatcher"
 import FileTracker from './file-tracker'
 import { initTabGroup } from './group'
 import { handleTrackTimeEvent } from './normal'
-import { handleMediaTime, handleRunTime } from './optional'
+import { handleLimitMediaTime, handleMediaTime, handleRunTime } from './optional'
 
 export default function initTrackServer(messageDispatcher: MessageDispatcher) {
     messageDispatcher
@@ -16,6 +16,7 @@ export default function initTrackServer(messageDispatcher: MessageDispatcher) {
         })
         .register('track.runTime', handleRunTime)
         .register('track.mediaTime', handleMediaTime)
+        .register('track.limitMedia', (ev, { tab }) => handleLimitMediaTime(ev, tab))
 
     initTabGroup()
 

@@ -11,7 +11,10 @@ import { useLimitReason } from './context'
 
 const renderBaseItems = (rule: tt4b.limit.Rule | undefined, url: string) => <>
     <ElDescriptionsItem label={t(msg => msg.limit.item.name)} labelAlign="right">
-        {rule?.name ?? '-'}
+        <Flex gap={6} align="center">
+            <span>{rule?.name ?? '-'}</span>
+            {rule?.mediaOnly && <ElTag size="small" type="warning">{t(msg => msg.limit.item.mediaOnly)}</ElTag>}
+        </Flex>
     </ElDescriptionsItem>
     <ElDescriptionsItem label={t(msg => msg.limit.item.condition)} labelAlign='right'>
         {matchCond(rule?.cond ?? [], url).join(', ')}

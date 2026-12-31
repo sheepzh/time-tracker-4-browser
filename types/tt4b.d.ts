@@ -377,6 +377,10 @@ declare namespace tt4b {
              */
             allowDelay: boolean
             periods?: Period[]
+            /**
+             * Count only media playback (audible) time instead of page focus time
+             */
+            mediaOnly?: boolean
         }
         /**
          * @since 1.9.0
@@ -931,6 +935,10 @@ declare namespace tt4b {
              * Whether to display the countdown
              */
             limitCountdown: boolean
+            /**
+             * Show today's media limit time in the toolbar badge when a media-only rule is active
+             */
+            limitMediaBadge: boolean
         }
 
         type LimitOptionChange = Pick<LimitOption, 'limitCountdown' | 'limitDelayDuration'>
@@ -1059,7 +1067,7 @@ declare namespace tt4b {
 
         type _HandlerRegistry =
             // Track event
-            & _MakeRegistry<'track.time' | 'track.runTime' | 'track.mediaTime', core.Event>
+            & _MakeRegistry<'track.time' | 'track.runTime' | 'track.mediaTime' | 'track.limitMedia', core.Event>
             // Content script events
             & _MakeRegistry<'cs.injected'>
             & _MakeRegistry<'cs.trackingPauseChanged', boolean>

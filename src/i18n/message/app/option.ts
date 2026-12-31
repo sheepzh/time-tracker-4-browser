@@ -67,6 +67,7 @@ export type OptionMessage = {
         }
         unblockDuration: string
         countdown: string
+        mediaBadge: string
     }
     backup: {
         title: string

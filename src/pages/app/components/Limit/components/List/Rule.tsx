@@ -8,7 +8,7 @@ import { MILL_PER_SECOND } from '@util/day'
 import { isEffective, meetLimit, meetTimeLimit } from '@util/limit'
 import { ElDescriptions, ElDescriptionsItem, ElTag } from 'element-plus'
 import { defineComponent, type FunctionalComponent } from 'vue'
-import { DAILY_WEEKLY_TAG_TYPE, PERIOD_TAG_TYPE, VISIT_TAG_TYPE } from '../style'
+import { DAILY_WEEKLY_TAG_TYPE, MEDIA_TAG_TYPE, PERIOD_TAG_TYPE, VISIT_TAG_TYPE } from '../style'
 
 type Props = {
     value: tt4b.limit.Item
@@ -75,6 +75,11 @@ const Rule = defineComponent<Props>(props => {
                             <ElTag key={idx} size="small" type={PERIOD_TAG_TYPE}>{period2Str(p)}</ElTag>
                         ))}
                     </Flex>
+                </ElDescriptionsItem>
+            )}
+            {props.value.mediaOnly && (
+                <ElDescriptionsItem label={t(msg => msg.item.media)}>
+                    <ElTag size="small" type={MEDIA_TAG_TYPE}>{t(msg => msg.limit.item.mediaOnly)}</ElTag>
                 </ElDescriptionsItem>
             )}
         </ElDescriptions>

@@ -60,6 +60,7 @@ function copy(target: tt4b.option.LimitOption, source: Readonly<tt4b.option.Limi
     target.limitReminderDuration = source.limitReminderDuration
     target.limitDelayDuration = source.limitDelayDuration
     target.limitCountdown = source.limitCountdown
+    target.limitMediaBadge = source.limitMediaBadge
 }
 
 function reset(target: tt4b.option.LimitOption) {
@@ -159,6 +160,15 @@ const _default = defineComponent((_, ctx) => {
             <ElSwitch
                 modelValue={option.limitCountdown}
                 onChange={val => option.limitCountdown = !!val}
+            />
+        </OptionItem>
+        <OptionItem
+            label={msg => msg.option.limit.mediaBadge}
+            defaultValue={DEFAULT_LIMIT.limitMediaBadge}
+        >
+            <ElSwitch
+                modelValue={option.limitMediaBadge}
+                onChange={val => option.limitMediaBadge = !!val}
             />
         </OptionItem>
         <OptionItem

@@ -8,8 +8,8 @@
 import { broadcast2Tabs } from "@api/chrome/tab"
 import db, { type LimitRecord } from "@db/limit-database"
 import { sum } from "@util/array"
-import type { StatDay } from '@util/day'
-import { MILL_PER_MINUTE, MILL_PER_SECOND } from "@util/day"
+import { MILL_PER_MINUTE, MILL_PER_SECOND, splitStatDays, type StatDay } from '@util/day'
+import FIFOCache from '@util/fifo-cache'
 import { hasLimited, isEffective, matches, meetTimeLimit } from "@util/limit"
 import { getToday, getWeekStartDay } from './components/calendar'
 import optionHolder from "./components/option-holder"
@@ -85,7 +85,9 @@ type IncreaseResult = {
 export async function addLimitFocusTime(host: string, url: string, focusTime: number): Promise<IncreaseResult> {
     if (await siteHolder.isWhitelist(host, url)) return { limited: [] }
 
-    const allEffective = await selectLimit({ url, effective: true })
+    // Media-only rules are updated exclusively by addLimitMediaTime
+    const allEffective = (await selectLimit({ url, effective: true })).filter(item => !item.mediaOnly)
+    if (!allEffective.length) return { limited: [] }
 
     const toUpdate: { [cond: string]: number } = {}
     const limited: tt4b.limit.Item[] = []
@@ -108,6 +110,87 @@ export async function addLimitFocusTime(host: string, url: string, focusTime: nu
     }
     const today = await getToday()
     await db.updateWaste(today.toString(), toUpdate)
+    return result
+}
+
+// Tracks the latest counted end timestamp per rule ID to avoid double-counting across tabs
+const MEDIA_LIMIT_END_CACHE = new FIFOCache<number>(100)
+// Serialize media ticks so overlapping tabs always read the latest committed waste
+let mediaWriteQueue: Promise<unknown> = Promise.resolve()
+
+/**
+ * Add media (audible) playback time for rules with mediaOnly enabled
+ */
+export function addLimitMediaTime(host: string, url: string, start: number, end: number): Promise<IncreaseResult> {
+    const run = () => doAddLimitMediaTime(host, url, start, end)
+    const next = mediaWriteQueue.then(run, run)
+    mediaWriteQueue = next.catch(() => { })
+    return next
+}
+
+async function doAddLimitMediaTime(host: string, url: string, start: number, end: number): Promise<IncreaseResult> {
+    if (start >= end || await siteHolder.isWhitelist(host, url)) return { limited: [] }
+
+    const today = await getToday()
+    const weekStart = await getWeekStartDay()
+    const startDate = today.weekStart(weekStart)
+    const weekday = today.weekday()
+    const todayStr = today.toString()
+    const weekStartStr = startDate.toString()
+
+    const records = (await db.all()).filter(rec =>
+        rec.enabled
+        && rec.mediaOnly
+        && isEffective(rec.weekdays, weekday)
+        && matches(rec.cond, url)
+    )
+    if (!records.length) return { limited: [] }
+
+    const { dayStart, limitReminder, limitReminderDuration = 0, limitDelayDuration } = await optionHolder.get()
+    const durationMill = limitReminder ? limitReminderDuration * MILL_PER_MINUTE : 0
+
+    const toUpdateByDate: Record<string, Record<number, number>> = {}
+    const limited: tt4b.limit.Item[] = []
+    const needReminder: tt4b.limit.Item[] = []
+
+    records.forEach(rec => {
+        const cacheKey = String(rec.id)
+        const realStart = Math.max(MEDIA_LIMIT_END_CACHE.get(cacheKey) ?? 0, start)
+        if (realStart >= end) return
+
+        const byDate = splitStatDays(realStart, end, dayStart)
+        if (!byDate.size) return
+
+        const item = cvtRecord2Item(rec, today, startDate)
+        const before = calcTimeState(item, durationMill, limitDelayDuration)
+
+        for (const [day, ms] of byDate) {
+            const dayStr = day.toString()
+            const prev = rec.records[dayStr]?.mill ?? 0
+            const dateUpdates = toUpdateByDate[dayStr] = toUpdateByDate[dayStr] || {}
+            dateUpdates[item.id] = prev + ms
+            if (dayStr === todayStr) item.waste += ms
+            if (dayStr >= weekStartStr && dayStr <= todayStr) item.weeklyWaste += ms
+        }
+
+        const after = calcTimeState(item, durationMill, limitDelayDuration)
+        const [met, reminder] = judgeTimeTransition(before, after)
+        met && limited.push(item)
+        reminder && needReminder.push(item)
+        MEDIA_LIMIT_END_CACHE.set(cacheKey, Math.max(end, realStart))
+    })
+
+    for (const [date, updates] of Object.entries(toUpdateByDate)) {
+        await db.updateWaste(date, updates)
+    }
+
+    const result: IncreaseResult = { limited }
+    if (needReminder.length) {
+        result.reminder = {
+            items: needReminder,
+            duration: limitReminderDuration,
+        }
+    }
     return result
 }
 
@@ -136,15 +219,19 @@ function calcTimeState(item: tt4b.limit.Item, reminderMills: number, delayDurati
     return res
 }
 
+function judgeTimeTransition(before: LimitTimeStateResult, after: LimitTimeStateResult): [met: boolean, reminder: boolean] {
+    const met = (before.daily !== 'LIMITED' && after.daily === 'LIMITED') || (before.weekly !== 'LIMITED' && after.weekly === 'LIMITED')
+    const reminder = (before.daily === 'NORMAL' && after.daily === 'REMINDER') || (before.weekly === 'NORMAL' && after.weekly === 'REMINDER')
+    return [met, reminder]
+}
+
 function addFocusForEach(item: tt4b.limit.Item, focusTime: number, durationMill: number, delayDuration: number): [met: boolean, reminder: boolean] {
     const before = calcTimeState(item, durationMill, delayDuration)
     item.waste += focusTime
     // Fast increase
     item.weeklyWaste += focusTime
     const after = calcTimeState(item, durationMill, delayDuration)
-    const met = (before.daily !== 'LIMITED' && after.daily === 'LIMITED') || (before.weekly !== 'LIMITED' && after.weekly === 'LIMITED')
-    const reminder = (before.daily === 'NORMAL' && after.daily === 'REMINDER') || (before.weekly === 'NORMAL' && after.weekly === 'REMINDER')
-    return [met, reminder]
+    return judgeTimeTransition(before, after)
 }
 
 /**
