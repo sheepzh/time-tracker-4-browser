@@ -154,12 +154,12 @@ function addFocusForEach(item: tt4b.limit.Item, focusTime: number, durationMill:
 export async function incLimitVisit(host: string, url: string): Promise<tt4b.limit.Item[]> {
     if (await siteHolder.isWhitelist(host, url)) return []
 
-    const allEnabled = await selectLimit({ enabled: true, url })
+    const allEffective = await selectLimit({ url, effective: true })
     const { limitDelayDuration: delayDuration } = await optionHolder.get()
     const result: tt4b.limit.Item[] = []
     const today = await getToday()
-    await db.increaseVisit(today.toString(), allEnabled.map(item => item.id))
-    allEnabled.forEach(item => {
+    await db.increaseVisit(today.toString(), allEffective.map(item => item.id))
+    allEffective.forEach(item => {
         // Fast increase
         item.visit++
         item.weeklyVisit++
@@ -170,7 +170,7 @@ export async function incLimitVisit(host: string, url: string): Promise<tt4b.lim
 }
 
 export async function delayLimit(url: string): Promise<void> {
-    const limitedItems = await selectLimit({ url, enabled: true, limited: true })
+    const limitedItems = await selectLimit({ url, effective: true, limited: true })
     limitedItems
         .filter(item => item.allowDelay)
         .forEach(rule => {
